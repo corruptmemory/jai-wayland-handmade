@@ -63,9 +63,12 @@ Ext_Idle_Notifier_V1_Get_Input_Idle_Notification_Args :: struct {
 // destroy the manager (destructor)
 // Destroy the manager object. All objects created via this interface
 // remain valid.
-ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Idle_Notifier_V1) {
-    args := Ext_Idle_Notifier_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IDLE_NOTIFIER_V1_DESTROY, *args);
+ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a notification object
@@ -77,9 +80,16 @@ ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Idle_Notifie
 //
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
-ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, self: *Ext_Idle_Notifier_V1, new_id: u32, timeout: u32, seat: *Wl_Seat) {
-    args := Ext_Idle_Notifier_V1_Get_Idle_Notification_Args.{ timeout = timeout, seat = seat.id };
-    marshal_constructor(batch, self.id, EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION, new_id, *args);
+ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, object_id: Object_Id, timeout: u32, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, timeout);
+    write_u32(_buf.data + 16, seat);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // create a notification object
@@ -93,9 +103,16 @@ ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, self: *Ex
 //
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
-ext_idle_notifier_v1_get_input_idle_notification :: (batch: *MessageBuilder, self: *Ext_Idle_Notifier_V1, new_id: u32, timeout: u32, seat: *Wl_Seat) {
-    args := Ext_Idle_Notifier_V1_Get_Input_Idle_Notification_Args.{ timeout = timeout, seat = seat.id };
-    marshal_constructor(batch, self.id, EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION, new_id, *args);
+ext_idle_notifier_v1_get_input_idle_notification :: (batch: *MessageBuilder, object_id: Object_Id, timeout: u32, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, timeout);
+    write_u32(_buf.data + 16, seat);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 EXT_IDLE_NOTIFIER_V1_INTERFACE :: Interface_Descriptor.{

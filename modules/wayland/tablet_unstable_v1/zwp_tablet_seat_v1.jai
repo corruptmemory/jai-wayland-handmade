@@ -50,12 +50,12 @@ ZWP_TABLET_SEAT_V1_TABLET_ADDED :: 0;
 ZWP_TABLET_SEAT_V1_TOOL_ADDED :: 1;
 
 // new device notification
-Zwp_Tablet_Seat_V1_Tablet_Added_Args :: struct {
+Zwp_Tablet_Seat_V1_Tablet_Added_Event :: struct {
     id: *Zwp_Tablet_V1;
 }
 
 // a new tool has been used with a tablet
-Zwp_Tablet_Seat_V1_Tool_Added_Args :: struct {
+Zwp_Tablet_Seat_V1_Tool_Added_Event :: struct {
     id: *Zwp_Tablet_Tool_V1;
 }
 
@@ -65,8 +65,8 @@ Zwp_Tablet_Seat_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Tablet_Seat_V1_Event :: union kind: Zwp_Tablet_Seat_V1_Event_Kind {
-    .TABLET_ADDED ,, tablet_added: Zwp_Tablet_Seat_V1_Tablet_Added_Args;
-    .TOOL_ADDED ,, tool_added: Zwp_Tablet_Seat_V1_Tool_Added_Args;
+    .TABLET_ADDED ,, tablet_added: Zwp_Tablet_Seat_V1_Tablet_Added_Event;
+    .TOOL_ADDED ,, tool_added: Zwp_Tablet_Seat_V1_Tool_Added_Event;
 }
 
 Zwp_Tablet_Seat_V1_Destroy_Args :: struct {
@@ -76,9 +76,12 @@ Zwp_Tablet_Seat_V1_Destroy_Args :: struct {
 // release the memory for the tablet seat object (destructor)
 // Destroy the wp_tablet_seat object. Objects created from this
 // object are unaffected and should be destroyed separately.
-zwp_tablet_seat_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Tablet_Seat_V1) {
-    args := Zwp_Tablet_Seat_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TABLET_SEAT_V1_DESTROY, *args);
+zwp_tablet_seat_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_SEAT_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_TABLET_SEAT_V1_INTERFACE :: Interface_Descriptor.{

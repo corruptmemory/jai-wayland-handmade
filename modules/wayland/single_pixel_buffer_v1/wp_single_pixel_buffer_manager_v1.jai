@@ -57,9 +57,12 @@ Wp_Single_Pixel_Buffer_Manager_V1_Create_U32_Rgba_Buffer_Args :: struct {
 // Destroy the wp_single_pixel_buffer_manager_v1 object.
 //
 // The child objects created via this interface are unaffected.
-wp_single_pixel_buffer_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Single_Pixel_Buffer_Manager_V1) {
-    args := Wp_Single_Pixel_Buffer_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY, *args);
+wp_single_pixel_buffer_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a 1×1 buffer from 32-bit RGBA values
@@ -76,9 +79,18 @@ wp_single_pixel_buffer_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_
 // These arguments should be interpreted as a percentage, i.e.
 // - UINT32_MIN = 0% of the given color component
 // - UINT32_MAX = 100% of the given color component
-wp_single_pixel_buffer_manager_v1_create_u32_rgba_buffer :: (batch: *MessageBuilder, self: *Wp_Single_Pixel_Buffer_Manager_V1, new_id: u32, r: u32, g: u32, b: u32, a: u32) {
-    args := Wp_Single_Pixel_Buffer_Manager_V1_Create_U32_Rgba_Buffer_Args.{ r = r, g = g, b = b, a = a };
-    marshal_constructor(batch, self.id, WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER, new_id, *args);
+wp_single_pixel_buffer_manager_v1_create_u32_rgba_buffer :: (batch: *MessageBuilder, object_id: Object_Id, r: u32, g: u32, b: u32, a: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 32;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, r);
+    write_u32(_buf.data + 16, g);
+    write_u32(_buf.data + 20, b);
+    write_u32(_buf.data + 24, a);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

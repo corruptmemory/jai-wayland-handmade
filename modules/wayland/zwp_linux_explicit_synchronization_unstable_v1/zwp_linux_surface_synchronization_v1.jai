@@ -108,9 +108,12 @@ Zwp_Linux_Surface_Synchronization_V1_Get_Release_Args :: struct {
 //
 // zwp_linux_buffer_release_v1 objects created by this object are not
 // affected by this request.
-zwp_linux_surface_synchronization_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Linux_Surface_Synchronization_V1) {
-    args := Zwp_Linux_Surface_Synchronization_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_DESTROY, *args);
+zwp_linux_surface_synchronization_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the acquire fence
@@ -137,9 +140,13 @@ zwp_linux_surface_synchronization_v1_destroy :: (batch: *MessageBuilder, self: *
 //
 // If at surface commit time there is no buffer attached, a NO_BUFFER
 // error is raised.
-zwp_linux_surface_synchronization_v1_set_acquire_fence :: (batch: *MessageBuilder, self: *Zwp_Linux_Surface_Synchronization_V1, fd: Fd) {
-    args := Zwp_Linux_Surface_Synchronization_V1_Set_Acquire_Fence_Args.{ fd = fd };
-    marshal(batch, self.id, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_SET_ACQUIRE_FENCE, *args);
+zwp_linux_surface_synchronization_v1_set_acquire_fence :: (batch: *MessageBuilder, object_id: Object_Id, fd: Fd) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_SET_ACQUIRE_FENCE);
+    message_queue_fd(batch, cast(s32) fd);
+    message_queue(batch, _buf);
 }
 
 // release fence for last-attached buffer
@@ -160,9 +167,14 @@ zwp_linux_surface_synchronization_v1_set_acquire_fence :: (batch: *MessageBuilde
 //
 // If at surface commit time there is no buffer attached, a NO_BUFFER
 // error is raised.
-zwp_linux_surface_synchronization_v1_get_release :: (batch: *MessageBuilder, self: *Zwp_Linux_Surface_Synchronization_V1, new_id: u32) {
-    args := Zwp_Linux_Surface_Synchronization_V1_Get_Release_Args.{};
-    marshal_constructor(batch, self.id, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_GET_RELEASE, new_id, *args);
+zwp_linux_surface_synchronization_v1_get_release :: (batch: *MessageBuilder, object_id: Object_Id, release: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_GET_RELEASE);
+    write_u32(_buf.data + 8, release);
+    message_queue(batch, _buf);
+    return release;
 }
 
 ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_INTERFACE :: Interface_Descriptor.{

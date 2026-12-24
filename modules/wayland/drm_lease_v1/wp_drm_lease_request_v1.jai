@@ -74,9 +74,13 @@ Wp_Drm_Lease_Request_V1_Submit_Args :: struct {
 // Requesting a connector that was created from a different lease device
 // than this lease request raises the wrong_device error. Requesting a
 // connector twice will raise the duplicate_connector error.
-wp_drm_lease_request_v1_request_connector :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_Request_V1, connector: *Wp_Drm_Lease_Connector_V1) {
-    args := Wp_Drm_Lease_Request_V1_Request_Connector_Args.{ connector = connector.id };
-    marshal(batch, self.id, WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR, *args);
+wp_drm_lease_request_v1_request_connector :: (batch: *MessageBuilder, object_id: Object_Id, connector: *Wp_Drm_Lease_Connector_V1) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR);
+    write_u32(_buf.data + 8, connector);
+    message_queue(batch, _buf);
 }
 
 // submit the lease request (destructor)
@@ -87,9 +91,14 @@ wp_drm_lease_request_v1_request_connector :: (batch: *MessageBuilder, self: *Wp_
 // lease object, clients cannot expect an immediate response.
 // Not requesting any connectors before submitting the lease request
 // will raise the empty_lease error.
-wp_drm_lease_request_v1_submit :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_Request_V1, new_id: u32) {
-    args := Wp_Drm_Lease_Request_V1_Submit_Args.{};
-    marshal_constructor(batch, self.id, WP_DRM_LEASE_REQUEST_V1_SUBMIT, new_id, *args);
+wp_drm_lease_request_v1_submit :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_SUBMIT);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_DRM_LEASE_REQUEST_V1_INTERFACE :: Interface_Descriptor.{

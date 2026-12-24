@@ -318,7 +318,7 @@ Wl_Shm_Format :: enum u32 {
 }
 
 // pixel format description
-Wl_Shm_Format_Args :: struct {
+Wl_Shm_Format_Event :: struct {
     format: u32;
 }
 
@@ -327,7 +327,7 @@ Wl_Shm_Event_Kind :: enum u8 {
 }
 
 Wl_Shm_Event :: union kind: Wl_Shm_Event_Kind {
-    .FORMAT ,, format: Wl_Shm_Format_Args;
+    .FORMAT ,, format: Wl_Shm_Format_Event;
 }
 
 Wl_Shm_Create_Pool_Args :: struct {
@@ -345,9 +345,16 @@ Wl_Shm_Release_Args :: struct {
 // The pool can be used to create shared memory based buffer
 // objects.  The server will mmap size bytes of the passed file
 // descriptor, to use as backing memory for the pool.
-wl_shm_create_pool :: (batch: *MessageBuilder, self: *Wl_Shm, new_id: u32, fd: Fd, size: s32) {
-    args := Wl_Shm_Create_Pool_Args.{ fd = fd, size = size };
-    marshal_constructor(batch, self.id, WL_SHM_CREATE_POOL, new_id, *args);
+wl_shm_create_pool :: (batch: *MessageBuilder, object_id: Object_Id, fd: Fd, size: s32, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_CREATE_POOL);
+    write_u32(_buf.data + 8, new_id);
+    message_queue_fd(batch, cast(s32) fd);
+    write_s32(_buf.data + 12, size);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // release the shm object (destructor)
@@ -355,9 +362,12 @@ wl_shm_create_pool :: (batch: *MessageBuilder, self: *Wl_Shm, new_id: u32, fd: F
 // use the shm object anymore.
 //
 // Objects created via this interface remain unaffected.
-wl_shm_release :: (batch: *MessageBuilder, self: *Wl_Shm) {
-    args := Wl_Shm_Release_Args.{};
-    marshal(batch, self.id, WL_SHM_RELEASE, *args);
+wl_shm_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_SHM_INTERFACE :: Interface_Descriptor.{

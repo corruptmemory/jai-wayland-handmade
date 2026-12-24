@@ -69,7 +69,7 @@ Ext_Session_Lock_Surface_V1_Error :: enum u32 {
 }
 
 // the client should resize its surface
-Ext_Session_Lock_Surface_V1_Configure_Args :: struct {
+Ext_Session_Lock_Surface_V1_Configure_Event :: struct {
     serial: u32;
     width: u32;
     height: u32;
@@ -80,7 +80,7 @@ Ext_Session_Lock_Surface_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Session_Lock_Surface_V1_Event :: union kind: Ext_Session_Lock_Surface_V1_Event_Kind {
-    .CONFIGURE ,, configure: Ext_Session_Lock_Surface_V1_Configure_Args;
+    .CONFIGURE ,, configure: Ext_Session_Lock_Surface_V1_Configure_Event;
 }
 
 Ext_Session_Lock_Surface_V1_Destroy_Args :: struct {
@@ -101,9 +101,12 @@ Ext_Session_Lock_Surface_V1_Ack_Configure_Args :: struct {
 // If a lock surface on an active output is destroyed before the
 // ext_session_lock_v1.unlock_and_destroy event is sent, the compositor
 // must fall back to rendering a solid color.
-ext_session_lock_surface_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Session_Lock_Surface_V1) {
-    args := Ext_Session_Lock_Surface_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_SESSION_LOCK_SURFACE_V1_DESTROY, *args);
+ext_session_lock_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_SURFACE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // ack a configure event
@@ -131,9 +134,13 @@ ext_session_lock_surface_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Sessi
 // referencing the same configure event or to issue an ack_configure
 // request referencing a configure event older than the last configure
 // event acked for a given lock surface.
-ext_session_lock_surface_v1_ack_configure :: (batch: *MessageBuilder, self: *Ext_Session_Lock_Surface_V1, serial: u32) {
-    args := Ext_Session_Lock_Surface_V1_Ack_Configure_Args.{ serial = serial };
-    marshal(batch, self.id, EXT_SESSION_LOCK_SURFACE_V1_ACK_CONFIGURE, *args);
+ext_session_lock_surface_v1_ack_configure :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_SURFACE_V1_ACK_CONFIGURE);
+    write_u32(_buf.data + 8, serial);
+    message_queue(batch, _buf);
 }
 
 EXT_SESSION_LOCK_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

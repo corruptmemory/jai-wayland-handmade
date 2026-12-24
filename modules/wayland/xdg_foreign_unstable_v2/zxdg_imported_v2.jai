@@ -55,7 +55,7 @@ Zxdg_Imported_V2_Error :: enum u32 {
 }
 
 // the imported surface handle has been destroyed
-Zxdg_Imported_V2_Destroyed_Args :: struct {
+Zxdg_Imported_V2_Destroyed_Event :: struct {
 }
 
 Zxdg_Imported_V2_Event_Kind :: enum u8 {
@@ -63,7 +63,7 @@ Zxdg_Imported_V2_Event_Kind :: enum u8 {
 }
 
 Zxdg_Imported_V2_Event :: union kind: Zxdg_Imported_V2_Event_Kind {
-    .DESTROYED ,, destroyed: Zxdg_Imported_V2_Destroyed_Args;
+    .DESTROYED ,, destroyed: Zxdg_Imported_V2_Destroyed_Event;
 }
 
 Zxdg_Imported_V2_Destroy_Args :: struct {
@@ -78,9 +78,12 @@ Zxdg_Imported_V2_Set_Parent_Of_Args :: struct {
 // Notify the compositor that it will no longer use the xdg_imported
 // object. Any relationship that may have been set up will at this point
 // be invalidated.
-zxdg_imported_v2_destroy :: (batch: *MessageBuilder, self: *Zxdg_Imported_V2) {
-    args := Zxdg_Imported_V2_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_IMPORTED_V2_DESTROY, *args);
+zxdg_imported_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V2_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set as the parent of some surface
@@ -89,9 +92,13 @@ zxdg_imported_v2_destroy :: (batch: *MessageBuilder, self: *Zxdg_Imported_V2) {
 // invalid_surface protocol error is sent. Calling this function sets up
 // a surface to surface relation with the same stacking and positioning
 // semantics as xdg_toplevel.set_parent.
-zxdg_imported_v2_set_parent_of :: (batch: *MessageBuilder, self: *Zxdg_Imported_V2, surface: *Wl_Surface) {
-    args := Zxdg_Imported_V2_Set_Parent_Of_Args.{ surface = surface.id };
-    marshal(batch, self.id, ZXDG_IMPORTED_V2_SET_PARENT_OF, *args);
+zxdg_imported_v2_set_parent_of :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V2_SET_PARENT_OF);
+    write_u32(_buf.data + 8, surface);
+    message_queue(batch, _buf);
 }
 
 ZXDG_IMPORTED_V2_INTERFACE :: Interface_Descriptor.{

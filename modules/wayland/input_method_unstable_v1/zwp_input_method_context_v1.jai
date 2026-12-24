@@ -84,30 +84,30 @@ ZWP_INPUT_METHOD_CONTEXT_V1_COMMIT_STATE :: 4;
 ZWP_INPUT_METHOD_CONTEXT_V1_PREFERRED_LANGUAGE :: 5;
 
 // surrounding text event
-Zwp_Input_Method_Context_V1_Surrounding_Text_Args :: struct {
+Zwp_Input_Method_Context_V1_Surrounding_Text_Event :: struct {
     text: string;
     cursor: u32;
     anchor: u32;
 }
 
-Zwp_Input_Method_Context_V1_Reset_Args :: struct {
+Zwp_Input_Method_Context_V1_Reset_Event :: struct {
 }
 
-Zwp_Input_Method_Context_V1_Content_Type_Args :: struct {
+Zwp_Input_Method_Context_V1_Content_Type_Event :: struct {
     hint: u32;
     purpose: u32;
 }
 
-Zwp_Input_Method_Context_V1_Invoke_Action_Args :: struct {
+Zwp_Input_Method_Context_V1_Invoke_Action_Event :: struct {
     button: u32;
     index: u32;
 }
 
-Zwp_Input_Method_Context_V1_Commit_State_Args :: struct {
+Zwp_Input_Method_Context_V1_Commit_State_Event :: struct {
     serial: u32;
 }
 
-Zwp_Input_Method_Context_V1_Preferred_Language_Args :: struct {
+Zwp_Input_Method_Context_V1_Preferred_Language_Event :: struct {
     language: string;
 }
 
@@ -121,12 +121,12 @@ Zwp_Input_Method_Context_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Input_Method_Context_V1_Event :: union kind: Zwp_Input_Method_Context_V1_Event_Kind {
-    .SURROUNDING_TEXT ,, surrounding_text: Zwp_Input_Method_Context_V1_Surrounding_Text_Args;
-    .RESET ,, reset: Zwp_Input_Method_Context_V1_Reset_Args;
-    .CONTENT_TYPE ,, content_type: Zwp_Input_Method_Context_V1_Content_Type_Args;
-    .INVOKE_ACTION ,, invoke_action: Zwp_Input_Method_Context_V1_Invoke_Action_Args;
-    .COMMIT_STATE ,, commit_state: Zwp_Input_Method_Context_V1_Commit_State_Args;
-    .PREFERRED_LANGUAGE ,, preferred_language: Zwp_Input_Method_Context_V1_Preferred_Language_Args;
+    .SURROUNDING_TEXT ,, surrounding_text: Zwp_Input_Method_Context_V1_Surrounding_Text_Event;
+    .RESET ,, reset: Zwp_Input_Method_Context_V1_Reset_Event;
+    .CONTENT_TYPE ,, content_type: Zwp_Input_Method_Context_V1_Content_Type_Event;
+    .INVOKE_ACTION ,, invoke_action: Zwp_Input_Method_Context_V1_Invoke_Action_Event;
+    .COMMIT_STATE ,, commit_state: Zwp_Input_Method_Context_V1_Commit_State_Event;
+    .PREFERRED_LANGUAGE ,, preferred_language: Zwp_Input_Method_Context_V1_Preferred_Language_Event;
 }
 
 Zwp_Input_Method_Context_V1_Destroy_Args :: struct {
@@ -205,9 +205,12 @@ Zwp_Input_Method_Context_V1_Text_Direction_Args :: struct {
 
 
 // (destructor)
-zwp_input_method_context_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1) {
-    args := Zwp_Input_Method_Context_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_DESTROY, *args);
+zwp_input_method_context_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // commit string
@@ -220,9 +223,25 @@ zwp_input_method_context_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Input
 // cursor_position).
 //
 // Any previously set composing text will be removed.
-zwp_input_method_context_v1_commit_string :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, text: string) {
-    args := Zwp_Input_Method_Context_V1_Commit_String_Args.{ serial = serial, text = text };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_COMMIT_STRING, *args);
+zwp_input_method_context_v1_commit_string :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, text: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(text.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, serial); _offset += 4;
+        _offset += write_string(_buf.data + _offset, text);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_COMMIT_STRING);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // pre-edit string
@@ -233,9 +252,27 @@ zwp_input_method_context_v1_commit_string :: (batch: *MessageBuilder, self: *Zwp
 //
 // Previously sent preedit_style and preedit_cursor requests are also
 // processed by the text_input.
-zwp_input_method_context_v1_preedit_string :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, text: string, commit: string) {
-    args := Zwp_Input_Method_Context_V1_Preedit_String_Args.{ serial = serial, text = text, commit = commit };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STRING, *args);
+zwp_input_method_context_v1_preedit_string :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, text: string, commit: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(text.count + 1));
+    _msg_size += 4 + align4(cast(u32)(commit.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, serial); _offset += 4;
+        _offset += write_string(_buf.data + _offset, text);
+        _offset += write_string(_buf.data + _offset, commit);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STRING);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // pre-edit styling
@@ -245,9 +282,15 @@ zwp_input_method_context_v1_preedit_string :: (batch: *MessageBuilder, self: *Zw
 // be applied to a composing text.
 //
 // This request should be sent before sending a preedit_string request.
-zwp_input_method_context_v1_preedit_styling :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, index: u32, length: u32, style: u32) {
-    args := Zwp_Input_Method_Context_V1_Preedit_Styling_Args.{ index = index, length = length, style = style };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STYLING, *args);
+zwp_input_method_context_v1_preedit_styling :: (batch: *MessageBuilder, object_id: Object_Id, index: u32, length: u32, style: u32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STYLING);
+    write_u32(_buf.data + 8, index);
+    write_u32(_buf.data + 12, length);
+    write_u32(_buf.data + 16, style);
+    message_queue(batch, _buf);
 }
 
 // pre-edit cursor
@@ -257,9 +300,13 @@ zwp_input_method_context_v1_preedit_styling :: (batch: *MessageBuilder, self: *Z
 // When index is negative no cursor should be displayed.
 //
 // This request should be sent before sending a preedit_string request.
-zwp_input_method_context_v1_preedit_cursor :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, index: s32) {
-    args := Zwp_Input_Method_Context_V1_Preedit_Cursor_Args.{ index = index };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_CURSOR, *args);
+zwp_input_method_context_v1_preedit_cursor :: (batch: *MessageBuilder, object_id: Object_Id, index: s32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_CURSOR);
+    write_s32(_buf.data + 8, index);
+    message_queue(batch, _buf);
 }
 
 // delete text
@@ -267,9 +314,14 @@ zwp_input_method_context_v1_preedit_cursor :: (batch: *MessageBuilder, self: *Zw
 //
 // This request will be handled on the text_input side directly following
 // a commit_string request.
-zwp_input_method_context_v1_delete_surrounding_text :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, index: s32, length: u32) {
-    args := Zwp_Input_Method_Context_V1_Delete_Surrounding_Text_Args.{ index = index, length = length };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_DELETE_SURROUNDING_TEXT, *args);
+zwp_input_method_context_v1_delete_surrounding_text :: (batch: *MessageBuilder, object_id: Object_Id, index: s32, length: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_DELETE_SURROUNDING_TEXT);
+    write_s32(_buf.data + 8, index);
+    write_u32(_buf.data + 12, length);
+    message_queue(batch, _buf);
 }
 
 // set cursor to a new position
@@ -283,14 +335,33 @@ zwp_input_method_context_v1_delete_surrounding_text :: (batch: *MessageBuilder, 
 //
 // This request will be handled on the text_input side directly following
 // a commit_string request.
-zwp_input_method_context_v1_cursor_position :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, index: s32, anchor: s32) {
-    args := Zwp_Input_Method_Context_V1_Cursor_Position_Args.{ index = index, anchor = anchor };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_CURSOR_POSITION, *args);
+zwp_input_method_context_v1_cursor_position :: (batch: *MessageBuilder, object_id: Object_Id, index: s32, anchor: s32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_CURSOR_POSITION);
+    write_s32(_buf.data + 8, index);
+    write_s32(_buf.data + 12, anchor);
+    message_queue(batch, _buf);
 }
 
-zwp_input_method_context_v1_modifiers_map :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, map: [] u8) {
-    args := Zwp_Input_Method_Context_V1_Modifiers_Map_Args.{ map = map };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS_MAP, *args);
+zwp_input_method_context_v1_modifiers_map :: (batch: *MessageBuilder, object_id: Object_Id, map: [] u8) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32) map.count);
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_array(_buf.data + _offset, map);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS_MAP);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // keysym
@@ -298,9 +369,17 @@ zwp_input_method_context_v1_modifiers_map :: (batch: *MessageBuilder, self: *Zwp
 // normal text input operations, which should be done with commit_string,
 // delete_surrounding_text, etc. The key event follows the wl_keyboard key
 // event convention. Sym is an XKB keysym, state is a wl_keyboard key_state.
-zwp_input_method_context_v1_keysym :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, time: u32, sym: u32, state: u32, modifiers: u32) {
-    args := Zwp_Input_Method_Context_V1_Keysym_Args.{ serial = serial, time = time, sym = sym, state = state, modifiers = modifiers };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_KEYSYM, *args);
+zwp_input_method_context_v1_keysym :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, time: u32, sym: u32, state: u32, modifiers: u32) {
+    MSG_SIZE :: 28;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_KEYSYM);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, time);
+    write_u32(_buf.data + 16, sym);
+    write_u32(_buf.data + 20, state);
+    write_u32(_buf.data + 24, modifiers);
+    message_queue(batch, _buf);
 }
 
 // grab hardware keyboard
@@ -308,9 +387,14 @@ zwp_input_method_context_v1_keysym :: (batch: *MessageBuilder, self: *Zwp_Input_
 // key events to generate text events (with pre-edit) over the wire. This
 // allows input methods which compose multiple key events for inputting
 // text like it is done for CJK languages.
-zwp_input_method_context_v1_grab_keyboard :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, new_id: u32) {
-    args := Zwp_Input_Method_Context_V1_Grab_Keyboard_Args.{};
-    marshal_constructor(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_GRAB_KEYBOARD, new_id, *args);
+zwp_input_method_context_v1_grab_keyboard :: (batch: *MessageBuilder, object_id: Object_Id, keyboard: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_GRAB_KEYBOARD);
+    write_u32(_buf.data + 8, keyboard);
+    message_queue(batch, _buf);
+    return keyboard;
 }
 
 // forward key event
@@ -320,9 +404,16 @@ zwp_input_method_context_v1_grab_keyboard :: (batch: *MessageBuilder, self: *Zwp
 // wl_keyboard::key event.
 //
 // For generating custom key events use the keysym request instead.
-zwp_input_method_context_v1_key :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, time: u32, key: u32, state: u32) {
-    args := Zwp_Input_Method_Context_V1_Key_Args.{ serial = serial, time = time, key = key, state = state };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_KEY, *args);
+zwp_input_method_context_v1_key :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, time: u32, key: u32, state: u32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_KEY);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, time);
+    write_u32(_buf.data + 16, key);
+    write_u32(_buf.data + 20, state);
+    message_queue(batch, _buf);
 }
 
 // forward modifiers event
@@ -330,19 +421,48 @@ zwp_input_method_context_v1_key :: (batch: *MessageBuilder, self: *Zwp_Input_Met
 // processed by the input method itself.  Should be used when filtering
 // key events with grab_keyboard. The arguments should be the ones
 // from the wl_keyboard::modifiers event.
-zwp_input_method_context_v1_modifiers :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, mods_depressed: u32, mods_latched: u32, mods_locked: u32, group: u32) {
-    args := Zwp_Input_Method_Context_V1_Modifiers_Args.{ serial = serial, mods_depressed = mods_depressed, mods_latched = mods_latched, mods_locked = mods_locked, group = group };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS, *args);
+zwp_input_method_context_v1_modifiers :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, mods_depressed: u32, mods_latched: u32, mods_locked: u32, group: u32) {
+    MSG_SIZE :: 28;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, mods_depressed);
+    write_u32(_buf.data + 16, mods_latched);
+    write_u32(_buf.data + 20, mods_locked);
+    write_u32(_buf.data + 24, group);
+    message_queue(batch, _buf);
 }
 
-zwp_input_method_context_v1_language :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, language: string) {
-    args := Zwp_Input_Method_Context_V1_Language_Args.{ serial = serial, language = language };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_LANGUAGE, *args);
+zwp_input_method_context_v1_language :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, language: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(language.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, serial); _offset += 4;
+        _offset += write_string(_buf.data + _offset, language);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_LANGUAGE);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
-zwp_input_method_context_v1_text_direction :: (batch: *MessageBuilder, self: *Zwp_Input_Method_Context_V1, serial: u32, direction: u32) {
-    args := Zwp_Input_Method_Context_V1_Text_Direction_Args.{ serial = serial, direction = direction };
-    marshal(batch, self.id, ZWP_INPUT_METHOD_CONTEXT_V1_TEXT_DIRECTION, *args);
+zwp_input_method_context_v1_text_direction :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, direction: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_TEXT_DIRECTION);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, direction);
+    message_queue(batch, _buf);
 }
 
 ZWP_INPUT_METHOD_CONTEXT_V1_INTERFACE :: Interface_Descriptor.{

@@ -5,6 +5,9 @@
 //
 // All returned strings are temp-allocated.
 
+// Wire message header size in bytes.
+HEADER_SIZE :: 8;
+
 // Converts snake_case to Title_Snake_Case for Jai type names.
 // "wl_surface" → "Wl_Surface", "xdg_toplevel" → "Xdg_Toplevel",
 // "zwp_linux_dmabuf_v1" → "Zwp_Linux_Dmabuf_V1"
@@ -238,7 +241,7 @@ generate_events :: (iface: *Interface) -> string {
 
     // Emit args structs (one per event)
     for event: iface.events {
-        struct_name := tprint("%_%_Args", type_prefix, to_jai_type_name(event.name));
+        struct_name := tprint("%_%_Event", type_prefix, to_jai_type_name(event.name));
         if event.description.summary.count > 0 {
             print_to_builder(*sb, "// %\n", single_line(event.description.summary));
         }
@@ -267,7 +270,7 @@ generate_events :: (iface: *Interface) -> string {
     for event: iface.events {
         tag := to_upper_snake(event.name);
         field := event.name;
-        args_type := tprint("%_%_Args", type_prefix, to_jai_type_name(event.name));
+        args_type := tprint("%_%_Event", type_prefix, to_jai_type_name(event.name));
         print_to_builder(*sb, "    .% ,, %: %;\n", tag, field, args_type);
     }
     print_to_builder(*sb, "}\n");
@@ -354,6 +357,7 @@ generate_request :: (iface: *Interface, req: *Message, opcode: int) -> string {
     // one is carried in the args struct.
     is_constructor := false;
     carries_new_id := false;
+    new_id_arg_name: string;
     has_untyped_new_id := false;
 
     for * arg: req.args {
@@ -361,8 +365,11 @@ generate_request :: (iface: *Interface, req: *Message, opcode: int) -> string {
             if arg.interface_name.count == 0     has_untyped_new_id = true;
             else if new_id_in_args_struct(arg, it_index)  carries_new_id = true;
             else                                 is_constructor = true;
+            new_id_arg_name = arg.name;
         }
     }
+
+    if new_id_arg_name == "id"   new_id_arg_name = "new_id";
 
     // Untyped new_id (wl_registry.bind) is hand-written in registry.jai
     if has_untyped_new_id  return "";
@@ -370,60 +377,301 @@ generate_request :: (iface: *Interface, req: *Message, opcode: int) -> string {
     // Function name
     func_name := tprint("%_%", iface.name, req.name);
     const_name := opcode_name(iface.name, req.name);
-    type_name := to_jai_type_name(iface.name);
 
     // Build parameter list
-    print_to_builder(*sb, "% :: (batch: *MessageBuilder, self: *%", func_name, type_name);
-
-    // A typed new_id is the first param after self, wherever the wire puts it
-    if is_constructor || carries_new_id {
-        print_to_builder(*sb, ", new_id: u32");
-    }
+    print_to_builder(*sb, "% :: (batch: *MessageBuilder, object_id: Object_Id", func_name);
 
     for * arg: req.args {
         if arg.arg_type == .NEW_ID  continue;  // skip new_id arg in all cases
         print_to_builder(*sb, ", %: %", sanitize_arg_name(arg.name), arg_type_to_jai(arg));
     }
 
-    print_to_builder(*sb, ")");
+    if is_constructor || carries_new_id {
+        print_to_builder(*sb, ", %: Object_Id = allocate_id()) -> Object_Id ", new_id_arg_name);
+    } else print_to_builder(*sb, ") ");
 
     // No return type for constructors — caller provides new_id
 
-    // Body
-    print_to_builder(*sb, " {\n");
+    if is_constructor || carries_new_id {
+        append(*sb, generate_marshal_constructor_code(req.args, const_name, new_id_arg_name));
+    } else append(*sb, generate_marshal_code(req.args, const_name));
 
-    // The args struct holds every argument but a leading typed new_id, which
-    // marshal_constructor writes itself; a carried new_id is filled from the
-    // new_id parameter.
-    args_struct_name := tprint("%_%_Args", type_name, to_jai_type_name(req.name));
-    print_to_builder(*sb, "    args := %.{", args_struct_name);
-    first := true;
-    for * arg: req.args {
-        if arg.arg_type == .NEW_ID && !new_id_in_args_struct(arg, it_index)  continue;
-        if !first  print_to_builder(*sb, ",");
-        first = false;
-        sname := sanitize_arg_name(arg.name);
-        if arg.arg_type == .NEW_ID {
-            print_to_builder(*sb, " % = new_id", sname);
-        } else if arg.arg_type == .OBJECT {
-            print_to_builder(*sb, " % = %.id", sname, sname);
-        } else {
-            print_to_builder(*sb, " % = %", sname, sname);
+    return builder_to_string(*sb);
+}
+
+generate_marshal_code :: (args: []Arg, opcode_name: string) -> string {
+    // Analyze: do we have variable-size fields?
+    has_variable := false;
+    fixed_size: u32 = HEADER_SIZE;
+
+    for arg: args {
+        if arg.arg_type == {
+            case .FD; continue;
+            case .ARRAY;
+                #through;
+            case .STRING;
+                has_variable = true; continue;
         }
+        fixed_size += 4;
     }
-    if !first  print_to_builder(*sb, " ");
-    print_to_builder(*sb, "};\n");
 
-    if is_constructor {
-        print_to_builder(*sb, "    marshal_constructor(batch, self.id, %, new_id, *args);\n", const_name);
+
+    if !has_variable {
+        return emit_fixed_path(args, opcode_name, fixed_size);
     } else {
-        print_to_builder(*sb, "    marshal(batch, self.id, %, *args);\n", const_name);
+        return emit_variable_path(args, opcode_name);
+    }
+}
+
+emit_fixed_path :: (args: []Arg, opcode_name: string, msg_size: u32) -> string {
+    sb: String_Builder;
+
+    print_to_builder(*sb, "{\n");
+    print_to_builder(*sb, "    MSG_SIZE :: %;\n", msg_size);
+    print_to_builder(*sb, "    _buf: [MSG_SIZE] u8;\n");
+    print_to_builder(*sb, "    write_u32(_buf.data, object_id);\n");
+    print_to_builder(*sb, "    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) %);\n", opcode_name);
+
+    offset: u32 = HEADER_SIZE;
+    for arg: args {
+        if #complete arg.arg_type == {
+            case .FIXED;
+                #through;
+            case .INT;
+                print_to_builder(*sb, "    write_s32(_buf.data + %, %);\n", offset, arg.name);
+            case .OBJECT;
+                #through;
+            case .NEW_ID;
+                #through;
+            case .UINT;
+                print_to_builder(*sb, "    write_u32(_buf.data + %, %);\n", offset, arg.name);
+            case .ARRAY;
+                #through;
+            case .STRING;
+                log_error("variable sized argument given to fixed sized contructor: %", arg.arg_type);
+            case .FD;
+              print_to_builder(*sb, "    message_queue_fd(batch, cast(s32) %);\n", arg.name);
+              continue;
+        }
+        offset += 4;
     }
 
+    print_to_builder(*sb, "    message_queue(batch, _buf);\n");
     print_to_builder(*sb, "}\n");
 
-    return builder_to_string(*sb,, allocator = temp);
+    return builder_to_string(*sb);
 }
+
+emit_variable_path :: (args: []Arg, opcode_name: string) -> string {
+    sb: String_Builder;
+
+    print_to_builder(*sb, "{\n");
+    print_to_builder(*sb, "    _msg_size: u32 = %;\n", HEADER_SIZE);
+
+    for arg: args {
+        if arg.arg_type == .FD  continue;
+        if arg.arg_type == .STRING {
+            if arg.allow_null {
+                print_to_builder(*sb, "    if %.count > 0  _msg_size += 4 + align4(cast(u32)(%.count + 1));\n", arg.name, arg.name);
+                print_to_builder(*sb, "    else  _msg_size += 4;\n");
+            } else {
+                print_to_builder(*sb, "    _msg_size += 4 + align4(cast(u32)(%.count + 1));\n", arg.name);
+            }
+        } else if arg.arg_type == .ARRAY {
+            print_to_builder(*sb, "    _msg_size += 4 + align4(cast(u32) %.count);\n", arg.name);
+        } else {
+            print_to_builder(*sb, "    _msg_size += 4;\n");
+        }
+    }
+
+    // A request longer than MAX_MESSAGE_SIZE would overrun _buf. It is a real
+    // check, not an assert (a disabled assert would let the write through): it
+    // logs, poisons the batch the way message_queue does, and writes nothing,
+    // no bytes and no fds, so wayland_send refuses the batch.
+    print_to_builder(*sb, "    if _msg_size > MAX_MESSAGE_SIZE {\n");
+    append(*sb, "        log_error(\"Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed\", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);\n");
+    print_to_builder(*sb, "        batch.overflowed = true;\n");
+    print_to_builder(*sb, "    } else {\n");
+    print_to_builder(*sb, "        _buf: [MAX_MESSAGE_SIZE] u8;\n");
+    print_to_builder(*sb, "        buf_view: [] u8;\n");
+    print_to_builder(*sb, "        buf_view = _buf;\n");
+    print_to_builder(*sb, "        write_u32(_buf.data, object_id);\n");
+    print_to_builder(*sb, "        _offset: u32 = %;\n", HEADER_SIZE);  // start after header + new_id
+
+    for arg: args {
+        if #complete arg.arg_type == {
+            case .FIXED;
+                #through;
+            case .INT;
+                print_to_builder(*sb, "    write_s32(_buf.data + _offset, %); _offset += 4;\n", arg.name);
+            case .OBJECT;
+                #through;
+            case .NEW_ID;
+                #through;
+            case .UINT;
+                print_to_builder(*sb, "    write_u32(_buf.data + _offset, %); _offset += 4;\n", arg.name);
+            case .ARRAY;
+                print_to_builder(*sb, "        _offset += write_array(_buf.data + _offset, %);\n", arg.name);
+                continue;
+            case .STRING;
+                writer := ifx arg.allow_null then "write_nullable_string" else "write_string";
+                print_to_builder(*sb, "        _offset += %(_buf.data + _offset, %);\n", writer, arg.name);
+                continue;
+            case .FD;
+                print_to_builder(*sb, "    message_queue_fd(batch, cast(s32) %);\n", arg.name);
+                continue;
+        }
+    }
+
+    print_to_builder(*sb, "        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) %);\n", opcode_name);
+    print_to_builder(*sb, "        buf_view.count = _offset;\n");
+    print_to_builder(*sb, "        message_queue(batch, buf_view);\n");
+    print_to_builder(*sb, "    }\n");
+    print_to_builder(*sb, "}\n");
+
+    return builder_to_string(*sb);
+}
+
+
+
+generate_marshal_constructor_code :: (args: []Arg, opcode_name: string, new_id_arg_name: string) -> string {
+    // Analyze: do we have variable-size fields?
+    has_variable := false;
+    fixed_size: u32 = HEADER_SIZE + 4;  // +4 for new_id
+
+    for arg: args {
+        if arg.arg_type == {
+            case .FD; continue;
+            case .ARRAY;
+                #through;
+            case .STRING;
+                has_variable = true; continue;
+        }
+        fixed_size += 4;
+    }
+
+    if !has_variable {
+        return emit_constructor_fixed_path(args, fixed_size, opcode_name, new_id_arg_name);
+    } else {
+        return emit_constructor_variable_path(args, opcode_name, new_id_arg_name);
+    }
+}
+
+emit_constructor_fixed_path :: (args: []Arg, msg_size: u32, opcode_name: string, new_id_arg_name: string) -> string {
+    sb: String_Builder;
+
+    print_to_builder(*sb, "{\n");
+    print_to_builder(*sb, "    MSG_SIZE :: %;\n", msg_size);
+    print_to_builder(*sb, "    _buf: [MSG_SIZE] u8;\n");
+    print_to_builder(*sb, "    write_u32(_buf.data, object_id);\n");
+    print_to_builder(*sb, "    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) %);\n", opcode_name);
+    print_to_builder(*sb, "    write_u32(_buf.data + 8, %);\n", new_id_arg_name);
+
+    offset: u32 = HEADER_SIZE + 4;  // start after header + new_id
+    for arg: args {
+        if #complete arg.arg_type == {
+            case .FIXED;
+                #through;
+            case .INT;
+                print_to_builder(*sb, "    write_s32(_buf.data + %, %);\n", offset, arg.name);
+            case .NEW_ID;
+                continue;
+            case .OBJECT;
+                #through;
+            case .UINT;
+                print_to_builder(*sb, "    write_u32(_buf.data + %, %);\n", offset, arg.name);
+            case .ARRAY;
+                #through;
+            case .STRING;
+                log_error("variable sized argument given to fixed sized contructor: %", arg.arg_type);
+            case .FD;
+              print_to_builder(*sb, "    message_queue_fd(batch, cast(s32) %);\n", arg.name);
+              continue;
+        }
+        offset += 4;
+    }
+
+    print_to_builder(*sb, "    message_queue(batch, _buf);\n");
+    print_to_builder(*sb, "    return %;\n", new_id_arg_name);
+    print_to_builder(*sb, "}\n");
+
+    return builder_to_string(*sb);
+}
+
+emit_constructor_variable_path :: (args: []Arg, opcode_name: string, new_id_arg_name: string) -> string {
+    sb: String_Builder;
+
+    print_to_builder(*sb, "{\n");
+    print_to_builder(*sb, "    _msg_size: u32 = %;\n", HEADER_SIZE + 4);  // header + new_id
+
+    for arg: args {
+        if arg.arg_type == .FD  continue;
+        if arg.arg_type == .STRING {
+            if arg.allow_null {
+                print_to_builder(*sb, "    if %.count > 0  _msg_size += 4 + align4(cast(u32)(%.count + 1));\n", arg.name, arg.name);
+                print_to_builder(*sb, "    else  _msg_size += 4;\n");
+            } else {
+                print_to_builder(*sb, "    _msg_size += 4 + align4(cast(u32)(%.count + 1));\n", arg.name);
+            }
+        } else if arg.arg_type == .ARRAY {
+            print_to_builder(*sb, "    _msg_size += 4 + align4(cast(u32) %.count);\n", arg.name);
+        } else {
+            print_to_builder(*sb, "    _msg_size += 4;\n");
+        }
+    }
+
+    // A request longer than MAX_MESSAGE_SIZE would overrun _buf. It is a real
+    // check, not an assert (a disabled assert would let the write through): it
+    // logs, poisons the batch the way message_queue does, and writes nothing,
+    // no bytes and no fds, so wayland_send refuses the batch.
+    print_to_builder(*sb, "    if _msg_size > MAX_MESSAGE_SIZE {\n");
+    append(*sb, "        log_error(\"Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed\", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);\n");
+    print_to_builder(*sb, "        batch.overflowed = true;\n");
+    print_to_builder(*sb, "        return %;\n", new_id_arg_name);
+    print_to_builder(*sb, "    } else {\n");
+    print_to_builder(*sb, "        _buf: [MAX_MESSAGE_SIZE] u8;\n");
+    print_to_builder(*sb, "        buf_view: [] u8;\n");
+    print_to_builder(*sb, "        buf_view = _buf;\n");
+    print_to_builder(*sb, "        write_u32(_buf.data, object_id);\n");
+    print_to_builder(*sb, "        write_u32(_buf.data + 8, %);\n", new_id_arg_name);
+    print_to_builder(*sb, "        _offset: u32 = %;\n", HEADER_SIZE + 4);  // start after header + new_id
+
+    for arg: args {
+        if #complete arg.arg_type == {
+            case .FIXED;
+                #through;
+            case .INT;
+                print_to_builder(*sb, "    write_s32(_buf.data + _offset, %); _offset += 4;\n", arg.name);
+            case .NEW_ID;
+                continue;
+            case .OBJECT;
+                #through;
+            case .UINT;
+                print_to_builder(*sb, "    write_u32(_buf.data + _offset, %); _offset += 4;\n", arg.name);
+            case .ARRAY;
+                print_to_builder(*sb, "        _offset += write_array(_buf.data + _offset, %);\n", arg.name);
+                continue;
+            case .STRING;
+                writer := ifx arg.allow_null then "write_nullable_string" else "write_string";
+                print_to_builder(*sb, "        _offset += %(_buf.data + _offset, %);\n", writer, arg.name);
+                continue;
+            case .FD;
+                print_to_builder(*sb, "    message_queue_fd(batch, cast(s32) %);\n", arg.name);
+                continue;
+        }
+    }
+
+    print_to_builder(*sb, "        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) %);\n", opcode_name);
+    print_to_builder(*sb, "        buf_view.count = _offset;\n");
+    print_to_builder(*sb, "        message_queue(batch, buf_view);\n");
+    print_to_builder(*sb, "    }\n");
+    print_to_builder(*sb, "    return %;\n", new_id_arg_name);
+    print_to_builder(*sb, "}\n");
+
+    return builder_to_string(*sb);
+}
+
+
 
 // ── Interface struct, opcodes, and descriptor generation ──
 

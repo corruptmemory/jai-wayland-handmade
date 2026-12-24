@@ -93,27 +93,27 @@ Wl_Keyboard_Key_State :: enum u32 {
 }
 
 // keyboard mapping
-Wl_Keyboard_Keymap_Args :: struct {
+Wl_Keyboard_Keymap_Event :: struct {
     format: u32;
     fd: Fd;
     size: u32;
 }
 
 // enter event
-Wl_Keyboard_Enter_Args :: struct {
+Wl_Keyboard_Enter_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
     keys: [] u8;
 }
 
 // leave event
-Wl_Keyboard_Leave_Args :: struct {
+Wl_Keyboard_Leave_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
 }
 
 // key event
-Wl_Keyboard_Key_Args :: struct {
+Wl_Keyboard_Key_Event :: struct {
     serial: u32;
     time: u32;
     key: u32;
@@ -121,7 +121,7 @@ Wl_Keyboard_Key_Args :: struct {
 }
 
 // modifier and group state
-Wl_Keyboard_Modifiers_Args :: struct {
+Wl_Keyboard_Modifiers_Event :: struct {
     serial: u32;
     mods_depressed: u32;
     mods_latched: u32;
@@ -130,7 +130,7 @@ Wl_Keyboard_Modifiers_Args :: struct {
 }
 
 // repeat rate and delay
-Wl_Keyboard_Repeat_Info_Args :: struct {
+Wl_Keyboard_Repeat_Info_Event :: struct {
     rate: s32;
     delay: s32;
 }
@@ -145,12 +145,12 @@ Wl_Keyboard_Event_Kind :: enum u8 {
 }
 
 Wl_Keyboard_Event :: union kind: Wl_Keyboard_Event_Kind {
-    .KEYMAP ,, keymap: Wl_Keyboard_Keymap_Args;
-    .ENTER ,, enter: Wl_Keyboard_Enter_Args;
-    .LEAVE ,, leave: Wl_Keyboard_Leave_Args;
-    .KEY ,, key: Wl_Keyboard_Key_Args;
-    .MODIFIERS ,, modifiers: Wl_Keyboard_Modifiers_Args;
-    .REPEAT_INFO ,, repeat_info: Wl_Keyboard_Repeat_Info_Args;
+    .KEYMAP ,, keymap: Wl_Keyboard_Keymap_Event;
+    .ENTER ,, enter: Wl_Keyboard_Enter_Event;
+    .LEAVE ,, leave: Wl_Keyboard_Leave_Event;
+    .KEY ,, key: Wl_Keyboard_Key_Event;
+    .MODIFIERS ,, modifiers: Wl_Keyboard_Modifiers_Event;
+    .REPEAT_INFO ,, repeat_info: Wl_Keyboard_Repeat_Info_Event;
 }
 
 Wl_Keyboard_Release_Args :: struct {
@@ -158,9 +158,12 @@ Wl_Keyboard_Release_Args :: struct {
 
 
 // release the keyboard object (destructor)
-wl_keyboard_release :: (batch: *MessageBuilder, self: *Wl_Keyboard) {
-    args := Wl_Keyboard_Release_Args.{};
-    marshal(batch, self.id, WL_KEYBOARD_RELEASE, *args);
+wl_keyboard_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_KEYBOARD_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_KEYBOARD_INTERFACE :: Interface_Descriptor.{

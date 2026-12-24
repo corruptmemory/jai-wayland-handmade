@@ -55,9 +55,12 @@ Wl_Fixes_Destroy_Registry_Args :: struct {
 
 
 // destroys this object (destructor)
-wl_fixes_destroy :: (batch: *MessageBuilder, self: *Wl_Fixes) {
-    args := Wl_Fixes_Destroy_Args.{};
-    marshal(batch, self.id, WL_FIXES_DESTROY, *args);
+wl_fixes_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_FIXES_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // destroy a wl_registry
@@ -70,9 +73,13 @@ wl_fixes_destroy :: (batch: *MessageBuilder, self: *Wl_Fixes) {
 // of the registry and will no longer emit any events on the registry. The
 // client should re-use the object ID once it receives the
 // wl_display.delete_id event.
-wl_fixes_destroy_registry :: (batch: *MessageBuilder, self: *Wl_Fixes, registry: *Wl_Registry) {
-    args := Wl_Fixes_Destroy_Registry_Args.{ registry = registry.id };
-    marshal(batch, self.id, WL_FIXES_DESTROY_REGISTRY, *args);
+wl_fixes_destroy_registry :: (batch: *MessageBuilder, object_id: Object_Id, registry: *Wl_Registry) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_FIXES_DESTROY_REGISTRY);
+    write_u32(_buf.data + 8, registry);
+    message_queue(batch, _buf);
 }
 
 WL_FIXES_INTERFACE :: Interface_Descriptor.{

@@ -48,13 +48,13 @@ ZWP_PRIMARY_SELECTION_SOURCE_V1_SEND :: 0;
 ZWP_PRIMARY_SELECTION_SOURCE_V1_CANCELLED :: 1;
 
 // send the primary selection contents
-Zwp_Primary_Selection_Source_V1_Send_Args :: struct {
+Zwp_Primary_Selection_Source_V1_Send_Event :: struct {
     mime_type: string;
     fd: Fd;
 }
 
 // request for primary selection contents was canceled
-Zwp_Primary_Selection_Source_V1_Cancelled_Args :: struct {
+Zwp_Primary_Selection_Source_V1_Cancelled_Event :: struct {
 }
 
 Zwp_Primary_Selection_Source_V1_Event_Kind :: enum u8 {
@@ -63,8 +63,8 @@ Zwp_Primary_Selection_Source_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Primary_Selection_Source_V1_Event :: union kind: Zwp_Primary_Selection_Source_V1_Event_Kind {
-    .SEND ,, send: Zwp_Primary_Selection_Source_V1_Send_Args;
-    .CANCELLED ,, cancelled: Zwp_Primary_Selection_Source_V1_Cancelled_Args;
+    .SEND ,, send: Zwp_Primary_Selection_Source_V1_Send_Event;
+    .CANCELLED ,, cancelled: Zwp_Primary_Selection_Source_V1_Cancelled_Event;
 }
 
 Zwp_Primary_Selection_Source_V1_Offer_Args :: struct {
@@ -78,16 +78,33 @@ Zwp_Primary_Selection_Source_V1_Destroy_Args :: struct {
 // add an offered mime type
 // This request adds a mime type to the set of mime types advertised to
 // targets. Can be called several times to offer multiple types.
-zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Source_V1, mime_type: string) {
-    args := Zwp_Primary_Selection_Source_V1_Offer_Args.{ mime_type = mime_type };
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_SOURCE_V1_OFFER, *args);
+zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, mime_type);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_OFFER);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy the primary selection source (destructor)
 // Destroy the primary selection source.
-zwp_primary_selection_source_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Source_V1) {
-    args := Zwp_Primary_Selection_Source_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_SOURCE_V1_DESTROY, *args);
+zwp_primary_selection_source_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_SOURCE_V1_INTERFACE :: Interface_Descriptor.{

@@ -57,9 +57,12 @@ Zwp_Idle_Inhibitor_V1_Destroy_Args :: struct {
 
 // destroy the idle inhibitor object (destructor)
 // Remove the inhibitor effect from the associated wl_surface.
-zwp_idle_inhibitor_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Idle_Inhibitor_V1) {
-    args := Zwp_Idle_Inhibitor_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_IDLE_INHIBITOR_V1_DESTROY, *args);
+zwp_idle_inhibitor_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_IDLE_INHIBITOR_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_IDLE_INHIBITOR_V1_INTERFACE :: Interface_Descriptor.{

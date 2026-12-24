@@ -44,12 +44,12 @@ ZWP_PRIMARY_SELECTION_DEVICE_V1_DATA_OFFER :: 0;
 ZWP_PRIMARY_SELECTION_DEVICE_V1_SELECTION :: 1;
 
 // introduce a new wp_primary_selection_offer
-Zwp_Primary_Selection_Device_V1_Data_Offer_Args :: struct {
+Zwp_Primary_Selection_Device_V1_Data_Offer_Event :: struct {
     offer: *Zwp_Primary_Selection_Offer_V1;
 }
 
 // advertise a new primary selection
-Zwp_Primary_Selection_Device_V1_Selection_Args :: struct {
+Zwp_Primary_Selection_Device_V1_Selection_Event :: struct {
     id: *Zwp_Primary_Selection_Offer_V1;
 }
 
@@ -59,8 +59,8 @@ Zwp_Primary_Selection_Device_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Primary_Selection_Device_V1_Event :: union kind: Zwp_Primary_Selection_Device_V1_Event_Kind {
-    .DATA_OFFER ,, data_offer: Zwp_Primary_Selection_Device_V1_Data_Offer_Args;
-    .SELECTION ,, selection: Zwp_Primary_Selection_Device_V1_Selection_Args;
+    .DATA_OFFER ,, data_offer: Zwp_Primary_Selection_Device_V1_Data_Offer_Event;
+    .SELECTION ,, selection: Zwp_Primary_Selection_Device_V1_Selection_Event;
 }
 
 Zwp_Primary_Selection_Device_V1_Set_Selection_Args :: struct {
@@ -77,16 +77,24 @@ Zwp_Primary_Selection_Device_V1_Destroy_Args :: struct {
 // selection will receive a wp_primary_selection_source.cancelled event.
 //
 // To unset the selection, set the source to NULL.
-zwp_primary_selection_device_v1_set_selection :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Device_V1, source: *Zwp_Primary_Selection_Source_V1, serial: u32) {
-    args := Zwp_Primary_Selection_Device_V1_Set_Selection_Args.{ source = source.id, serial = serial };
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION, *args);
+zwp_primary_selection_device_v1_set_selection :: (batch: *MessageBuilder, object_id: Object_Id, source: *Zwp_Primary_Selection_Source_V1, serial: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION);
+    write_u32(_buf.data + 8, source);
+    write_u32(_buf.data + 12, serial);
+    message_queue(batch, _buf);
 }
 
 // destroy the primary selection device (destructor)
 // Destroy the primary selection device.
-zwp_primary_selection_device_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Device_V1) {
-    args := Zwp_Primary_Selection_Device_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_DEVICE_V1_DESTROY, *args);
+zwp_primary_selection_device_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

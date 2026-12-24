@@ -77,17 +77,17 @@ WP_IMAGE_DESCRIPTION_INFO_V1_TARGET_MAX_CLL :: 9;
 WP_IMAGE_DESCRIPTION_INFO_V1_TARGET_MAX_FALL :: 10;
 
 // end of information
-Wp_Image_Description_Info_V1_Done_Args :: struct {
+Wp_Image_Description_Info_V1_Done_Event :: struct {
 }
 
 // ICC profile matching the image description
-Wp_Image_Description_Info_V1_Icc_File_Args :: struct {
+Wp_Image_Description_Info_V1_Icc_File_Event :: struct {
     icc: Fd;
     icc_size: u32;
 }
 
 // primaries as chromaticity coordinates
-Wp_Image_Description_Info_V1_Primaries_Args :: struct {
+Wp_Image_Description_Info_V1_Primaries_Event :: struct {
     r_x: s32;
     r_y: s32;
     g_x: s32;
@@ -99,29 +99,29 @@ Wp_Image_Description_Info_V1_Primaries_Args :: struct {
 }
 
 // named primaries
-Wp_Image_Description_Info_V1_Primaries_Named_Args :: struct {
+Wp_Image_Description_Info_V1_Primaries_Named_Event :: struct {
     primaries: u32;
 }
 
 // transfer characteristic as a power curve
-Wp_Image_Description_Info_V1_Tf_Power_Args :: struct {
+Wp_Image_Description_Info_V1_Tf_Power_Event :: struct {
     eexp: u32;
 }
 
 // named transfer characteristic
-Wp_Image_Description_Info_V1_Tf_Named_Args :: struct {
+Wp_Image_Description_Info_V1_Tf_Named_Event :: struct {
     tf: u32;
 }
 
 // primary color volume luminance range and reference white
-Wp_Image_Description_Info_V1_Luminances_Args :: struct {
+Wp_Image_Description_Info_V1_Luminances_Event :: struct {
     min_lum: u32;
     max_lum: u32;
     reference_lum: u32;
 }
 
 // target primaries as chromaticity coordinates
-Wp_Image_Description_Info_V1_Target_Primaries_Args :: struct {
+Wp_Image_Description_Info_V1_Target_Primaries_Event :: struct {
     r_x: s32;
     r_y: s32;
     g_x: s32;
@@ -133,18 +133,18 @@ Wp_Image_Description_Info_V1_Target_Primaries_Args :: struct {
 }
 
 // target luminance range
-Wp_Image_Description_Info_V1_Target_Luminance_Args :: struct {
+Wp_Image_Description_Info_V1_Target_Luminance_Event :: struct {
     min_lum: u32;
     max_lum: u32;
 }
 
 // target maximum content light level
-Wp_Image_Description_Info_V1_Target_Max_Cll_Args :: struct {
+Wp_Image_Description_Info_V1_Target_Max_Cll_Event :: struct {
     max_cll: u32;
 }
 
 // target maximum frame-average light level
-Wp_Image_Description_Info_V1_Target_Max_Fall_Args :: struct {
+Wp_Image_Description_Info_V1_Target_Max_Fall_Event :: struct {
     max_fall: u32;
 }
 
@@ -163,17 +163,17 @@ Wp_Image_Description_Info_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Image_Description_Info_V1_Event :: union kind: Wp_Image_Description_Info_V1_Event_Kind {
-    .DONE ,, done: Wp_Image_Description_Info_V1_Done_Args;
-    .ICC_FILE ,, icc_file: Wp_Image_Description_Info_V1_Icc_File_Args;
-    .PRIMARIES ,, primaries: Wp_Image_Description_Info_V1_Primaries_Args;
-    .PRIMARIES_NAMED ,, primaries_named: Wp_Image_Description_Info_V1_Primaries_Named_Args;
-    .TF_POWER ,, tf_power: Wp_Image_Description_Info_V1_Tf_Power_Args;
-    .TF_NAMED ,, tf_named: Wp_Image_Description_Info_V1_Tf_Named_Args;
-    .LUMINANCES ,, luminances: Wp_Image_Description_Info_V1_Luminances_Args;
-    .TARGET_PRIMARIES ,, target_primaries: Wp_Image_Description_Info_V1_Target_Primaries_Args;
-    .TARGET_LUMINANCE ,, target_luminance: Wp_Image_Description_Info_V1_Target_Luminance_Args;
-    .TARGET_MAX_CLL ,, target_max_cll: Wp_Image_Description_Info_V1_Target_Max_Cll_Args;
-    .TARGET_MAX_FALL ,, target_max_fall: Wp_Image_Description_Info_V1_Target_Max_Fall_Args;
+    .DONE ,, done: Wp_Image_Description_Info_V1_Done_Event;
+    .ICC_FILE ,, icc_file: Wp_Image_Description_Info_V1_Icc_File_Event;
+    .PRIMARIES ,, primaries: Wp_Image_Description_Info_V1_Primaries_Event;
+    .PRIMARIES_NAMED ,, primaries_named: Wp_Image_Description_Info_V1_Primaries_Named_Event;
+    .TF_POWER ,, tf_power: Wp_Image_Description_Info_V1_Tf_Power_Event;
+    .TF_NAMED ,, tf_named: Wp_Image_Description_Info_V1_Tf_Named_Event;
+    .LUMINANCES ,, luminances: Wp_Image_Description_Info_V1_Luminances_Event;
+    .TARGET_PRIMARIES ,, target_primaries: Wp_Image_Description_Info_V1_Target_Primaries_Event;
+    .TARGET_LUMINANCE ,, target_luminance: Wp_Image_Description_Info_V1_Target_Luminance_Event;
+    .TARGET_MAX_CLL ,, target_max_cll: Wp_Image_Description_Info_V1_Target_Max_Cll_Event;
+    .TARGET_MAX_FALL ,, target_max_fall: Wp_Image_Description_Info_V1_Target_Max_Fall_Event;
 }
 
 WP_IMAGE_DESCRIPTION_INFO_V1_INTERFACE :: Interface_Descriptor.{

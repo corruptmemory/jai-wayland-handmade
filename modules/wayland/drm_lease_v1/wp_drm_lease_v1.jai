@@ -54,12 +54,12 @@ WP_DRM_LEASE_V1_LEASE_FD :: 0;
 WP_DRM_LEASE_V1_FINISHED :: 1;
 
 // shares the DRM file descriptor
-Wp_Drm_Lease_V1_Lease_Fd_Args :: struct {
+Wp_Drm_Lease_V1_Lease_Fd_Event :: struct {
     leased_fd: Fd;
 }
 
 // sent when the lease has been revoked
-Wp_Drm_Lease_V1_Finished_Args :: struct {
+Wp_Drm_Lease_V1_Finished_Event :: struct {
 }
 
 Wp_Drm_Lease_V1_Event_Kind :: enum u8 {
@@ -68,8 +68,8 @@ Wp_Drm_Lease_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Drm_Lease_V1_Event :: union kind: Wp_Drm_Lease_V1_Event_Kind {
-    .LEASE_FD ,, lease_fd: Wp_Drm_Lease_V1_Lease_Fd_Args;
-    .FINISHED ,, finished: Wp_Drm_Lease_V1_Finished_Args;
+    .LEASE_FD ,, lease_fd: Wp_Drm_Lease_V1_Lease_Fd_Event;
+    .FINISHED ,, finished: Wp_Drm_Lease_V1_Finished_Event;
 }
 
 Wp_Drm_Lease_V1_Destroy_Args :: struct {
@@ -84,9 +84,12 @@ Wp_Drm_Lease_V1_Destroy_Args :: struct {
 // Upon destruction, the compositor should advertise the connector for
 // leasing again by sending the connector event through the
 // wp_drm_lease_device_v1 interface.
-wp_drm_lease_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_V1) {
-    args := Wp_Drm_Lease_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_DRM_LEASE_V1_DESTROY, *args);
+wp_drm_lease_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_DRM_LEASE_V1_INTERFACE :: Interface_Descriptor.{

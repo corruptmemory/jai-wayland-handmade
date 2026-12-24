@@ -99,16 +99,27 @@ Wl_Data_Device_Manager_Get_Data_Device_Args :: struct {
 
 // create a new data source
 // Create a new data source.
-wl_data_device_manager_create_data_source :: (batch: *MessageBuilder, self: *Wl_Data_Device_Manager, new_id: u32) {
-    args := Wl_Data_Device_Manager_Create_Data_Source_Args.{};
-    marshal_constructor(batch, self.id, WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE, new_id, *args);
+wl_data_device_manager_create_data_source :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // create a new data device
 // Create a new data device for a given seat.
-wl_data_device_manager_get_data_device :: (batch: *MessageBuilder, self: *Wl_Data_Device_Manager, new_id: u32, seat: *Wl_Seat) {
-    args := Wl_Data_Device_Manager_Get_Data_Device_Args.{ seat = seat.id };
-    marshal_constructor(batch, self.id, WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE, new_id, *args);
+wl_data_device_manager_get_data_device :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, seat);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WL_DATA_DEVICE_MANAGER_INTERFACE :: Interface_Descriptor.{

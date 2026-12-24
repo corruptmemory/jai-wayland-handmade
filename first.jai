@@ -433,7 +433,7 @@ build_gen_tests :: (options: Build_Options) {
 }
 
 build_and_run_generate :: (options: Build_Options) {
-    build_and_run_test("generator", "generator", "src/generate_main.jai", "build");
+    build_and_run_test("generator", "generator", "generator/generate_main.jai", "build");
     set_build_options_dc(.{do_output=false});
 }
 

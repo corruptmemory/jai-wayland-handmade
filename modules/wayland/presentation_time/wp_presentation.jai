@@ -60,7 +60,7 @@ Wp_Presentation_Error :: enum u32 {
 }
 
 // clock ID for timestamps
-Wp_Presentation_Clock_Id_Args :: struct {
+Wp_Presentation_Clock_Id_Event :: struct {
     clk_id: u32;
 }
 
@@ -69,7 +69,7 @@ Wp_Presentation_Event_Kind :: enum u8 {
 }
 
 Wp_Presentation_Event :: union kind: Wp_Presentation_Event_Kind {
-    .CLOCK_ID ,, clock_id: Wp_Presentation_Clock_Id_Args;
+    .CLOCK_ID ,, clock_id: Wp_Presentation_Clock_Id_Event;
 }
 
 Wp_Presentation_Destroy_Args :: struct {
@@ -85,9 +85,12 @@ Wp_Presentation_Feedback_Args :: struct {
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object
 // are not affected.
-wp_presentation_destroy :: (batch: *MessageBuilder, self: *Wp_Presentation) {
-    args := Wp_Presentation_Destroy_Args.{};
-    marshal(batch, self.id, WP_PRESENTATION_DESTROY, *args);
+wp_presentation_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // request presentation feedback information
@@ -99,9 +102,15 @@ wp_presentation_destroy :: (batch: *MessageBuilder, self: *Wp_Presentation) {
 //
 // For details on what information is returned, see the
 // presentation_feedback interface.
-wp_presentation_feedback :: (batch: *MessageBuilder, self: *Wp_Presentation, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Presentation_Feedback_Args.{ surface = surface.id, callback = new_id };
-    marshal(batch, self.id, WP_PRESENTATION_FEEDBACK, *args);
+wp_presentation_feedback :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, callback: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_FEEDBACK);
+    write_u32(_buf.data + 8, callback);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return callback;
 }
 
 WP_PRESENTATION_INTERFACE :: Interface_Descriptor.{

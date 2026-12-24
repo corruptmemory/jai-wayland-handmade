@@ -77,26 +77,43 @@ Ext_Image_Copy_Capture_Manager_V1_Destroy_Args :: struct {
 //
 // If the options bitfield is invalid, the invalid_option protocol error
 // is sent.
-ext_image_copy_capture_manager_v1_create_session :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Manager_V1, new_id: u32, source: *Ext_Image_Capture_Source_V1, options: u32) {
-    args := Ext_Image_Copy_Capture_Manager_V1_Create_Session_Args.{ source = source.id, options = options };
-    marshal_constructor(batch, self.id, EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_CREATE_SESSION, new_id, *args);
+ext_image_copy_capture_manager_v1_create_session :: (batch: *MessageBuilder, object_id: Object_Id, source: *Ext_Image_Capture_Source_V1, options: u32, session: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_CREATE_SESSION);
+    write_u32(_buf.data + 8, session);
+    write_u32(_buf.data + 12, source);
+    write_u32(_buf.data + 16, options);
+    message_queue(batch, _buf);
+    return session;
 }
 
 // capture the pointer cursor of an image capture source
 // Create a cursor capturing session for the pointer of an image capture
 // source.
-ext_image_copy_capture_manager_v1_create_pointer_cursor_session :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Manager_V1, new_id: u32, source: *Ext_Image_Capture_Source_V1, pointer: *Wl_Pointer) {
-    args := Ext_Image_Copy_Capture_Manager_V1_Create_Pointer_Cursor_Session_Args.{ source = source.id, pointer = pointer.id };
-    marshal_constructor(batch, self.id, EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_CREATE_POINTER_CURSOR_SESSION, new_id, *args);
+ext_image_copy_capture_manager_v1_create_pointer_cursor_session :: (batch: *MessageBuilder, object_id: Object_Id, source: *Ext_Image_Capture_Source_V1, pointer: *Wl_Pointer, session: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_CREATE_POINTER_CURSOR_SESSION);
+    write_u32(_buf.data + 8, session);
+    write_u32(_buf.data + 12, source);
+    write_u32(_buf.data + 16, pointer);
+    message_queue(batch, _buf);
+    return session;
 }
 
 // destroy the manager (destructor)
 // Destroy the manager object.
 //
 // Other objects created via this interface are unaffected.
-ext_image_copy_capture_manager_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Manager_V1) {
-    args := Ext_Image_Copy_Capture_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_DESTROY, *args);
+ext_image_copy_capture_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

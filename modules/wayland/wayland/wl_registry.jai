@@ -68,14 +68,14 @@ WL_REGISTRY_GLOBAL :: 0;
 WL_REGISTRY_GLOBAL_REMOVE :: 1;
 
 // announce global object
-Wl_Registry_Global_Args :: struct {
+Wl_Registry_Global_Event :: struct {
     name: u32;
     interface_: string;
     version: u32;
 }
 
 // announce removal of global object
-Wl_Registry_Global_Remove_Args :: struct {
+Wl_Registry_Global_Remove_Event :: struct {
     name: u32;
 }
 
@@ -85,8 +85,8 @@ Wl_Registry_Event_Kind :: enum u8 {
 }
 
 Wl_Registry_Event :: union kind: Wl_Registry_Event_Kind {
-    .GLOBAL ,, global: Wl_Registry_Global_Args;
-    .GLOBAL_REMOVE ,, global_remove: Wl_Registry_Global_Remove_Args;
+    .GLOBAL ,, global: Wl_Registry_Global_Event;
+    .GLOBAL_REMOVE ,, global_remove: Wl_Registry_Global_Remove_Event;
 }
 
 Wl_Registry_Bind_Args :: struct {

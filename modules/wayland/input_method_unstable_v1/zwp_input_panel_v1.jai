@@ -45,9 +45,15 @@ Zwp_Input_Panel_V1_Get_Input_Panel_Surface_Args :: struct {
 }
 
 
-zwp_input_panel_v1_get_input_panel_surface :: (batch: *MessageBuilder, self: *Zwp_Input_Panel_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Zwp_Input_Panel_V1_Get_Input_Panel_Surface_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE, new_id, *args);
+zwp_input_panel_v1_get_input_panel_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZWP_INPUT_PANEL_V1_INTERFACE :: Interface_Descriptor.{

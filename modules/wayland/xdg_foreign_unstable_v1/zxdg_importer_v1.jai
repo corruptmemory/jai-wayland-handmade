@@ -54,9 +54,12 @@ Zxdg_Importer_V1_Import_Args :: struct {
 // destroy the xdg_importer object (destructor)
 // Notify the compositor that the xdg_importer object will no longer be
 // used.
-zxdg_importer_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Importer_V1) {
-    args := Zxdg_Importer_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_IMPORTER_V1_DESTROY, *args);
+zxdg_importer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // import a surface
@@ -65,9 +68,27 @@ zxdg_importer_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Importer_V1) {
 // called, a new xdg_imported object will be created. This new object
 // represents the imported surface, and the importing client can
 // manipulate its relationship using it. See xdg_imported for details.
-zxdg_importer_v1_import :: (batch: *MessageBuilder, self: *Zxdg_Importer_V1, new_id: u32, handle: string) {
-    args := Zxdg_Importer_V1_Import_Args.{ handle = handle };
-    marshal_constructor(batch, self.id, ZXDG_IMPORTER_V1_IMPORT, new_id, *args);
+zxdg_importer_v1_import :: (batch: *MessageBuilder, object_id: Object_Id, handle: string, new_id: Object_Id = allocate_id()) -> Object_Id {
+    _msg_size: u32 = 12;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(handle.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+        return new_id;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        write_u32(_buf.data + 8, new_id);
+        _offset: u32 = 12;
+        _offset += write_string(_buf.data + _offset, handle);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZXDG_IMPORTER_V1_IMPORT);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
+    return new_id;
 }
 
 ZXDG_IMPORTER_V1_INTERFACE :: Interface_Descriptor.{

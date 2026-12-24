@@ -56,16 +56,25 @@ Zwp_Text_Input_Manager_V3_Get_Text_Input_Args :: struct {
 
 // Destroy the wp_text_input_manager (destructor)
 // Destroy the wp_text_input_manager object.
-zwp_text_input_manager_v3_destroy :: (batch: *MessageBuilder, self: *Zwp_Text_Input_Manager_V3) {
-    args := Zwp_Text_Input_Manager_V3_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_MANAGER_V3_DESTROY, *args);
+zwp_text_input_manager_v3_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_MANAGER_V3_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a new text input object
 // Creates a new text-input object for a given seat.
-zwp_text_input_manager_v3_get_text_input :: (batch: *MessageBuilder, self: *Zwp_Text_Input_Manager_V3, new_id: u32, seat: *Wl_Seat) {
-    args := Zwp_Text_Input_Manager_V3_Get_Text_Input_Args.{ seat = seat.id };
-    marshal_constructor(batch, self.id, ZWP_TEXT_INPUT_MANAGER_V3_GET_TEXT_INPUT, new_id, *args);
+zwp_text_input_manager_v3_get_text_input :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_MANAGER_V3_GET_TEXT_INPUT);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, seat);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZWP_TEXT_INPUT_MANAGER_V3_INTERFACE :: Interface_Descriptor.{

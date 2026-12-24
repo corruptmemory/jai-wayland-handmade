@@ -69,32 +69,32 @@ Ext_Workspace_Group_Handle_V1_Group_Capabilities :: enum_flags u32 {
 }
 
 // compositor capabilities
-Ext_Workspace_Group_Handle_V1_Capabilities_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Capabilities_Event :: struct {
     capabilities: u32;
 }
 
 // output assigned to workspace group
-Ext_Workspace_Group_Handle_V1_Output_Enter_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Output_Enter_Event :: struct {
     output: *Wl_Output;
 }
 
 // output removed from workspace group
-Ext_Workspace_Group_Handle_V1_Output_Leave_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Output_Leave_Event :: struct {
     output: *Wl_Output;
 }
 
 // workspace added to workspace group
-Ext_Workspace_Group_Handle_V1_Workspace_Enter_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event :: struct {
     workspace: *Ext_Workspace_Handle_V1;
 }
 
 // workspace removed from workspace group
-Ext_Workspace_Group_Handle_V1_Workspace_Leave_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event :: struct {
     workspace: *Ext_Workspace_Handle_V1;
 }
 
 // this workspace group has been removed
-Ext_Workspace_Group_Handle_V1_Removed_Args :: struct {
+Ext_Workspace_Group_Handle_V1_Removed_Event :: struct {
 }
 
 Ext_Workspace_Group_Handle_V1_Event_Kind :: enum u8 {
@@ -107,12 +107,12 @@ Ext_Workspace_Group_Handle_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Workspace_Group_Handle_V1_Event :: union kind: Ext_Workspace_Group_Handle_V1_Event_Kind {
-    .CAPABILITIES ,, capabilities: Ext_Workspace_Group_Handle_V1_Capabilities_Args;
-    .OUTPUT_ENTER ,, output_enter: Ext_Workspace_Group_Handle_V1_Output_Enter_Args;
-    .OUTPUT_LEAVE ,, output_leave: Ext_Workspace_Group_Handle_V1_Output_Leave_Args;
-    .WORKSPACE_ENTER ,, workspace_enter: Ext_Workspace_Group_Handle_V1_Workspace_Enter_Args;
-    .WORKSPACE_LEAVE ,, workspace_leave: Ext_Workspace_Group_Handle_V1_Workspace_Leave_Args;
-    .REMOVED ,, removed: Ext_Workspace_Group_Handle_V1_Removed_Args;
+    .CAPABILITIES ,, capabilities: Ext_Workspace_Group_Handle_V1_Capabilities_Event;
+    .OUTPUT_ENTER ,, output_enter: Ext_Workspace_Group_Handle_V1_Output_Enter_Event;
+    .OUTPUT_LEAVE ,, output_leave: Ext_Workspace_Group_Handle_V1_Output_Leave_Event;
+    .WORKSPACE_ENTER ,, workspace_enter: Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event;
+    .WORKSPACE_LEAVE ,, workspace_leave: Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event;
+    .REMOVED ,, removed: Ext_Workspace_Group_Handle_V1_Removed_Event;
 }
 
 Ext_Workspace_Group_Handle_V1_Create_Workspace_Args :: struct {
@@ -129,9 +129,23 @@ Ext_Workspace_Group_Handle_V1_Destroy_Args :: struct {
 //
 // There is no guarantee that the compositor will create a new workspace,
 // or that the created workspace will have the provided name.
-ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self: *Ext_Workspace_Group_Handle_V1, workspace: string) {
-    args := Ext_Workspace_Group_Handle_V1_Create_Workspace_Args.{ workspace = workspace };
-    marshal(batch, self.id, EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE, *args);
+ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, object_id: Object_Id, workspace: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(workspace.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, workspace);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy the ext_workspace_group_handle_v1 object (destructor)
@@ -140,9 +154,12 @@ ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self:
 // This request should be send either when the client does not want to
 // use the workspace group object any more or after the removed event to finalize
 // the destruction of the object.
-ext_workspace_group_handle_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Workspace_Group_Handle_V1) {
-    args := Ext_Workspace_Group_Handle_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY, *args);
+ext_workspace_group_handle_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_WORKSPACE_GROUP_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

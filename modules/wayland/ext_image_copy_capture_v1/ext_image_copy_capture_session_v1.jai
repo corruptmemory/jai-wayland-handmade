@@ -71,33 +71,33 @@ Ext_Image_Copy_Capture_Session_V1_Error :: enum u32 {
 }
 
 // image capture source dimensions
-Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Event :: struct {
     width: u32;
     height: u32;
 }
 
 // shm buffer format
-Ext_Image_Copy_Capture_Session_V1_Shm_Format_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Shm_Format_Event :: struct {
     format: u32;
 }
 
 // dma-buf device
-Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Event :: struct {
     device: [] u8;
 }
 
 // dma-buf format
-Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Event :: struct {
     format: u32;
     modifiers: [] u8;
 }
 
 // all constraints have been sent
-Ext_Image_Copy_Capture_Session_V1_Done_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Done_Event :: struct {
 }
 
 // session is no longer available
-Ext_Image_Copy_Capture_Session_V1_Stopped_Args :: struct {
+Ext_Image_Copy_Capture_Session_V1_Stopped_Event :: struct {
 }
 
 Ext_Image_Copy_Capture_Session_V1_Event_Kind :: enum u8 {
@@ -110,12 +110,12 @@ Ext_Image_Copy_Capture_Session_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Image_Copy_Capture_Session_V1_Event :: union kind: Ext_Image_Copy_Capture_Session_V1_Event_Kind {
-    .BUFFER_SIZE ,, buffer_size: Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Args;
-    .SHM_FORMAT ,, shm_format: Ext_Image_Copy_Capture_Session_V1_Shm_Format_Args;
-    .DMABUF_DEVICE ,, dmabuf_device: Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Args;
-    .DMABUF_FORMAT ,, dmabuf_format: Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Args;
-    .DONE ,, done: Ext_Image_Copy_Capture_Session_V1_Done_Args;
-    .STOPPED ,, stopped: Ext_Image_Copy_Capture_Session_V1_Stopped_Args;
+    .BUFFER_SIZE ,, buffer_size: Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Event;
+    .SHM_FORMAT ,, shm_format: Ext_Image_Copy_Capture_Session_V1_Shm_Format_Event;
+    .DMABUF_DEVICE ,, dmabuf_device: Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Event;
+    .DMABUF_FORMAT ,, dmabuf_format: Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Event;
+    .DONE ,, done: Ext_Image_Copy_Capture_Session_V1_Done_Event;
+    .STOPPED ,, stopped: Ext_Image_Copy_Capture_Session_V1_Stopped_Event;
 }
 
 Ext_Image_Copy_Capture_Session_V1_Create_Frame_Args :: struct {
@@ -131,9 +131,14 @@ Ext_Image_Copy_Capture_Session_V1_Destroy_Args :: struct {
 // At most one frame object can exist for a given session at any time. If
 // a client sends a create_frame request before a previous frame object
 // has been destroyed, the duplicate_frame protocol error is raised.
-ext_image_copy_capture_session_v1_create_frame :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Session_V1, new_id: u32) {
-    args := Ext_Image_Copy_Capture_Session_V1_Create_Frame_Args.{};
-    marshal_constructor(batch, self.id, EXT_IMAGE_COPY_CAPTURE_SESSION_V1_CREATE_FRAME, new_id, *args);
+ext_image_copy_capture_session_v1_create_frame :: (batch: *MessageBuilder, object_id: Object_Id, frame: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_SESSION_V1_CREATE_FRAME);
+    write_u32(_buf.data + 8, frame);
+    message_queue(batch, _buf);
+    return frame;
 }
 
 // delete this object (destructor)
@@ -142,9 +147,12 @@ ext_image_copy_capture_session_v1_create_frame :: (batch: *MessageBuilder, self:
 //
 // This request doesn't affect ext_image_copy_capture_frame_v1 objects created by
 // this object.
-ext_image_copy_capture_session_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Session_V1) {
-    args := Ext_Image_Copy_Capture_Session_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IMAGE_COPY_CAPTURE_SESSION_V1_DESTROY, *args);
+ext_image_copy_capture_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_SESSION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_IMAGE_COPY_CAPTURE_SESSION_V1_INTERFACE :: Interface_Descriptor.{

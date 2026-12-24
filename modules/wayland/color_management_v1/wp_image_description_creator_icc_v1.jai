@@ -107,9 +107,14 @@ Wp_Image_Description_Creator_Icc_V1_Set_Icc_File_Args :: struct {
 //
 // The resulting image description object does not allow get_information
 // request.
-wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, self: *Wp_Image_Description_Creator_Icc_V1, new_id: u32) {
-    args := Wp_Image_Description_Creator_Icc_V1_Create_Args.{};
-    marshal_constructor(batch, self.id, WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_CREATE, new_id, *args);
+wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, object_id: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_CREATE);
+    write_u32(_buf.data + 8, image_description);
+    message_queue(batch, _buf);
+    return image_description;
 }
 
 // set the ICC profile file
@@ -152,9 +157,15 @@ wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, self: *Wp
 //
 // If ICC file has already been set on this object, the protocol error
 // already_set is raised.
-wp_image_description_creator_icc_v1_set_icc_file :: (batch: *MessageBuilder, self: *Wp_Image_Description_Creator_Icc_V1, icc_profile: Fd, offset: u32, length: u32) {
-    args := Wp_Image_Description_Creator_Icc_V1_Set_Icc_File_Args.{ icc_profile = icc_profile, offset = offset, length = length };
-    marshal(batch, self.id, WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_SET_ICC_FILE, *args);
+wp_image_description_creator_icc_v1_set_icc_file :: (batch: *MessageBuilder, object_id: Object_Id, icc_profile: Fd, offset: u32, length: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_SET_ICC_FILE);
+    message_queue_fd(batch, cast(s32) icc_profile);
+    write_u32(_buf.data + 8, offset);
+    write_u32(_buf.data + 12, length);
+    message_queue(batch, _buf);
 }
 
 WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_INTERFACE :: Interface_Descriptor.{

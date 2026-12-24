@@ -92,18 +92,18 @@ Wp_Image_Description_V1_Cause :: enum u32 {
 }
 
 // graceful error on creating the image description
-Wp_Image_Description_V1_Failed_Args :: struct {
+Wp_Image_Description_V1_Failed_Event :: struct {
     cause: u32;
     msg: string;
 }
 
 // the object is ready to be used (32-bit)
-Wp_Image_Description_V1_Ready_Args :: struct {
+Wp_Image_Description_V1_Ready_Event :: struct {
     identity: u32;
 }
 
 // the object is ready to be used
-Wp_Image_Description_V1_Ready2_Args :: struct {
+Wp_Image_Description_V1_Ready2_Event :: struct {
     identity_hi: u32;
     identity_lo: u32;
 }
@@ -115,9 +115,9 @@ Wp_Image_Description_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Image_Description_V1_Event :: union kind: Wp_Image_Description_V1_Event_Kind {
-    .FAILED ,, failed: Wp_Image_Description_V1_Failed_Args;
-    .READY ,, ready: Wp_Image_Description_V1_Ready_Args;
-    .READY2 ,, ready2: Wp_Image_Description_V1_Ready2_Args;
+    .FAILED ,, failed: Wp_Image_Description_V1_Failed_Event;
+    .READY ,, ready: Wp_Image_Description_V1_Ready_Event;
+    .READY2 ,, ready2: Wp_Image_Description_V1_Ready2_Event;
 }
 
 Wp_Image_Description_V1_Destroy_Args :: struct {
@@ -133,9 +133,12 @@ Wp_Image_Description_V1_Get_Information_Args :: struct {
 // Destroying a wp_image_description_v1 object has no side-effects, not
 // even if a wp_color_management_surface_v1.set_image_description has not
 // yet been followed by a wl_surface.commit.
-wp_image_description_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Image_Description_V1) {
-    args := Wp_Image_Description_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_IMAGE_DESCRIPTION_V1_DESTROY, *args);
+wp_image_description_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // get information about the image description
@@ -146,9 +149,14 @@ wp_image_description_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Image_Desc
 // request. Whether it is allowed or not is defined by the request that
 // created the object. If get_information is not allowed, the protocol
 // error no_information is raised.
-wp_image_description_v1_get_information :: (batch: *MessageBuilder, self: *Wp_Image_Description_V1, new_id: u32) {
-    args := Wp_Image_Description_V1_Get_Information_Args.{};
-    marshal_constructor(batch, self.id, WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION, new_id, *args);
+wp_image_description_v1_get_information :: (batch: *MessageBuilder, object_id: Object_Id, information: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION);
+    write_u32(_buf.data + 8, information);
+    message_queue(batch, _buf);
+    return information;
 }
 
 WP_IMAGE_DESCRIPTION_V1_INTERFACE :: Interface_Descriptor.{

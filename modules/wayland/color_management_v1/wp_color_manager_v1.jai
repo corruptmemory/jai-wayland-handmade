@@ -155,27 +155,27 @@ Wp_Color_Manager_V1_Transfer_Function :: enum u32 {
 }
 
 // supported rendering intent
-Wp_Color_Manager_V1_Supported_Intent_Args :: struct {
+Wp_Color_Manager_V1_Supported_Intent_Event :: struct {
     render_intent: u32;
 }
 
 // supported features
-Wp_Color_Manager_V1_Supported_Feature_Args :: struct {
+Wp_Color_Manager_V1_Supported_Feature_Event :: struct {
     feature: u32;
 }
 
 // supported named transfer characteristic
-Wp_Color_Manager_V1_Supported_Tf_Named_Args :: struct {
+Wp_Color_Manager_V1_Supported_Tf_Named_Event :: struct {
     tf: u32;
 }
 
 // supported named primaries
-Wp_Color_Manager_V1_Supported_Primaries_Named_Args :: struct {
+Wp_Color_Manager_V1_Supported_Primaries_Named_Event :: struct {
     primaries: u32;
 }
 
 // all features have been sent
-Wp_Color_Manager_V1_Done_Args :: struct {
+Wp_Color_Manager_V1_Done_Event :: struct {
 }
 
 Wp_Color_Manager_V1_Event_Kind :: enum u8 {
@@ -187,11 +187,11 @@ Wp_Color_Manager_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Color_Manager_V1_Event :: union kind: Wp_Color_Manager_V1_Event_Kind {
-    .SUPPORTED_INTENT ,, supported_intent: Wp_Color_Manager_V1_Supported_Intent_Args;
-    .SUPPORTED_FEATURE ,, supported_feature: Wp_Color_Manager_V1_Supported_Feature_Args;
-    .SUPPORTED_TF_NAMED ,, supported_tf_named: Wp_Color_Manager_V1_Supported_Tf_Named_Args;
-    .SUPPORTED_PRIMARIES_NAMED ,, supported_primaries_named: Wp_Color_Manager_V1_Supported_Primaries_Named_Args;
-    .DONE ,, done: Wp_Color_Manager_V1_Done_Args;
+    .SUPPORTED_INTENT ,, supported_intent: Wp_Color_Manager_V1_Supported_Intent_Event;
+    .SUPPORTED_FEATURE ,, supported_feature: Wp_Color_Manager_V1_Supported_Feature_Event;
+    .SUPPORTED_TF_NAMED ,, supported_tf_named: Wp_Color_Manager_V1_Supported_Tf_Named_Event;
+    .SUPPORTED_PRIMARIES_NAMED ,, supported_primaries_named: Wp_Color_Manager_V1_Supported_Primaries_Named_Event;
+    .DONE ,, done: Wp_Color_Manager_V1_Done_Event;
 }
 
 Wp_Color_Manager_V1_Destroy_Args :: struct {
@@ -226,9 +226,12 @@ Wp_Color_Manager_V1_Get_Image_Description_Args :: struct {
 // destroy the color manager (destructor)
 // Destroy the wp_color_manager_v1 object. This does not affect any other
 // objects in any way.
-wp_color_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1) {
-    args := Wp_Color_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_COLOR_MANAGER_V1_DESTROY, *args);
+wp_color_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a color management interface for a wl_output
@@ -236,9 +239,15 @@ wp_color_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Color_Manager_
 // given wl_output.
 //
 // See the wp_color_management_output_v1 interface for more details.
-wp_color_manager_v1_get_output :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32, output: *Wl_Output) {
-    args := Wp_Color_Manager_V1_Get_Output_Args.{ output = output.id };
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_GET_OUTPUT, new_id, *args);
+wp_color_manager_v1_get_output :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_OUTPUT);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, output);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // create a color management interface for a wl_surface
@@ -249,9 +258,15 @@ wp_color_manager_v1_get_output :: (batch: *MessageBuilder, self: *Wp_Color_Manag
 // given wl_surface.
 //
 // See the wp_color_management_surface_v1 interface for more details.
-wp_color_manager_v1_get_surface :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Color_Manager_V1_Get_Surface_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_GET_SURFACE, new_id, *args);
+wp_color_manager_v1_get_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // create a color management feedback interface
@@ -260,9 +275,15 @@ wp_color_manager_v1_get_surface :: (batch: *MessageBuilder, self: *Wp_Color_Mana
 //
 // See the wp_color_management_surface_feedback_v1 interface for more
 // details.
-wp_color_manager_v1_get_surface_feedback :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Color_Manager_V1_Get_Surface_Feedback_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_GET_SURFACE_FEEDBACK, new_id, *args);
+wp_color_manager_v1_get_surface_feedback :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE_FEEDBACK);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // make a new ICC-based image description creator object
@@ -274,9 +295,14 @@ wp_color_manager_v1_get_surface_feedback :: (batch: *MessageBuilder, self: *Wp_C
 // This request can be used when the compositor advertises
 // wp_color_manager_v1.feature.icc_v2_v4.
 // Otherwise this request raises the protocol error unsupported_feature.
-wp_color_manager_v1_create_icc_creator :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32) {
-    args := Wp_Color_Manager_V1_Create_Icc_Creator_Args.{};
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_CREATE_ICC_CREATOR, new_id, *args);
+wp_color_manager_v1_create_icc_creator :: (batch: *MessageBuilder, object_id: Object_Id, obj: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_ICC_CREATOR);
+    write_u32(_buf.data + 8, obj);
+    message_queue(batch, _buf);
+    return obj;
 }
 
 // make a new parametric image description creator object
@@ -288,9 +314,14 @@ wp_color_manager_v1_create_icc_creator :: (batch: *MessageBuilder, self: *Wp_Col
 // This request can be used when the compositor advertises
 // wp_color_manager_v1.feature.parametric.
 // Otherwise this request raises the protocol error unsupported_feature.
-wp_color_manager_v1_create_parametric_creator :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32) {
-    args := Wp_Color_Manager_V1_Create_Parametric_Creator_Args.{};
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_CREATE_PARAMETRIC_CREATOR, new_id, *args);
+wp_color_manager_v1_create_parametric_creator :: (batch: *MessageBuilder, object_id: Object_Id, obj: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_PARAMETRIC_CREATOR);
+    write_u32(_buf.data + 8, obj);
+    message_queue(batch, _buf);
+    return obj;
 }
 
 // create Windows-scRGB image description object
@@ -338,9 +369,14 @@ wp_color_manager_v1_create_parametric_creator :: (batch: *MessageBuilder, self: 
 //
 // The resulting image description object does not allow get_information
 // request. The wp_image_description_v1.ready event shall be sent.
-wp_color_manager_v1_create_windows_scrgb :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32) {
-    args := Wp_Color_Manager_V1_Create_Windows_Scrgb_Args.{};
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_CREATE_WINDOWS_SCRGB, new_id, *args);
+wp_color_manager_v1_create_windows_scrgb :: (batch: *MessageBuilder, object_id: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_WINDOWS_SCRGB);
+    write_u32(_buf.data + 8, image_description);
+    message_queue(batch, _buf);
+    return image_description;
 }
 
 // create an image description from a reference
@@ -348,9 +384,15 @@ wp_color_manager_v1_create_windows_scrgb :: (batch: *MessageBuilder, self: *Wp_C
 //
 // The get_information request can be used if and only if the request that
 // creates the reference allows it.
-wp_color_manager_v1_get_image_description :: (batch: *MessageBuilder, self: *Wp_Color_Manager_V1, new_id: u32, reference: *Wp_Image_Description_Reference_V1) {
-    args := Wp_Color_Manager_V1_Get_Image_Description_Args.{ reference = reference.id };
-    marshal_constructor(batch, self.id, WP_COLOR_MANAGER_V1_GET_IMAGE_DESCRIPTION, new_id, *args);
+wp_color_manager_v1_get_image_description :: (batch: *MessageBuilder, object_id: Object_Id, reference: *Wp_Image_Description_Reference_V1, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_IMAGE_DESCRIPTION);
+    write_u32(_buf.data + 8, image_description);
+    write_u32(_buf.data + 12, reference);
+    message_queue(batch, _buf);
+    return image_description;
 }
 
 WP_COLOR_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

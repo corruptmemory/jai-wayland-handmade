@@ -56,9 +56,12 @@ Xdg_System_Bell_V1_Ring_Args :: struct {
 
 // destroy the system bell object (destructor)
 // Notify that the object will no longer be used.
-xdg_system_bell_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_System_Bell_V1) {
-    args := Xdg_System_Bell_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_SYSTEM_BELL_V1_DESTROY, *args);
+xdg_system_bell_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // ring the system bell
@@ -71,9 +74,13 @@ xdg_system_bell_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_System_Bell_V1
 // or be null, meaning the client doesn't have a particular toplevel it
 // wants to associate the bell ringing with. See the xdg-shell protocol
 // extension for a toplevel like surface role.
-xdg_system_bell_v1_ring :: (batch: *MessageBuilder, self: *Xdg_System_Bell_V1, surface: *Wl_Surface) {
-    args := Xdg_System_Bell_V1_Ring_Args.{ surface = surface.id };
-    marshal(batch, self.id, XDG_SYSTEM_BELL_V1_RING, *args);
+xdg_system_bell_v1_ring :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_RING);
+    write_u32(_buf.data + 8, surface);
+    message_queue(batch, _buf);
 }
 
 XDG_SYSTEM_BELL_V1_INTERFACE :: Interface_Descriptor.{

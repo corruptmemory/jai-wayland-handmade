@@ -77,9 +77,12 @@ Wp_Security_Context_Manager_V1_Create_Listener_Args :: struct {
 // destroy the manager object (destructor)
 // Destroy the manager. This doesn't destroy objects created with the
 // manager.
-wp_security_context_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Security_Context_Manager_V1) {
-    args := Wp_Security_Context_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_SECURITY_CONTEXT_MANAGER_V1_DESTROY, *args);
+wp_security_context_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a new security context
@@ -98,9 +101,16 @@ wp_security_context_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Sec
 //
 // After sending this request, closing listen_fd and close_fd remains the
 // only valid operation on them.
-wp_security_context_manager_v1_create_listener :: (batch: *MessageBuilder, self: *Wp_Security_Context_Manager_V1, new_id: u32, listen_fd: Fd, close_fd: Fd) {
-    args := Wp_Security_Context_Manager_V1_Create_Listener_Args.{ listen_fd = listen_fd, close_fd = close_fd };
-    marshal_constructor(batch, self.id, WP_SECURITY_CONTEXT_MANAGER_V1_CREATE_LISTENER, new_id, *args);
+wp_security_context_manager_v1_create_listener :: (batch: *MessageBuilder, object_id: Object_Id, listen_fd: Fd, close_fd: Fd, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_MANAGER_V1_CREATE_LISTENER);
+    write_u32(_buf.data + 8, new_id);
+    message_queue_fd(batch, cast(s32) listen_fd);
+    message_queue_fd(batch, cast(s32) close_fd);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_SECURITY_CONTEXT_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

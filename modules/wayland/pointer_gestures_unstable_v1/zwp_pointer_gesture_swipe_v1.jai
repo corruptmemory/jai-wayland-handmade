@@ -62,7 +62,7 @@ ZWP_POINTER_GESTURE_SWIPE_V1_UPDATE :: 1;
 ZWP_POINTER_GESTURE_SWIPE_V1_END :: 2;
 
 // multi-finger swipe begin
-Zwp_Pointer_Gesture_Swipe_V1_Begin_Args :: struct {
+Zwp_Pointer_Gesture_Swipe_V1_Begin_Event :: struct {
     serial: u32;
     time: u32;
     surface: *Wl_Surface;
@@ -70,14 +70,14 @@ Zwp_Pointer_Gesture_Swipe_V1_Begin_Args :: struct {
 }
 
 // multi-finger swipe motion
-Zwp_Pointer_Gesture_Swipe_V1_Update_Args :: struct {
+Zwp_Pointer_Gesture_Swipe_V1_Update_Event :: struct {
     time: u32;
     dx: Fixed;
     dy: Fixed;
 }
 
 // multi-finger swipe end
-Zwp_Pointer_Gesture_Swipe_V1_End_Args :: struct {
+Zwp_Pointer_Gesture_Swipe_V1_End_Event :: struct {
     serial: u32;
     time: u32;
     cancelled: s32;
@@ -90,9 +90,9 @@ Zwp_Pointer_Gesture_Swipe_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Pointer_Gesture_Swipe_V1_Event :: union kind: Zwp_Pointer_Gesture_Swipe_V1_Event_Kind {
-    .BEGIN ,, begin: Zwp_Pointer_Gesture_Swipe_V1_Begin_Args;
-    .UPDATE ,, update: Zwp_Pointer_Gesture_Swipe_V1_Update_Args;
-    .END ,, end: Zwp_Pointer_Gesture_Swipe_V1_End_Args;
+    .BEGIN ,, begin: Zwp_Pointer_Gesture_Swipe_V1_Begin_Event;
+    .UPDATE ,, update: Zwp_Pointer_Gesture_Swipe_V1_Update_Event;
+    .END ,, end: Zwp_Pointer_Gesture_Swipe_V1_End_Event;
 }
 
 Zwp_Pointer_Gesture_Swipe_V1_Destroy_Args :: struct {
@@ -100,9 +100,12 @@ Zwp_Pointer_Gesture_Swipe_V1_Destroy_Args :: struct {
 
 
 // destroy the pointer swipe gesture object (destructor)
-zwp_pointer_gesture_swipe_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Pointer_Gesture_Swipe_V1) {
-    args := Zwp_Pointer_Gesture_Swipe_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_POINTER_GESTURE_SWIPE_V1_DESTROY, *args);
+zwp_pointer_gesture_swipe_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURE_SWIPE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_POINTER_GESTURE_SWIPE_V1_INTERFACE :: Interface_Descriptor.{

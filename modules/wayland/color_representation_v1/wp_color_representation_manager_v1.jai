@@ -60,18 +60,18 @@ Wp_Color_Representation_Manager_V1_Error :: enum u32 {
 }
 
 // supported alpha modes
-Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Args :: struct {
+Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Event :: struct {
     alpha_mode: u32;
 }
 
 // supported matrix coefficients and ranges
-Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Args :: struct {
+Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Event :: struct {
     coefficients: u32;
     range: u32;
 }
 
 // all features have been sent
-Wp_Color_Representation_Manager_V1_Done_Args :: struct {
+Wp_Color_Representation_Manager_V1_Done_Event :: struct {
 }
 
 Wp_Color_Representation_Manager_V1_Event_Kind :: enum u8 {
@@ -81,9 +81,9 @@ Wp_Color_Representation_Manager_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Color_Representation_Manager_V1_Event :: union kind: Wp_Color_Representation_Manager_V1_Event_Kind {
-    .SUPPORTED_ALPHA_MODE ,, supported_alpha_mode: Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Args;
-    .SUPPORTED_COEFFICIENTS_AND_RANGES ,, supported_coefficients_and_ranges: Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Args;
-    .DONE ,, done: Wp_Color_Representation_Manager_V1_Done_Args;
+    .SUPPORTED_ALPHA_MODE ,, supported_alpha_mode: Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Event;
+    .SUPPORTED_COEFFICIENTS_AND_RANGES ,, supported_coefficients_and_ranges: Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Event;
+    .DONE ,, done: Wp_Color_Representation_Manager_V1_Done_Event;
 }
 
 Wp_Color_Representation_Manager_V1_Destroy_Args :: struct {
@@ -97,9 +97,12 @@ Wp_Color_Representation_Manager_V1_Get_Surface_Args :: struct {
 // destroy the manager (destructor)
 // Destroy the wp_color_representation_manager_v1 object. This does not
 // affect any other objects in any way.
-wp_color_representation_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Manager_V1) {
-    args := Wp_Color_Representation_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY, *args);
+wp_color_representation_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a color representation interface for a wl_surface
@@ -110,9 +113,15 @@ wp_color_representation_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp
 // the given wl_surface.
 //
 // See the wp_color_representation_surface_v1 interface for more details.
-wp_color_representation_manager_v1_get_surface :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Manager_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Color_Representation_Manager_V1_Get_Surface_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_COLOR_REPRESENTATION_MANAGER_V1_GET_SURFACE, new_id, *args);
+wp_color_representation_manager_v1_get_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_GET_SURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_COLOR_REPRESENTATION_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

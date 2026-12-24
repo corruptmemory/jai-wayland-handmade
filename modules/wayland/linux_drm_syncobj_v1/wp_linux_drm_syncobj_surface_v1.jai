@@ -107,9 +107,12 @@ Wp_Linux_Drm_Syncobj_Surface_V1_Set_Release_Point_Args :: struct {
 // set_release_point since the last commit may be discarded by the
 // compositor. Any timeline point set by this object before the last
 // commit will not be affected.
-wp_linux_drm_syncobj_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Linux_Drm_Syncobj_Surface_V1) {
-    args := Wp_Linux_Drm_Syncobj_Surface_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_DESTROY, *args);
+wp_linux_drm_syncobj_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the acquire timeline point
@@ -135,9 +138,15 @@ wp_linux_drm_syncobj_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Li
 // surface commit time there is a pending buffer attached but no pending
 // acquire timeline point set, the no_acquire_point protocol error is
 // raised.
-wp_linux_drm_syncobj_surface_v1_set_acquire_point :: (batch: *MessageBuilder, self: *Wp_Linux_Drm_Syncobj_Surface_V1, timeline: *Wp_Linux_Drm_Syncobj_Timeline_V1, point_hi: u32, point_lo: u32) {
-    args := Wp_Linux_Drm_Syncobj_Surface_V1_Set_Acquire_Point_Args.{ timeline = timeline.id, point_hi = point_hi, point_lo = point_lo };
-    marshal(batch, self.id, WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_SET_ACQUIRE_POINT, *args);
+wp_linux_drm_syncobj_surface_v1_set_acquire_point :: (batch: *MessageBuilder, object_id: Object_Id, timeline: *Wp_Linux_Drm_Syncobj_Timeline_V1, point_hi: u32, point_lo: u32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_SET_ACQUIRE_POINT);
+    write_u32(_buf.data + 8, timeline);
+    write_u32(_buf.data + 12, point_hi);
+    write_u32(_buf.data + 16, point_lo);
+    message_queue(batch, _buf);
 }
 
 // set the release timeline point
@@ -184,9 +193,15 @@ wp_linux_drm_syncobj_surface_v1_set_acquire_point :: (batch: *MessageBuilder, se
 // surface commit time there is a pending buffer attached but no pending
 // release timeline point set, the no_release_point protocol error is
 // raised.
-wp_linux_drm_syncobj_surface_v1_set_release_point :: (batch: *MessageBuilder, self: *Wp_Linux_Drm_Syncobj_Surface_V1, timeline: *Wp_Linux_Drm_Syncobj_Timeline_V1, point_hi: u32, point_lo: u32) {
-    args := Wp_Linux_Drm_Syncobj_Surface_V1_Set_Release_Point_Args.{ timeline = timeline.id, point_hi = point_hi, point_lo = point_lo };
-    marshal(batch, self.id, WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_SET_RELEASE_POINT, *args);
+wp_linux_drm_syncobj_surface_v1_set_release_point :: (batch: *MessageBuilder, object_id: Object_Id, timeline: *Wp_Linux_Drm_Syncobj_Timeline_V1, point_hi: u32, point_lo: u32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_SET_RELEASE_POINT);
+    write_u32(_buf.data + 8, timeline);
+    write_u32(_buf.data + 12, point_hi);
+    write_u32(_buf.data + 16, point_lo);
+    message_queue(batch, _buf);
 }
 
 WP_LINUX_DRM_SYNCOBJ_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

@@ -58,13 +58,13 @@ Ext_Data_Control_Source_V1_Error :: enum u32 {
 }
 
 // send the data
-Ext_Data_Control_Source_V1_Send_Args :: struct {
+Ext_Data_Control_Source_V1_Send_Event :: struct {
     mime_type: string;
     fd: Fd;
 }
 
 // selection was cancelled
-Ext_Data_Control_Source_V1_Cancelled_Args :: struct {
+Ext_Data_Control_Source_V1_Cancelled_Event :: struct {
 }
 
 Ext_Data_Control_Source_V1_Event_Kind :: enum u8 {
@@ -73,8 +73,8 @@ Ext_Data_Control_Source_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Data_Control_Source_V1_Event :: union kind: Ext_Data_Control_Source_V1_Event_Kind {
-    .SEND ,, send: Ext_Data_Control_Source_V1_Send_Args;
-    .CANCELLED ,, cancelled: Ext_Data_Control_Source_V1_Cancelled_Args;
+    .SEND ,, send: Ext_Data_Control_Source_V1_Send_Event;
+    .CANCELLED ,, cancelled: Ext_Data_Control_Source_V1_Cancelled_Event;
 }
 
 Ext_Data_Control_Source_V1_Offer_Args :: struct {
@@ -91,16 +91,33 @@ Ext_Data_Control_Source_V1_Destroy_Args :: struct {
 //
 // Calling this after ext_data_control_device.set_selection is a protocol
 // error.
-ext_data_control_source_v1_offer :: (batch: *MessageBuilder, self: *Ext_Data_Control_Source_V1, mime_type: string) {
-    args := Ext_Data_Control_Source_V1_Offer_Args.{ mime_type = mime_type };
-    marshal(batch, self.id, EXT_DATA_CONTROL_SOURCE_V1_OFFER, *args);
+ext_data_control_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, mime_type);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_OFFER);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy this source (destructor)
 // Destroys the data source object.
-ext_data_control_source_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Data_Control_Source_V1) {
-    args := Ext_Data_Control_Source_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_DATA_CONTROL_SOURCE_V1_DESTROY, *args);
+ext_data_control_source_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_DATA_CONTROL_SOURCE_V1_INTERFACE :: Interface_Descriptor.{

@@ -116,7 +116,7 @@ Wl_Output_Mode :: enum_flags u32 {
 }
 
 // properties of the output
-Wl_Output_Geometry_Args :: struct {
+Wl_Output_Geometry_Event :: struct {
     x: s32;
     y: s32;
     physical_width: s32;
@@ -128,7 +128,7 @@ Wl_Output_Geometry_Args :: struct {
 }
 
 // advertise available modes for the output
-Wl_Output_Mode_Args :: struct {
+Wl_Output_Mode_Event :: struct {
     flags: u32;
     width: s32;
     height: s32;
@@ -136,21 +136,21 @@ Wl_Output_Mode_Args :: struct {
 }
 
 // sent all information about output
-Wl_Output_Done_Args :: struct {
+Wl_Output_Done_Event :: struct {
 }
 
 // output scaling properties
-Wl_Output_Scale_Args :: struct {
+Wl_Output_Scale_Event :: struct {
     factor: s32;
 }
 
 // name of this output
-Wl_Output_Name_Args :: struct {
+Wl_Output_Name_Event :: struct {
     name: string;
 }
 
 // human-readable description of this output
-Wl_Output_Description_Args :: struct {
+Wl_Output_Description_Event :: struct {
     description: string;
 }
 
@@ -164,12 +164,12 @@ Wl_Output_Event_Kind :: enum u8 {
 }
 
 Wl_Output_Event :: union kind: Wl_Output_Event_Kind {
-    .GEOMETRY ,, geometry: Wl_Output_Geometry_Args;
-    .MODE ,, mode: Wl_Output_Mode_Args;
-    .DONE ,, done: Wl_Output_Done_Args;
-    .SCALE ,, scale: Wl_Output_Scale_Args;
-    .NAME ,, name: Wl_Output_Name_Args;
-    .DESCRIPTION ,, description: Wl_Output_Description_Args;
+    .GEOMETRY ,, geometry: Wl_Output_Geometry_Event;
+    .MODE ,, mode: Wl_Output_Mode_Event;
+    .DONE ,, done: Wl_Output_Done_Event;
+    .SCALE ,, scale: Wl_Output_Scale_Event;
+    .NAME ,, name: Wl_Output_Name_Event;
+    .DESCRIPTION ,, description: Wl_Output_Description_Event;
 }
 
 Wl_Output_Release_Args :: struct {
@@ -179,9 +179,12 @@ Wl_Output_Release_Args :: struct {
 // release the output object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.
-wl_output_release :: (batch: *MessageBuilder, self: *Wl_Output) {
-    args := Wl_Output_Release_Args.{};
-    marshal(batch, self.id, WL_OUTPUT_RELEASE, *args);
+wl_output_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_OUTPUT_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_OUTPUT_INTERFACE :: Interface_Descriptor.{

@@ -47,7 +47,7 @@ ZXDG_EXPORTED_V1_DESTROY :: 0;
 ZXDG_EXPORTED_V1_HANDLE :: 0;
 
 // the exported surface handle
-Zxdg_Exported_V1_Handle_Args :: struct {
+Zxdg_Exported_V1_Handle_Event :: struct {
     handle: string;
 }
 
@@ -56,7 +56,7 @@ Zxdg_Exported_V1_Event_Kind :: enum u8 {
 }
 
 Zxdg_Exported_V1_Event :: union kind: Zxdg_Exported_V1_Event_Kind {
-    .HANDLE ,, handle: Zxdg_Exported_V1_Handle_Args;
+    .HANDLE ,, handle: Zxdg_Exported_V1_Handle_Event;
 }
 
 Zxdg_Exported_V1_Destroy_Args :: struct {
@@ -67,9 +67,12 @@ Zxdg_Exported_V1_Destroy_Args :: struct {
 // Revoke the previously exported surface. This invalidates any
 // relationship the importer may have set up using the xdg_imported created
 // given the handle sent via xdg_exported.handle.
-zxdg_exported_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Exported_V1) {
-    args := Zxdg_Exported_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_EXPORTED_V1_DESTROY, *args);
+zxdg_exported_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTED_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZXDG_EXPORTED_V1_INTERFACE :: Interface_Descriptor.{

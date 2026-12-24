@@ -52,9 +52,12 @@ Wp_Linux_Drm_Syncobj_Timeline_V1_Destroy_Args :: struct {
 // Destroy the synchronization object timeline. Other objects are not
 // affected by this request, in particular timeline points set by
 // set_acquire_point and set_release_point are not unset.
-wp_linux_drm_syncobj_timeline_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Linux_Drm_Syncobj_Timeline_V1) {
-    args := Wp_Linux_Drm_Syncobj_Timeline_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY, *args);
+wp_linux_drm_syncobj_timeline_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_INTERFACE :: Interface_Descriptor.{

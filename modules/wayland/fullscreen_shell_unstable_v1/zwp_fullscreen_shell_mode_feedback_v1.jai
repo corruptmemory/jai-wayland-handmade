@@ -43,15 +43,15 @@ ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_MODE_FAILED :: 1;
 ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_PRESENT_CANCELLED :: 2;
 
 // mode switch succeeded
-Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Args :: struct {
+Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Event :: struct {
 }
 
 // mode switch failed
-Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Args :: struct {
+Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Event :: struct {
 }
 
 // mode switch cancelled
-Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Args :: struct {
+Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Event :: struct {
 }
 
 Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind :: enum u8 {
@@ -61,9 +61,9 @@ Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event :: union kind: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind {
-    .MODE_SUCCESSFUL ,, mode_successful: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Args;
-    .MODE_FAILED ,, mode_failed: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Args;
-    .PRESENT_CANCELLED ,, present_cancelled: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Args;
+    .MODE_SUCCESSFUL ,, mode_successful: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Event;
+    .MODE_FAILED ,, mode_failed: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Event;
+    .PRESENT_CANCELLED ,, present_cancelled: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Event;
 }
 
 ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_INTERFACE :: Interface_Descriptor.{

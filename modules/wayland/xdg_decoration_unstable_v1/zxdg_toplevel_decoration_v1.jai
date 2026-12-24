@@ -71,7 +71,7 @@ Zxdg_Toplevel_Decoration_V1_Mode :: enum u32 {
 }
 
 // notify a decoration mode change
-Zxdg_Toplevel_Decoration_V1_Configure_Args :: struct {
+Zxdg_Toplevel_Decoration_V1_Configure_Event :: struct {
     mode: u32;
 }
 
@@ -80,7 +80,7 @@ Zxdg_Toplevel_Decoration_V1_Event_Kind :: enum u8 {
 }
 
 Zxdg_Toplevel_Decoration_V1_Event :: union kind: Zxdg_Toplevel_Decoration_V1_Event_Kind {
-    .CONFIGURE ,, configure: Zxdg_Toplevel_Decoration_V1_Configure_Args;
+    .CONFIGURE ,, configure: Zxdg_Toplevel_Decoration_V1_Configure_Event;
 }
 
 Zxdg_Toplevel_Decoration_V1_Destroy_Args :: struct {
@@ -98,9 +98,12 @@ Zxdg_Toplevel_Decoration_V1_Unset_Mode_Args :: struct {
 // Switch back to a mode without any server-side decorations at the next
 // commit, unless a new xdg_toplevel_decoration is created for the surface
 // first.
-zxdg_toplevel_decoration_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Toplevel_Decoration_V1) {
-    args := Zxdg_Toplevel_Decoration_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_TOPLEVEL_DECORATION_V1_DESTROY, *args);
+zxdg_toplevel_decoration_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the decoration mode
@@ -125,9 +128,13 @@ zxdg_toplevel_decoration_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Topl
 //
 // If an invalid mode is supplied by the client, the invalid_mode protocol
 // error is raised by the compositor.
-zxdg_toplevel_decoration_v1_set_mode :: (batch: *MessageBuilder, self: *Zxdg_Toplevel_Decoration_V1, mode: u32) {
-    args := Zxdg_Toplevel_Decoration_V1_Set_Mode_Args.{ mode = mode };
-    marshal(batch, self.id, ZXDG_TOPLEVEL_DECORATION_V1_SET_MODE, *args);
+zxdg_toplevel_decoration_v1_set_mode :: (batch: *MessageBuilder, object_id: Object_Id, mode: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_SET_MODE);
+    write_u32(_buf.data + 8, mode);
+    message_queue(batch, _buf);
 }
 
 // unset the decoration mode
@@ -135,9 +142,12 @@ zxdg_toplevel_decoration_v1_set_mode :: (batch: *MessageBuilder, self: *Zxdg_Top
 // that the client doesn't prefer a particular decoration mode.
 //
 // This request has the same semantics as set_mode.
-zxdg_toplevel_decoration_v1_unset_mode :: (batch: *MessageBuilder, self: *Zxdg_Toplevel_Decoration_V1) {
-    args := Zxdg_Toplevel_Decoration_V1_Unset_Mode_Args.{};
-    marshal(batch, self.id, ZXDG_TOPLEVEL_DECORATION_V1_UNSET_MODE, *args);
+zxdg_toplevel_decoration_v1_unset_mode :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_UNSET_MODE);
+    message_queue(batch, _buf);
 }
 
 ZXDG_TOPLEVEL_DECORATION_V1_INTERFACE :: Interface_Descriptor.{

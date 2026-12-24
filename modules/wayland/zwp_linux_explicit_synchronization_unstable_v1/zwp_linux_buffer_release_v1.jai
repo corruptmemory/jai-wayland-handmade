@@ -60,12 +60,12 @@ ZWP_LINUX_BUFFER_RELEASE_V1_FENCED_RELEASE :: 0;
 ZWP_LINUX_BUFFER_RELEASE_V1_IMMEDIATE_RELEASE :: 1;
 
 // release buffer with fence
-Zwp_Linux_Buffer_Release_V1_Fenced_Release_Args :: struct {
+Zwp_Linux_Buffer_Release_V1_Fenced_Release_Event :: struct {
     fence: Fd;
 }
 
 // release buffer immediately
-Zwp_Linux_Buffer_Release_V1_Immediate_Release_Args :: struct {
+Zwp_Linux_Buffer_Release_V1_Immediate_Release_Event :: struct {
 }
 
 Zwp_Linux_Buffer_Release_V1_Event_Kind :: enum u8 {
@@ -74,8 +74,8 @@ Zwp_Linux_Buffer_Release_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Linux_Buffer_Release_V1_Event :: union kind: Zwp_Linux_Buffer_Release_V1_Event_Kind {
-    .FENCED_RELEASE ,, fenced_release: Zwp_Linux_Buffer_Release_V1_Fenced_Release_Args;
-    .IMMEDIATE_RELEASE ,, immediate_release: Zwp_Linux_Buffer_Release_V1_Immediate_Release_Args;
+    .FENCED_RELEASE ,, fenced_release: Zwp_Linux_Buffer_Release_V1_Fenced_Release_Event;
+    .IMMEDIATE_RELEASE ,, immediate_release: Zwp_Linux_Buffer_Release_V1_Immediate_Release_Event;
 }
 
 ZWP_LINUX_BUFFER_RELEASE_V1_INTERFACE :: Interface_Descriptor.{

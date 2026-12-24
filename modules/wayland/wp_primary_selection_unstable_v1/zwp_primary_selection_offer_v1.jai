@@ -49,7 +49,7 @@ ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY :: 1;
 ZWP_PRIMARY_SELECTION_OFFER_V1_OFFER :: 0;
 
 // advertise offered mime type
-Zwp_Primary_Selection_Offer_V1_Offer_Args :: struct {
+Zwp_Primary_Selection_Offer_V1_Offer_Event :: struct {
     mime_type: string;
 }
 
@@ -58,7 +58,7 @@ Zwp_Primary_Selection_Offer_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Primary_Selection_Offer_V1_Event :: union kind: Zwp_Primary_Selection_Offer_V1_Event_Kind {
-    .OFFER ,, offer: Zwp_Primary_Selection_Offer_V1_Offer_Args;
+    .OFFER ,, offer: Zwp_Primary_Selection_Offer_V1_Offer_Event;
 }
 
 Zwp_Primary_Selection_Offer_V1_Receive_Args :: struct {
@@ -80,16 +80,34 @@ Zwp_Primary_Selection_Offer_V1_Destroy_Args :: struct {
 //
 // The receiving client reads from the read end of the pipe until EOF and
 // closes its end, at which point the transfer is complete.
-zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Offer_V1, mime_type: string, fd: Fd) {
-    args := Zwp_Primary_Selection_Offer_V1_Receive_Args.{ mime_type = mime_type, fd = fd };
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE, *args);
+zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string, fd: Fd) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, mime_type);
+    message_queue_fd(batch, cast(s32) fd);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy the primary selection offer (destructor)
 // Destroy the primary selection offer.
-zwp_primary_selection_offer_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Primary_Selection_Offer_V1) {
-    args := Zwp_Primary_Selection_Offer_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY, *args);
+zwp_primary_selection_offer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_OFFER_V1_INTERFACE :: Interface_Descriptor.{

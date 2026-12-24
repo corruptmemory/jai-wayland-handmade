@@ -161,14 +161,14 @@ allocate_id :: (conn: *Connection) -> u32 {
 // Queue message bytes into a MessageBuilder.
 // A message that does not fit is logged and not written, and the batch is marked
 // overflowed so wayland_send refuses it.
-message_queue :: (batch: *MessageBuilder, data: *u8, size: u32) {
-    if cast(s64) batch.out_used + cast(s64) size > batch.out_buf.count {
-        log_error("Wayland outgoing batch overflow: % bytes do not fit (% of % used); batch marked overflowed", size, batch.out_used, batch.out_buf.count);
+message_queue :: (batch: *MessageBuilder, data: []u8) {
+    if cast(s64) batch.out_used + cast(s64) data.count > batch.out_buf.count {
+        log_error("Wayland outgoing batch overflow: % bytes do not fit (% of % used); batch marked overflowed", data.count, batch.out_used, batch.out_buf.count);
         batch.overflowed = true;
         return;
     }
-    memcpy(batch.out_buf.data + batch.out_used, data, size);
-    batch.out_used += size;
+    memcpy(batch.out_buf.data + batch.out_used, data.data, data.count);
+    batch.out_used += data.count;
 }
 
 // Queue a file descriptor for SCM_RIGHTS transmission.

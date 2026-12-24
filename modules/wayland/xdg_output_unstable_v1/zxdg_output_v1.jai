@@ -56,28 +56,28 @@ ZXDG_OUTPUT_V1_NAME :: 3;
 ZXDG_OUTPUT_V1_DESCRIPTION :: 4;
 
 // position of the output within the global compositor space
-Zxdg_Output_V1_Logical_Position_Args :: struct {
+Zxdg_Output_V1_Logical_Position_Event :: struct {
     x: s32;
     y: s32;
 }
 
 // size of the output in the global compositor space
-Zxdg_Output_V1_Logical_Size_Args :: struct {
+Zxdg_Output_V1_Logical_Size_Event :: struct {
     width: s32;
     height: s32;
 }
 
 // all information about the output have been sent
-Zxdg_Output_V1_Done_Args :: struct {
+Zxdg_Output_V1_Done_Event :: struct {
 }
 
 // name of this output
-Zxdg_Output_V1_Name_Args :: struct {
+Zxdg_Output_V1_Name_Event :: struct {
     name: string;
 }
 
 // human-readable description of this output
-Zxdg_Output_V1_Description_Args :: struct {
+Zxdg_Output_V1_Description_Event :: struct {
     description: string;
 }
 
@@ -90,11 +90,11 @@ Zxdg_Output_V1_Event_Kind :: enum u8 {
 }
 
 Zxdg_Output_V1_Event :: union kind: Zxdg_Output_V1_Event_Kind {
-    .LOGICAL_POSITION ,, logical_position: Zxdg_Output_V1_Logical_Position_Args;
-    .LOGICAL_SIZE ,, logical_size: Zxdg_Output_V1_Logical_Size_Args;
-    .DONE ,, done: Zxdg_Output_V1_Done_Args;
-    .NAME ,, name: Zxdg_Output_V1_Name_Args;
-    .DESCRIPTION ,, description: Zxdg_Output_V1_Description_Args;
+    .LOGICAL_POSITION ,, logical_position: Zxdg_Output_V1_Logical_Position_Event;
+    .LOGICAL_SIZE ,, logical_size: Zxdg_Output_V1_Logical_Size_Event;
+    .DONE ,, done: Zxdg_Output_V1_Done_Event;
+    .NAME ,, name: Zxdg_Output_V1_Name_Event;
+    .DESCRIPTION ,, description: Zxdg_Output_V1_Description_Event;
 }
 
 Zxdg_Output_V1_Destroy_Args :: struct {
@@ -104,9 +104,12 @@ Zxdg_Output_V1_Destroy_Args :: struct {
 // destroy the xdg_output object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output object anymore.
-zxdg_output_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Output_V1) {
-    args := Zxdg_Output_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_OUTPUT_V1_DESTROY, *args);
+zxdg_output_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZXDG_OUTPUT_V1_INTERFACE :: Interface_Descriptor.{

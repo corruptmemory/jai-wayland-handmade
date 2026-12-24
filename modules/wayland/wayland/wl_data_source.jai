@@ -65,30 +65,30 @@ Wl_Data_Source_Error :: enum u32 {
 }
 
 // a target accepts an offered mime type
-Wl_Data_Source_Target_Args :: struct {
+Wl_Data_Source_Target_Event :: struct {
     mime_type: string;
 }
 
 // send the data
-Wl_Data_Source_Send_Args :: struct {
+Wl_Data_Source_Send_Event :: struct {
     mime_type: string;
     fd: Fd;
 }
 
 // selection was cancelled
-Wl_Data_Source_Cancelled_Args :: struct {
+Wl_Data_Source_Cancelled_Event :: struct {
 }
 
 // the drag-and-drop operation physically finished
-Wl_Data_Source_Dnd_Drop_Performed_Args :: struct {
+Wl_Data_Source_Dnd_Drop_Performed_Event :: struct {
 }
 
 // the drag-and-drop operation concluded
-Wl_Data_Source_Dnd_Finished_Args :: struct {
+Wl_Data_Source_Dnd_Finished_Event :: struct {
 }
 
 // notify the selected action
-Wl_Data_Source_Action_Args :: struct {
+Wl_Data_Source_Action_Event :: struct {
     dnd_action: u32;
 }
 
@@ -102,12 +102,12 @@ Wl_Data_Source_Event_Kind :: enum u8 {
 }
 
 Wl_Data_Source_Event :: union kind: Wl_Data_Source_Event_Kind {
-    .TARGET ,, target: Wl_Data_Source_Target_Args;
-    .SEND ,, send: Wl_Data_Source_Send_Args;
-    .CANCELLED ,, cancelled: Wl_Data_Source_Cancelled_Args;
-    .DND_DROP_PERFORMED ,, dnd_drop_performed: Wl_Data_Source_Dnd_Drop_Performed_Args;
-    .DND_FINISHED ,, dnd_finished: Wl_Data_Source_Dnd_Finished_Args;
-    .ACTION ,, action: Wl_Data_Source_Action_Args;
+    .TARGET ,, target: Wl_Data_Source_Target_Event;
+    .SEND ,, send: Wl_Data_Source_Send_Event;
+    .CANCELLED ,, cancelled: Wl_Data_Source_Cancelled_Event;
+    .DND_DROP_PERFORMED ,, dnd_drop_performed: Wl_Data_Source_Dnd_Drop_Performed_Event;
+    .DND_FINISHED ,, dnd_finished: Wl_Data_Source_Dnd_Finished_Event;
+    .ACTION ,, action: Wl_Data_Source_Action_Event;
 }
 
 Wl_Data_Source_Offer_Args :: struct {
@@ -126,16 +126,33 @@ Wl_Data_Source_Set_Actions_Args :: struct {
 // This request adds a mime type to the set of mime types
 // advertised to targets.  Can be called several times to offer
 // multiple types.
-wl_data_source_offer :: (batch: *MessageBuilder, self: *Wl_Data_Source, mime_type: string) {
-    args := Wl_Data_Source_Offer_Args.{ mime_type = mime_type };
-    marshal(batch, self.id, WL_DATA_SOURCE_OFFER, *args);
+wl_data_source_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, mime_type);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_SOURCE_OFFER);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy the data source (destructor)
 // Destroy the data source.
-wl_data_source_destroy :: (batch: *MessageBuilder, self: *Wl_Data_Source) {
-    args := Wl_Data_Source_Destroy_Args.{};
-    marshal(batch, self.id, WL_DATA_SOURCE_DESTROY, *args);
+wl_data_source_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_SOURCE_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the available drag-and-drop actions
@@ -152,9 +169,13 @@ wl_data_source_destroy :: (batch: *MessageBuilder, self: *Wl_Data_Source) {
 // used in drag-and-drop, so it must be performed before
 // wl_data_device.start_drag. Attempting to use the source other than
 // for drag-and-drop will raise a protocol error.
-wl_data_source_set_actions :: (batch: *MessageBuilder, self: *Wl_Data_Source, dnd_actions: u32) {
-    args := Wl_Data_Source_Set_Actions_Args.{ dnd_actions = dnd_actions };
-    marshal(batch, self.id, WL_DATA_SOURCE_SET_ACTIONS, *args);
+wl_data_source_set_actions :: (batch: *MessageBuilder, object_id: Object_Id, dnd_actions: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_SOURCE_SET_ACTIONS);
+    write_u32(_buf.data + 8, dnd_actions);
+    message_queue(batch, _buf);
 }
 
 WL_DATA_SOURCE_INTERFACE :: Interface_Descriptor.{

@@ -56,26 +56,26 @@ WP_DRM_LEASE_CONNECTOR_V1_DONE :: 3;
 WP_DRM_LEASE_CONNECTOR_V1_WITHDRAWN :: 4;
 
 // name
-Wp_Drm_Lease_Connector_V1_Name_Args :: struct {
+Wp_Drm_Lease_Connector_V1_Name_Event :: struct {
     name: string;
 }
 
 // description
-Wp_Drm_Lease_Connector_V1_Description_Args :: struct {
+Wp_Drm_Lease_Connector_V1_Description_Event :: struct {
     description: string;
 }
 
 // connector_id
-Wp_Drm_Lease_Connector_V1_Connector_Id_Args :: struct {
+Wp_Drm_Lease_Connector_V1_Connector_Id_Event :: struct {
     connector_id: u32;
 }
 
 // all properties have been sent
-Wp_Drm_Lease_Connector_V1_Done_Args :: struct {
+Wp_Drm_Lease_Connector_V1_Done_Event :: struct {
 }
 
 // lease offer withdrawn
-Wp_Drm_Lease_Connector_V1_Withdrawn_Args :: struct {
+Wp_Drm_Lease_Connector_V1_Withdrawn_Event :: struct {
 }
 
 Wp_Drm_Lease_Connector_V1_Event_Kind :: enum u8 {
@@ -87,11 +87,11 @@ Wp_Drm_Lease_Connector_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Drm_Lease_Connector_V1_Event :: union kind: Wp_Drm_Lease_Connector_V1_Event_Kind {
-    .NAME ,, name: Wp_Drm_Lease_Connector_V1_Name_Args;
-    .DESCRIPTION ,, description: Wp_Drm_Lease_Connector_V1_Description_Args;
-    .CONNECTOR_ID ,, connector_id: Wp_Drm_Lease_Connector_V1_Connector_Id_Args;
-    .DONE ,, done: Wp_Drm_Lease_Connector_V1_Done_Args;
-    .WITHDRAWN ,, withdrawn: Wp_Drm_Lease_Connector_V1_Withdrawn_Args;
+    .NAME ,, name: Wp_Drm_Lease_Connector_V1_Name_Event;
+    .DESCRIPTION ,, description: Wp_Drm_Lease_Connector_V1_Description_Event;
+    .CONNECTOR_ID ,, connector_id: Wp_Drm_Lease_Connector_V1_Connector_Id_Event;
+    .DONE ,, done: Wp_Drm_Lease_Connector_V1_Done_Event;
+    .WITHDRAWN ,, withdrawn: Wp_Drm_Lease_Connector_V1_Withdrawn_Event;
 }
 
 Wp_Drm_Lease_Connector_V1_Destroy_Args :: struct {
@@ -104,9 +104,12 @@ Wp_Drm_Lease_Connector_V1_Destroy_Args :: struct {
 // "withdrawn" event so that the server can release the resources
 // associated with this connector offer. Neither existing lease requests
 // nor leases will be affected.
-wp_drm_lease_connector_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_Connector_V1) {
-    args := Wp_Drm_Lease_Connector_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_DRM_LEASE_CONNECTOR_V1_DESTROY, *args);
+wp_drm_lease_connector_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_CONNECTOR_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_DRM_LEASE_CONNECTOR_V1_INTERFACE :: Interface_Descriptor.{

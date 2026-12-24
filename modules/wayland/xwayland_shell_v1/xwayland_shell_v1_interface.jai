@@ -72,9 +72,12 @@ Xwayland_Shell_V1_Get_Xwayland_Surface_Args :: struct {
 // Destroy the xwayland_shell_v1 object.
 //
 // The child objects created via this interface are unaffected.
-xwayland_shell_v1_destroy :: (batch: *MessageBuilder, self: *Xwayland_Shell_V1) {
-    args := Xwayland_Shell_V1_Destroy_Args.{};
-    marshal(batch, self.id, XWAYLAND_SHELL_V1_DESTROY, *args);
+xwayland_shell_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SHELL_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // assign the xwayland_surface surface role
@@ -87,9 +90,15 @@ xwayland_shell_v1_destroy :: (batch: *MessageBuilder, self: *Xwayland_Shell_V1) 
 //
 // See the documentation of xwayland_surface_v1 for more details
 // about what an xwayland_surface_v1 is and how it is used.
-xwayland_shell_v1_get_xwayland_surface :: (batch: *MessageBuilder, self: *Xwayland_Shell_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Xwayland_Shell_V1_Get_Xwayland_Surface_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, XWAYLAND_SHELL_V1_GET_XWAYLAND_SURFACE, new_id, *args);
+xwayland_shell_v1_get_xwayland_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SHELL_V1_GET_XWAYLAND_SURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 XWAYLAND_SHELL_V1_INTERFACE :: Interface_Descriptor.{

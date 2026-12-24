@@ -61,7 +61,7 @@ WL_TOUCH_SHAPE :: 5;
 WL_TOUCH_ORIENTATION :: 6;
 
 // touch down event and beginning of a touch sequence
-Wl_Touch_Down_Args :: struct {
+Wl_Touch_Down_Event :: struct {
     serial: u32;
     time: u32;
     surface: *Wl_Surface;
@@ -71,14 +71,14 @@ Wl_Touch_Down_Args :: struct {
 }
 
 // end of a touch event sequence
-Wl_Touch_Up_Args :: struct {
+Wl_Touch_Up_Event :: struct {
     serial: u32;
     time: u32;
     id: s32;
 }
 
 // update of touch point coordinates
-Wl_Touch_Motion_Args :: struct {
+Wl_Touch_Motion_Event :: struct {
     time: u32;
     id: s32;
     x: Fixed;
@@ -86,22 +86,22 @@ Wl_Touch_Motion_Args :: struct {
 }
 
 // end of touch frame event
-Wl_Touch_Frame_Args :: struct {
+Wl_Touch_Frame_Event :: struct {
 }
 
 // touch session cancelled
-Wl_Touch_Cancel_Args :: struct {
+Wl_Touch_Cancel_Event :: struct {
 }
 
 // update shape of touch point
-Wl_Touch_Shape_Args :: struct {
+Wl_Touch_Shape_Event :: struct {
     id: s32;
     major: Fixed;
     minor: Fixed;
 }
 
 // update orientation of touch point
-Wl_Touch_Orientation_Args :: struct {
+Wl_Touch_Orientation_Event :: struct {
     id: s32;
     orientation: Fixed;
 }
@@ -117,13 +117,13 @@ Wl_Touch_Event_Kind :: enum u8 {
 }
 
 Wl_Touch_Event :: union kind: Wl_Touch_Event_Kind {
-    .DOWN ,, down: Wl_Touch_Down_Args;
-    .UP ,, up: Wl_Touch_Up_Args;
-    .MOTION ,, motion: Wl_Touch_Motion_Args;
-    .FRAME ,, frame: Wl_Touch_Frame_Args;
-    .CANCEL ,, cancel: Wl_Touch_Cancel_Args;
-    .SHAPE ,, shape: Wl_Touch_Shape_Args;
-    .ORIENTATION ,, orientation: Wl_Touch_Orientation_Args;
+    .DOWN ,, down: Wl_Touch_Down_Event;
+    .UP ,, up: Wl_Touch_Up_Event;
+    .MOTION ,, motion: Wl_Touch_Motion_Event;
+    .FRAME ,, frame: Wl_Touch_Frame_Event;
+    .CANCEL ,, cancel: Wl_Touch_Cancel_Event;
+    .SHAPE ,, shape: Wl_Touch_Shape_Event;
+    .ORIENTATION ,, orientation: Wl_Touch_Orientation_Event;
 }
 
 Wl_Touch_Release_Args :: struct {
@@ -131,9 +131,12 @@ Wl_Touch_Release_Args :: struct {
 
 
 // release the touch object (destructor)
-wl_touch_release :: (batch: *MessageBuilder, self: *Wl_Touch) {
-    args := Wl_Touch_Release_Args.{};
-    marshal(batch, self.id, WL_TOUCH_RELEASE, *args);
+wl_touch_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_TOUCH_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_TOUCH_INTERFACE :: Interface_Descriptor.{

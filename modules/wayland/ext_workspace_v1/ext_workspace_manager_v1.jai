@@ -70,21 +70,21 @@ EXT_WORKSPACE_MANAGER_V1_DONE :: 2;
 EXT_WORKSPACE_MANAGER_V1_FINISHED :: 3;
 
 // a workspace group has been created
-Ext_Workspace_Manager_V1_Workspace_Group_Args :: struct {
+Ext_Workspace_Manager_V1_Workspace_Group_Event :: struct {
     workspace_group: *Ext_Workspace_Group_Handle_V1;
 }
 
 // workspace has been created
-Ext_Workspace_Manager_V1_Workspace_Args :: struct {
+Ext_Workspace_Manager_V1_Workspace_Event :: struct {
     workspace: *Ext_Workspace_Handle_V1;
 }
 
 // all information about the workspaces and workspace groups has been sent
-Ext_Workspace_Manager_V1_Done_Args :: struct {
+Ext_Workspace_Manager_V1_Done_Event :: struct {
 }
 
 // the compositor has finished with the workspace_manager
-Ext_Workspace_Manager_V1_Finished_Args :: struct {
+Ext_Workspace_Manager_V1_Finished_Event :: struct {
 }
 
 Ext_Workspace_Manager_V1_Event_Kind :: enum u8 {
@@ -95,10 +95,10 @@ Ext_Workspace_Manager_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Workspace_Manager_V1_Event :: union kind: Ext_Workspace_Manager_V1_Event_Kind {
-    .WORKSPACE_GROUP ,, workspace_group: Ext_Workspace_Manager_V1_Workspace_Group_Args;
-    .WORKSPACE ,, workspace: Ext_Workspace_Manager_V1_Workspace_Args;
-    .DONE ,, done: Ext_Workspace_Manager_V1_Done_Args;
-    .FINISHED ,, finished: Ext_Workspace_Manager_V1_Finished_Args;
+    .WORKSPACE_GROUP ,, workspace_group: Ext_Workspace_Manager_V1_Workspace_Group_Event;
+    .WORKSPACE ,, workspace: Ext_Workspace_Manager_V1_Workspace_Event;
+    .DONE ,, done: Ext_Workspace_Manager_V1_Done_Event;
+    .FINISHED ,, finished: Ext_Workspace_Manager_V1_Finished_Event;
 }
 
 Ext_Workspace_Manager_V1_Commit_Args :: struct {
@@ -117,9 +117,12 @@ Ext_Workspace_Manager_V1_Stop_Args :: struct {
 // even if they happen via multiple events, and even if they involve
 // multiple ext_workspace_handle_v1 objects, for example, deactivating one
 // workspace and activating another.
-ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, self: *Ext_Workspace_Manager_V1) {
-    args := Ext_Workspace_Manager_V1_Commit_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_MANAGER_V1_COMMIT, *args);
+ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_COMMIT);
+    message_queue(batch, _buf);
 }
 
 // stop sending events
@@ -130,9 +133,12 @@ ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, self: *Ext_Workspace
 //
 // The client must not send any requests after this one, doing so will raise a wl_display
 // invalid_object error.
-ext_workspace_manager_v1_stop :: (batch: *MessageBuilder, self: *Ext_Workspace_Manager_V1) {
-    args := Ext_Workspace_Manager_V1_Stop_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_MANAGER_V1_STOP, *args);
+ext_workspace_manager_v1_stop :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_STOP);
+    message_queue(batch, _buf);
 }
 
 EXT_WORKSPACE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

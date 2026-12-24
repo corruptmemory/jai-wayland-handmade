@@ -83,9 +83,12 @@ Wl_Subcompositor_Get_Subsurface_Args :: struct {
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other
 // objects, wl_subsurface objects included.
-wl_subcompositor_destroy :: (batch: *MessageBuilder, self: *Wl_Subcompositor) {
-    args := Wl_Subcompositor_Destroy_Args.{};
-    marshal(batch, self.id, WL_SUBCOMPOSITOR_DESTROY, *args);
+wl_subcompositor_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // give a surface the role sub-surface
@@ -108,9 +111,16 @@ wl_subcompositor_destroy :: (batch: *MessageBuilder, self: *Wl_Subcompositor) {
 //
 // This request modifies the behaviour of wl_surface.commit request on
 // the sub-surface, see the documentation on wl_subsurface interface.
-wl_subcompositor_get_subsurface :: (batch: *MessageBuilder, self: *Wl_Subcompositor, new_id: u32, surface: *Wl_Surface, parent: *Wl_Surface) {
-    args := Wl_Subcompositor_Get_Subsurface_Args.{ surface = surface.id, parent = parent.id };
-    marshal_constructor(batch, self.id, WL_SUBCOMPOSITOR_GET_SUBSURFACE, new_id, *args);
+wl_subcompositor_get_subsurface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, parent: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_GET_SUBSURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    write_u32(_buf.data + 16, parent);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WL_SUBCOMPOSITOR_INTERFACE :: Interface_Descriptor.{

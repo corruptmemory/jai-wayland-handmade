@@ -117,22 +117,22 @@ Wl_Surface_Error :: enum u32 {
 }
 
 // surface enters an output
-Wl_Surface_Enter_Args :: struct {
+Wl_Surface_Enter_Event :: struct {
     output: *Wl_Output;
 }
 
 // surface leaves an output
-Wl_Surface_Leave_Args :: struct {
+Wl_Surface_Leave_Event :: struct {
     output: *Wl_Output;
 }
 
 // preferred buffer scale for the surface
-Wl_Surface_Preferred_Buffer_Scale_Args :: struct {
+Wl_Surface_Preferred_Buffer_Scale_Event :: struct {
     factor: s32;
 }
 
 // preferred buffer transform for the surface
-Wl_Surface_Preferred_Buffer_Transform_Args :: struct {
+Wl_Surface_Preferred_Buffer_Transform_Event :: struct {
     transform: u32;
 }
 
@@ -144,10 +144,10 @@ Wl_Surface_Event_Kind :: enum u8 {
 }
 
 Wl_Surface_Event :: union kind: Wl_Surface_Event_Kind {
-    .ENTER ,, enter: Wl_Surface_Enter_Args;
-    .LEAVE ,, leave: Wl_Surface_Leave_Args;
-    .PREFERRED_BUFFER_SCALE ,, preferred_buffer_scale: Wl_Surface_Preferred_Buffer_Scale_Args;
-    .PREFERRED_BUFFER_TRANSFORM ,, preferred_buffer_transform: Wl_Surface_Preferred_Buffer_Transform_Args;
+    .ENTER ,, enter: Wl_Surface_Enter_Event;
+    .LEAVE ,, leave: Wl_Surface_Leave_Event;
+    .PREFERRED_BUFFER_SCALE ,, preferred_buffer_scale: Wl_Surface_Preferred_Buffer_Scale_Event;
+    .PREFERRED_BUFFER_TRANSFORM ,, preferred_buffer_transform: Wl_Surface_Preferred_Buffer_Transform_Event;
 }
 
 Wl_Surface_Destroy_Args :: struct {
@@ -203,9 +203,12 @@ Wl_Surface_Offset_Args :: struct {
 
 // delete surface (destructor)
 // Deletes the surface and invalidates its object ID.
-wl_surface_destroy :: (batch: *MessageBuilder, self: *Wl_Surface) {
-    args := Wl_Surface_Destroy_Args.{};
-    marshal(batch, self.id, WL_SURFACE_DESTROY, *args);
+wl_surface_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the surface contents
@@ -274,9 +277,15 @@ wl_surface_destroy :: (batch: *MessageBuilder, self: *Wl_Surface) {
 // maximise compatibility should not destroy pending buffers and should
 // ensure that they explicitly remove content from surfaces, even after
 // destroying buffers.
-wl_surface_attach :: (batch: *MessageBuilder, self: *Wl_Surface, buffer: *Wl_Buffer, x: s32, y: s32) {
-    args := Wl_Surface_Attach_Args.{ buffer = buffer.id, x = x, y = y };
-    marshal(batch, self.id, WL_SURFACE_ATTACH, *args);
+wl_surface_attach :: (batch: *MessageBuilder, object_id: Object_Id, buffer: *Wl_Buffer, x: s32, y: s32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_ATTACH);
+    write_u32(_buf.data + 8, buffer);
+    write_s32(_buf.data + 12, x);
+    write_s32(_buf.data + 16, y);
+    message_queue(batch, _buf);
 }
 
 // mark part of the surface damaged
@@ -301,9 +310,16 @@ wl_surface_attach :: (batch: *MessageBuilder, self: *Wl_Surface, buffer: *Wl_Buf
 // Note! New clients should not use this request. Instead damage can be
 // posted with wl_surface.damage_buffer which uses buffer coordinates
 // instead of surface coordinates.
-wl_surface_damage :: (batch: *MessageBuilder, self: *Wl_Surface, x: s32, y: s32, width: s32, height: s32) {
-    args := Wl_Surface_Damage_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, WL_SURFACE_DAMAGE, *args);
+wl_surface_damage :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DAMAGE);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // request a frame throttling hint
@@ -339,9 +355,14 @@ wl_surface_damage :: (batch: *MessageBuilder, self: *Wl_Surface, x: s32, y: s32,
 //
 // The callback_data passed in the callback is the current time, in
 // milliseconds, with an undefined base.
-wl_surface_frame :: (batch: *MessageBuilder, self: *Wl_Surface, new_id: u32) {
-    args := Wl_Surface_Frame_Args.{};
-    marshal_constructor(batch, self.id, WL_SURFACE_FRAME, new_id, *args);
+wl_surface_frame :: (batch: *MessageBuilder, object_id: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_FRAME);
+    write_u32(_buf.data + 8, callback);
+    message_queue(batch, _buf);
+    return callback;
 }
 
 // set opaque region
@@ -369,9 +390,13 @@ wl_surface_frame :: (batch: *MessageBuilder, self: *Wl_Surface, new_id: u32) {
 // opaque region has copy semantics, and the wl_region object can be
 // destroyed immediately. A NULL wl_region causes the pending opaque
 // region to be set to empty.
-wl_surface_set_opaque_region :: (batch: *MessageBuilder, self: *Wl_Surface, region: *Wl_Region) {
-    args := Wl_Surface_Set_Opaque_Region_Args.{ region = region.id };
-    marshal(batch, self.id, WL_SURFACE_SET_OPAQUE_REGION, *args);
+wl_surface_set_opaque_region :: (batch: *MessageBuilder, object_id: Object_Id, region: *Wl_Region) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_OPAQUE_REGION);
+    write_u32(_buf.data + 8, region);
+    message_queue(batch, _buf);
 }
 
 // set input region
@@ -397,9 +422,13 @@ wl_surface_set_opaque_region :: (batch: *MessageBuilder, self: *Wl_Surface, regi
 // has copy semantics, and the wl_region object can be destroyed
 // immediately. A NULL wl_region causes the input region to be set
 // to infinite.
-wl_surface_set_input_region :: (batch: *MessageBuilder, self: *Wl_Surface, region: *Wl_Region) {
-    args := Wl_Surface_Set_Input_Region_Args.{ region = region.id };
-    marshal(batch, self.id, WL_SURFACE_SET_INPUT_REGION, *args);
+wl_surface_set_input_region :: (batch: *MessageBuilder, object_id: Object_Id, region: *Wl_Region) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_INPUT_REGION);
+    write_u32(_buf.data + 8, region);
+    message_queue(batch, _buf);
 }
 
 // commit pending surface state
@@ -422,9 +451,12 @@ wl_surface_set_input_region :: (batch: *MessageBuilder, self: *Wl_Surface, regio
 // to affect double-buffered state.
 //
 // Other interfaces may add further double-buffered surface state.
-wl_surface_commit :: (batch: *MessageBuilder, self: *Wl_Surface) {
-    args := Wl_Surface_Commit_Args.{};
-    marshal(batch, self.id, WL_SURFACE_COMMIT, *args);
+wl_surface_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_COMMIT);
+    message_queue(batch, _buf);
 }
 
 // sets the buffer transformation
@@ -459,9 +491,13 @@ wl_surface_commit :: (batch: *MessageBuilder, self: *Wl_Surface) {
 // If transform is not one of the values from the
 // wl_output.transform enum the invalid_transform protocol error
 // is raised.
-wl_surface_set_buffer_transform :: (batch: *MessageBuilder, self: *Wl_Surface, transform: s32) {
-    args := Wl_Surface_Set_Buffer_Transform_Args.{ transform = transform };
-    marshal(batch, self.id, WL_SURFACE_SET_BUFFER_TRANSFORM, *args);
+wl_surface_set_buffer_transform :: (batch: *MessageBuilder, object_id: Object_Id, transform: s32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_BUFFER_TRANSFORM);
+    write_s32(_buf.data + 8, transform);
+    message_queue(batch, _buf);
 }
 
 // sets the buffer scaling factor
@@ -488,9 +524,13 @@ wl_surface_set_buffer_transform :: (batch: *MessageBuilder, self: *Wl_Surface, t
 //
 // If scale is not greater than 0 the invalid_scale protocol error is
 // raised.
-wl_surface_set_buffer_scale :: (batch: *MessageBuilder, self: *Wl_Surface, scale: s32) {
-    args := Wl_Surface_Set_Buffer_Scale_Args.{ scale = scale };
-    marshal(batch, self.id, WL_SURFACE_SET_BUFFER_SCALE, *args);
+wl_surface_set_buffer_scale :: (batch: *MessageBuilder, object_id: Object_Id, scale: s32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_BUFFER_SCALE);
+    write_s32(_buf.data + 8, scale);
+    message_queue(batch, _buf);
 }
 
 // mark part of the surface damaged using buffer coordinates
@@ -526,9 +566,16 @@ wl_surface_set_buffer_scale :: (batch: *MessageBuilder, self: *Wl_Surface, scale
 // kinds of damage into account will have to accumulate damage from the
 // two requests separately and only transform from one to the other
 // after receiving the wl_surface.commit.
-wl_surface_damage_buffer :: (batch: *MessageBuilder, self: *Wl_Surface, x: s32, y: s32, width: s32, height: s32) {
-    args := Wl_Surface_Damage_Buffer_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, WL_SURFACE_DAMAGE_BUFFER, *args);
+wl_surface_damage_buffer :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DAMAGE_BUFFER);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // set the surface contents offset
@@ -547,9 +594,14 @@ wl_surface_damage_buffer :: (batch: *MessageBuilder, self: *Wl_Surface, x: s32, 
 // This request is semantically equivalent to and the replaces the x and y
 // arguments in the wl_surface.attach request in wl_surface versions prior
 // to 5. See wl_surface.attach for details.
-wl_surface_offset :: (batch: *MessageBuilder, self: *Wl_Surface, x: s32, y: s32) {
-    args := Wl_Surface_Offset_Args.{ x = x, y = y };
-    marshal(batch, self.id, WL_SURFACE_OFFSET, *args);
+wl_surface_offset :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_OFFSET);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    message_queue(batch, _buf);
 }
 
 WL_SURFACE_INTERFACE :: Interface_Descriptor.{

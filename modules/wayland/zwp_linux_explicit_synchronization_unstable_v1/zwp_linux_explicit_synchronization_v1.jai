@@ -77,9 +77,12 @@ Zwp_Linux_Explicit_Synchronization_V1_Get_Synchronization_Args :: struct {
 // Destroy this explicit synchronization factory object. Other objects,
 // including zwp_linux_surface_synchronization_v1 objects created by this
 // factory, shall not be affected by this request.
-zwp_linux_explicit_synchronization_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Linux_Explicit_Synchronization_V1) {
-    args := Zwp_Linux_Explicit_Synchronization_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_DESTROY, *args);
+zwp_linux_explicit_synchronization_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // extend surface interface for explicit synchronization
@@ -94,9 +97,15 @@ zwp_linux_explicit_synchronization_v1_destroy :: (batch: *MessageBuilder, self: 
 // extension internally. If a client is using such an API for a
 // wl_surface, it should not directly use this extension on that surface,
 // to avoid raising a synchronization_exists protocol error.
-zwp_linux_explicit_synchronization_v1_get_synchronization :: (batch: *MessageBuilder, self: *Zwp_Linux_Explicit_Synchronization_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Zwp_Linux_Explicit_Synchronization_V1_Get_Synchronization_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_GET_SYNCHRONIZATION, new_id, *args);
+zwp_linux_explicit_synchronization_v1_get_synchronization :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_GET_SYNCHRONIZATION);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_INTERFACE :: Interface_Descriptor.{

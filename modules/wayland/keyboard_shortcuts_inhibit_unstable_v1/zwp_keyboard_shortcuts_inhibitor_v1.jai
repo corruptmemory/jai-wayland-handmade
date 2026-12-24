@@ -77,11 +77,11 @@ ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_ACTIVE :: 0;
 ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_INACTIVE :: 1;
 
 // shortcuts are inhibited
-Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Args :: struct {
+Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Event :: struct {
 }
 
 // shortcuts are restored
-Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Args :: struct {
+Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Event :: struct {
 }
 
 Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event_Kind :: enum u8 {
@@ -90,8 +90,8 @@ Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event :: union kind: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event_Kind {
-    .ACTIVE ,, active: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Args;
-    .INACTIVE ,, inactive: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Args;
+    .ACTIVE ,, active: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Event;
+    .INACTIVE ,, inactive: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Event;
 }
 
 Zwp_Keyboard_Shortcuts_Inhibitor_V1_Destroy_Args :: struct {
@@ -100,9 +100,12 @@ Zwp_Keyboard_Shortcuts_Inhibitor_V1_Destroy_Args :: struct {
 
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Remove the keyboard shortcuts inhibitor from the associated wl_surface.
-zwp_keyboard_shortcuts_inhibitor_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Keyboard_Shortcuts_Inhibitor_V1) {
-    args := Zwp_Keyboard_Shortcuts_Inhibitor_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_DESTROY, *args);
+zwp_keyboard_shortcuts_inhibitor_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_INTERFACE :: Interface_Descriptor.{

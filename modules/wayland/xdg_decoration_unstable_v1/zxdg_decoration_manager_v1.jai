@@ -73,9 +73,12 @@ Zxdg_Decoration_Manager_V1_Get_Toplevel_Decoration_Args :: struct {
 // destroy the decoration manager object (destructor)
 // Destroy the decoration manager. This doesn't destroy objects created
 // with the manager.
-zxdg_decoration_manager_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Decoration_Manager_V1) {
-    args := Zxdg_Decoration_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_DECORATION_MANAGER_V1_DESTROY, *args);
+zxdg_decoration_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a new toplevel decoration object
@@ -101,9 +104,15 @@ zxdg_decoration_manager_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Decor
 // this request, or if a surface commit has been performed after a previous
 // xdg_toplevel_decoration object associated with the surface was
 // destroyed, the decoration mode is assumed to be client-side.
-zxdg_decoration_manager_v1_get_toplevel_decoration :: (batch: *MessageBuilder, self: *Zxdg_Decoration_Manager_V1, new_id: u32, toplevel: *Xdg_Toplevel) {
-    args := Zxdg_Decoration_Manager_V1_Get_Toplevel_Decoration_Args.{ toplevel = toplevel.id };
-    marshal_constructor(batch, self.id, ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION, new_id, *args);
+zxdg_decoration_manager_v1_get_toplevel_decoration :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, toplevel);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZXDG_DECORATION_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

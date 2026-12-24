@@ -64,9 +64,12 @@ Wp_Alpha_Modifier_Surface_V1_Set_Multiplier_Args :: struct {
 // This destroys the object, and is equivalent to set_multiplier with
 // a value of UINT32_MAX, with the same double-buffered semantics as
 // set_multiplier.
-wp_alpha_modifier_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Alpha_Modifier_Surface_V1) {
-    args := Wp_Alpha_Modifier_Surface_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_ALPHA_MODIFIER_SURFACE_V1_DESTROY, *args);
+wp_alpha_modifier_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_SURFACE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // specify the alpha multiplier
@@ -83,9 +86,13 @@ wp_alpha_modifier_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Alpha
 // of one is used instead.
 //
 // Zero means completely transparent, UINT32_MAX means completely opaque.
-wp_alpha_modifier_surface_v1_set_multiplier :: (batch: *MessageBuilder, self: *Wp_Alpha_Modifier_Surface_V1, factor: u32) {
-    args := Wp_Alpha_Modifier_Surface_V1_Set_Multiplier_Args.{ factor = factor };
-    marshal(batch, self.id, WP_ALPHA_MODIFIER_SURFACE_V1_SET_MULTIPLIER, *args);
+wp_alpha_modifier_surface_v1_set_multiplier :: (batch: *MessageBuilder, object_id: Object_Id, factor: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_SURFACE_V1_SET_MULTIPLIER);
+    write_u32(_buf.data + 8, factor);
+    message_queue(batch, _buf);
 }
 
 WP_ALPHA_MODIFIER_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

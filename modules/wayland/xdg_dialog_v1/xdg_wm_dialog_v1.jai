@@ -67,9 +67,12 @@ Xdg_Wm_Dialog_V1_Get_Xdg_Dialog_Args :: struct {
 // destroy the dialog manager object (destructor)
 // Destroys the xdg_wm_dialog_v1 object. This does not affect
 // the xdg_dialog_v1 objects generated through it.
-xdg_wm_dialog_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Wm_Dialog_V1) {
-    args := Xdg_Wm_Dialog_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_WM_DIALOG_V1_DESTROY, *args);
+xdg_wm_dialog_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_DIALOG_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a dialog object
@@ -78,9 +81,15 @@ xdg_wm_dialog_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Wm_Dialog_V1) {
 //
 // Compositors must raise an already_used error if clients attempt to
 // create multiple xdg_dialog_v1 objects for the same xdg_toplevel.
-xdg_wm_dialog_v1_get_xdg_dialog :: (batch: *MessageBuilder, self: *Xdg_Wm_Dialog_V1, new_id: u32, toplevel: *Xdg_Toplevel) {
-    args := Xdg_Wm_Dialog_V1_Get_Xdg_Dialog_Args.{ toplevel = toplevel.id };
-    marshal_constructor(batch, self.id, XDG_WM_DIALOG_V1_GET_XDG_DIALOG, new_id, *args);
+xdg_wm_dialog_v1_get_xdg_dialog :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_DIALOG_V1_GET_XDG_DIALOG);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, toplevel);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 XDG_WM_DIALOG_V1_INTERFACE :: Interface_Descriptor.{

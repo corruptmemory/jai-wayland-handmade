@@ -49,12 +49,12 @@ XDG_TOPLEVEL_ICON_MANAGER_V1_ICON_SIZE :: 0;
 XDG_TOPLEVEL_ICON_MANAGER_V1_DONE :: 1;
 
 // describes a supported &amp; preferred icon size
-Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Args :: struct {
+Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Event :: struct {
     size: s32;
 }
 
 // all information has been sent
-Xdg_Toplevel_Icon_Manager_V1_Done_Args :: struct {
+Xdg_Toplevel_Icon_Manager_V1_Done_Event :: struct {
 }
 
 Xdg_Toplevel_Icon_Manager_V1_Event_Kind :: enum u8 {
@@ -63,8 +63,8 @@ Xdg_Toplevel_Icon_Manager_V1_Event_Kind :: enum u8 {
 }
 
 Xdg_Toplevel_Icon_Manager_V1_Event :: union kind: Xdg_Toplevel_Icon_Manager_V1_Event_Kind {
-    .ICON_SIZE ,, icon_size: Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Args;
-    .DONE ,, done: Xdg_Toplevel_Icon_Manager_V1_Done_Args;
+    .ICON_SIZE ,, icon_size: Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Event;
+    .DONE ,, done: Xdg_Toplevel_Icon_Manager_V1_Done_Event;
 }
 
 Xdg_Toplevel_Icon_Manager_V1_Destroy_Args :: struct {
@@ -82,17 +82,25 @@ Xdg_Toplevel_Icon_Manager_V1_Set_Icon_Args :: struct {
 // destroy the toplevel icon manager (destructor)
 // Destroy the toplevel icon manager.
 // This does not destroy objects created with the manager.
-xdg_toplevel_icon_manager_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Icon_Manager_V1) {
-    args := Xdg_Toplevel_Icon_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_TOPLEVEL_ICON_MANAGER_V1_DESTROY, *args);
+xdg_toplevel_icon_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a new icon instance
 // Creates a new icon object. This icon can then be attached to a
 // xdg_toplevel via the 'set_icon' request.
-xdg_toplevel_icon_manager_v1_create_icon :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Icon_Manager_V1, new_id: u32) {
-    args := Xdg_Toplevel_Icon_Manager_V1_Create_Icon_Args.{};
-    marshal_constructor(batch, self.id, XDG_TOPLEVEL_ICON_MANAGER_V1_CREATE_ICON, new_id, *args);
+xdg_toplevel_icon_manager_v1_create_icon :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_CREATE_ICON);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // set an icon on a toplevel window
@@ -116,9 +124,14 @@ xdg_toplevel_icon_manager_v1_create_icon :: (batch: *MessageBuilder, self: *Xdg_
 // its desktop-entry file, or a placeholder icon).
 // If this request is passed an icon with no pixel buffers or icon name
 // assigned, the icon must be reset just like if 'icon' was null.
-xdg_toplevel_icon_manager_v1_set_icon :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Icon_Manager_V1, toplevel: *Xdg_Toplevel, icon: *Xdg_Toplevel_Icon_V1) {
-    args := Xdg_Toplevel_Icon_Manager_V1_Set_Icon_Args.{ toplevel = toplevel.id, icon = icon.id };
-    marshal(batch, self.id, XDG_TOPLEVEL_ICON_MANAGER_V1_SET_ICON, *args);
+xdg_toplevel_icon_manager_v1_set_icon :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, icon: *Xdg_Toplevel_Icon_V1) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_SET_ICON);
+    write_u32(_buf.data + 8, toplevel);
+    write_u32(_buf.data + 12, icon);
+    message_queue(batch, _buf);
 }
 
 XDG_TOPLEVEL_ICON_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

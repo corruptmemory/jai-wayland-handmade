@@ -52,7 +52,7 @@ EXT_DATA_CONTROL_OFFER_V1_DESTROY :: 1;
 EXT_DATA_CONTROL_OFFER_V1_OFFER :: 0;
 
 // advertise offered MIME type
-Ext_Data_Control_Offer_V1_Offer_Args :: struct {
+Ext_Data_Control_Offer_V1_Offer_Event :: struct {
     mime_type: string;
 }
 
@@ -61,7 +61,7 @@ Ext_Data_Control_Offer_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Data_Control_Offer_V1_Event :: union kind: Ext_Data_Control_Offer_V1_Event_Kind {
-    .OFFER ,, offer: Ext_Data_Control_Offer_V1_Offer_Args;
+    .OFFER ,, offer: Ext_Data_Control_Offer_V1_Offer_Event;
 }
 
 Ext_Data_Control_Offer_V1_Receive_Args :: struct {
@@ -84,16 +84,34 @@ Ext_Data_Control_Offer_V1_Destroy_Args :: struct {
 // then closes its end, at which point the transfer is complete.
 //
 // This request may happen multiple times for different MIME types.
-ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, self: *Ext_Data_Control_Offer_V1, mime_type: string, fd: Fd) {
-    args := Ext_Data_Control_Offer_V1_Receive_Args.{ mime_type = mime_type, fd = fd };
-    marshal(batch, self.id, EXT_DATA_CONTROL_OFFER_V1_RECEIVE, *args);
+ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string, fd: Fd) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, mime_type);
+    message_queue_fd(batch, cast(s32) fd);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_DATA_CONTROL_OFFER_V1_RECEIVE);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy this offer (destructor)
 // Destroys the data offer object.
-ext_data_control_offer_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Data_Control_Offer_V1) {
-    args := Ext_Data_Control_Offer_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_DATA_CONTROL_OFFER_V1_DESTROY, *args);
+ext_data_control_offer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_OFFER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_DATA_CONTROL_OFFER_V1_INTERFACE :: Interface_Descriptor.{

@@ -86,7 +86,7 @@ Zxdg_Surface_V6_Error :: enum u32 {
 }
 
 // suggest a surface change
-Zxdg_Surface_V6_Configure_Args :: struct {
+Zxdg_Surface_V6_Configure_Event :: struct {
     serial: u32;
 }
 
@@ -95,7 +95,7 @@ Zxdg_Surface_V6_Event_Kind :: enum u8 {
 }
 
 Zxdg_Surface_V6_Event :: union kind: Zxdg_Surface_V6_Event_Kind {
-    .CONFIGURE ,, configure: Zxdg_Surface_V6_Configure_Args;
+    .CONFIGURE ,, configure: Zxdg_Surface_V6_Configure_Event;
 }
 
 Zxdg_Surface_V6_Destroy_Args :: struct {
@@ -126,9 +126,12 @@ Zxdg_Surface_V6_Ack_Configure_Args :: struct {
 // after its role object has been destroyed. If the role object still
 // exists when this request is issued, the zxdg_shell_v6.defunct_surfaces
 // is raised.
-zxdg_surface_v6_destroy :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6) {
-    args := Zxdg_Surface_V6_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_SURFACE_V6_DESTROY, *args);
+zxdg_surface_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // assign the xdg_toplevel surface role
@@ -138,9 +141,14 @@ zxdg_surface_v6_destroy :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6) {
 //
 // See the documentation of xdg_toplevel for more details about what an
 // xdg_toplevel is and how it is used.
-zxdg_surface_v6_get_toplevel :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6, new_id: u32) {
-    args := Zxdg_Surface_V6_Get_Toplevel_Args.{};
-    marshal_constructor(batch, self.id, ZXDG_SURFACE_V6_GET_TOPLEVEL, new_id, *args);
+zxdg_surface_v6_get_toplevel :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_GET_TOPLEVEL);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // assign the xdg_popup surface role
@@ -150,9 +158,16 @@ zxdg_surface_v6_get_toplevel :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6,
 //
 // See the documentation of xdg_popup for more details about what an
 // xdg_popup is and how it is used.
-zxdg_surface_v6_get_popup :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6, new_id: u32, parent: *Zxdg_Surface_V6, positioner: *Zxdg_Positioner_V6) {
-    args := Zxdg_Surface_V6_Get_Popup_Args.{ parent = parent.id, positioner = positioner.id };
-    marshal_constructor(batch, self.id, ZXDG_SURFACE_V6_GET_POPUP, new_id, *args);
+zxdg_surface_v6_get_popup :: (batch: *MessageBuilder, object_id: Object_Id, parent: *Zxdg_Surface_V6, positioner: *Zxdg_Positioner_V6, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_GET_POPUP);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, parent);
+    write_u32(_buf.data + 16, positioner);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // set the new window geometry
@@ -179,9 +194,16 @@ zxdg_surface_v6_get_popup :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6, ne
 // the set window geometry clamped to the bounding rectangle of the
 // combined geometry of the surface of the xdg_surface and the associated
 // subsurfaces.
-zxdg_surface_v6_set_window_geometry :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6, x: s32, y: s32, width: s32, height: s32) {
-    args := Zxdg_Surface_V6_Set_Window_Geometry_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, ZXDG_SURFACE_V6_SET_WINDOW_GEOMETRY, *args);
+zxdg_surface_v6_set_window_geometry :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_SET_WINDOW_GEOMETRY);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // ack a configure event
@@ -207,9 +229,13 @@ zxdg_surface_v6_set_window_geometry :: (batch: *MessageBuilder, self: *Zxdg_Surf
 //
 // If an invalid serial is used, the zxdg_shell_v6.invalid_surface_state
 // error is raised.
-zxdg_surface_v6_ack_configure :: (batch: *MessageBuilder, self: *Zxdg_Surface_V6, serial: u32) {
-    args := Zxdg_Surface_V6_Ack_Configure_Args.{ serial = serial };
-    marshal(batch, self.id, ZXDG_SURFACE_V6_ACK_CONFIGURE, *args);
+zxdg_surface_v6_ack_configure :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_ACK_CONFIGURE);
+    write_u32(_buf.data + 8, serial);
+    message_queue(batch, _buf);
 }
 
 ZXDG_SURFACE_V6_INTERFACE :: Interface_Descriptor.{

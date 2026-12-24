@@ -93,32 +93,32 @@ Ext_Workspace_Handle_V1_Workspace_Capabilities :: enum_flags u32 {
 }
 
 // workspace id
-Ext_Workspace_Handle_V1_Id_Args :: struct {
+Ext_Workspace_Handle_V1_Id_Event :: struct {
     id: string;
 }
 
 // workspace name changed
-Ext_Workspace_Handle_V1_Name_Args :: struct {
+Ext_Workspace_Handle_V1_Name_Event :: struct {
     name: string;
 }
 
 // workspace coordinates changed
-Ext_Workspace_Handle_V1_Coordinates_Args :: struct {
+Ext_Workspace_Handle_V1_Coordinates_Event :: struct {
     coordinates: [] u8;
 }
 
 // the state of the workspace changed
-Ext_Workspace_Handle_V1_State_Args :: struct {
+Ext_Workspace_Handle_V1_State_Event :: struct {
     state: u32;
 }
 
 // compositor capabilities
-Ext_Workspace_Handle_V1_Capabilities_Args :: struct {
+Ext_Workspace_Handle_V1_Capabilities_Event :: struct {
     capabilities: u32;
 }
 
 // this workspace has been removed
-Ext_Workspace_Handle_V1_Removed_Args :: struct {
+Ext_Workspace_Handle_V1_Removed_Event :: struct {
 }
 
 Ext_Workspace_Handle_V1_Event_Kind :: enum u8 {
@@ -131,12 +131,12 @@ Ext_Workspace_Handle_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Workspace_Handle_V1_Event :: union kind: Ext_Workspace_Handle_V1_Event_Kind {
-    .ID ,, id: Ext_Workspace_Handle_V1_Id_Args;
-    .NAME ,, name: Ext_Workspace_Handle_V1_Name_Args;
-    .COORDINATES ,, coordinates: Ext_Workspace_Handle_V1_Coordinates_Args;
-    .STATE ,, state: Ext_Workspace_Handle_V1_State_Args;
-    .CAPABILITIES ,, capabilities: Ext_Workspace_Handle_V1_Capabilities_Args;
-    .REMOVED ,, removed: Ext_Workspace_Handle_V1_Removed_Args;
+    .ID ,, id: Ext_Workspace_Handle_V1_Id_Event;
+    .NAME ,, name: Ext_Workspace_Handle_V1_Name_Event;
+    .COORDINATES ,, coordinates: Ext_Workspace_Handle_V1_Coordinates_Event;
+    .STATE ,, state: Ext_Workspace_Handle_V1_State_Event;
+    .CAPABILITIES ,, capabilities: Ext_Workspace_Handle_V1_Capabilities_Event;
+    .REMOVED ,, removed: Ext_Workspace_Handle_V1_Removed_Event;
 }
 
 Ext_Workspace_Handle_V1_Destroy_Args :: struct {
@@ -162,9 +162,12 @@ Ext_Workspace_Handle_V1_Remove_Args :: struct {
 // This request should be made either when the client does not want to
 // use the workspace object any more or after the remove event to finalize
 // the destruction of the object.
-ext_workspace_handle_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Workspace_Handle_V1) {
-    args := Ext_Workspace_Handle_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_HANDLE_V1_DESTROY, *args);
+ext_workspace_handle_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // activate the workspace
@@ -174,36 +177,49 @@ ext_workspace_handle_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Workspace
 // behaviour may be compositor-dependent. For example, activating a
 // workspace may or may not deactivate all other workspaces in the same
 // group.
-ext_workspace_handle_v1_activate :: (batch: *MessageBuilder, self: *Ext_Workspace_Handle_V1) {
-    args := Ext_Workspace_Handle_V1_Activate_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_HANDLE_V1_ACTIVATE, *args);
+ext_workspace_handle_v1_activate :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_ACTIVATE);
+    message_queue(batch, _buf);
 }
 
 // deactivate the workspace
 // Request that this workspace be deactivated.
 //
 // There is no guarantee the workspace will be actually deactivated.
-ext_workspace_handle_v1_deactivate :: (batch: *MessageBuilder, self: *Ext_Workspace_Handle_V1) {
-    args := Ext_Workspace_Handle_V1_Deactivate_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_HANDLE_V1_DEACTIVATE, *args);
+ext_workspace_handle_v1_deactivate :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_DEACTIVATE);
+    message_queue(batch, _buf);
 }
 
 // assign workspace to group
 // Requests that this workspace is assigned to the given workspace group.
 //
 // There is no guarantee the workspace will be assigned.
-ext_workspace_handle_v1_assign :: (batch: *MessageBuilder, self: *Ext_Workspace_Handle_V1, workspace_group: *Ext_Workspace_Group_Handle_V1) {
-    args := Ext_Workspace_Handle_V1_Assign_Args.{ workspace_group = workspace_group.id };
-    marshal(batch, self.id, EXT_WORKSPACE_HANDLE_V1_ASSIGN, *args);
+ext_workspace_handle_v1_assign :: (batch: *MessageBuilder, object_id: Object_Id, workspace_group: *Ext_Workspace_Group_Handle_V1) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_ASSIGN);
+    write_u32(_buf.data + 8, workspace_group);
+    message_queue(batch, _buf);
 }
 
 // remove the workspace
 // Request that this workspace be removed.
 //
 // There is no guarantee the workspace will be actually removed.
-ext_workspace_handle_v1_remove :: (batch: *MessageBuilder, self: *Ext_Workspace_Handle_V1) {
-    args := Ext_Workspace_Handle_V1_Remove_Args.{};
-    marshal(batch, self.id, EXT_WORKSPACE_HANDLE_V1_REMOVE, *args);
+ext_workspace_handle_v1_remove :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_REMOVE);
+    message_queue(batch, _buf);
 }
 
 EXT_WORKSPACE_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

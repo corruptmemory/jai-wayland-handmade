@@ -62,7 +62,7 @@ WL_BUFFER_DESTROY :: 0;
 WL_BUFFER_RELEASE :: 0;
 
 // compositor releases buffer
-Wl_Buffer_Release_Args :: struct {
+Wl_Buffer_Release_Event :: struct {
 }
 
 Wl_Buffer_Event_Kind :: enum u8 {
@@ -70,7 +70,7 @@ Wl_Buffer_Event_Kind :: enum u8 {
 }
 
 Wl_Buffer_Event :: union kind: Wl_Buffer_Event_Kind {
-    .RELEASE ,, release: Wl_Buffer_Release_Args;
+    .RELEASE ,, release: Wl_Buffer_Release_Event;
 }
 
 Wl_Buffer_Destroy_Args :: struct {
@@ -82,9 +82,12 @@ Wl_Buffer_Destroy_Args :: struct {
 // storage is defined by the buffer factory interface.
 //
 // For possible side-effects to a surface, see wl_surface.attach.
-wl_buffer_destroy :: (batch: *MessageBuilder, self: *Wl_Buffer) {
-    args := Wl_Buffer_Destroy_Args.{};
-    marshal(batch, self.id, WL_BUFFER_DESTROY, *args);
+wl_buffer_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_BUFFER_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WL_BUFFER_INTERFACE :: Interface_Descriptor.{

@@ -57,9 +57,12 @@ Wp_Image_Description_Reference_V1_Destroy_Args :: struct {
 // destroy the reference (destructor)
 // Destroy this object. This has no effect on the referenced image
 // description.
-wp_image_description_reference_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Image_Description_Reference_V1) {
-    args := Wp_Image_Description_Reference_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY, *args);
+wp_image_description_reference_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_IMAGE_DESCRIPTION_REFERENCE_V1_INTERFACE :: Interface_Descriptor.{

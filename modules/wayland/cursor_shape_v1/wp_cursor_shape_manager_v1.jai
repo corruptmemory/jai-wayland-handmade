@@ -62,9 +62,12 @@ Wp_Cursor_Shape_Manager_V1_Get_Tablet_Tool_V2_Args :: struct {
 
 // destroy the manager (destructor)
 // Destroy the cursor shape manager.
-wp_cursor_shape_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Cursor_Shape_Manager_V1) {
-    args := Wp_Cursor_Shape_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_CURSOR_SHAPE_MANAGER_V1_DESTROY, *args);
+wp_cursor_shape_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // manage the cursor shape of a pointer device
@@ -72,9 +75,15 @@ wp_cursor_shape_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Cursor_
 //
 // When the pointer capability is removed from the wl_seat, the
 // wp_cursor_shape_device_v1 object becomes inert.
-wp_cursor_shape_manager_v1_get_pointer :: (batch: *MessageBuilder, self: *Wp_Cursor_Shape_Manager_V1, new_id: u32, pointer: *Wl_Pointer) {
-    args := Wp_Cursor_Shape_Manager_V1_Get_Pointer_Args.{ pointer = pointer.id };
-    marshal_constructor(batch, self.id, WP_CURSOR_SHAPE_MANAGER_V1_GET_POINTER, new_id, *args);
+wp_cursor_shape_manager_v1_get_pointer :: (batch: *MessageBuilder, object_id: Object_Id, pointer: *Wl_Pointer, cursor_shape_device: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_GET_POINTER);
+    write_u32(_buf.data + 8, cursor_shape_device);
+    write_u32(_buf.data + 12, pointer);
+    message_queue(batch, _buf);
+    return cursor_shape_device;
 }
 
 // manage the cursor shape of a tablet tool device
@@ -82,9 +91,15 @@ wp_cursor_shape_manager_v1_get_pointer :: (batch: *MessageBuilder, self: *Wp_Cur
 //
 // When the zwp_tablet_tool_v2 is removed, the wp_cursor_shape_device_v1
 // object becomes inert.
-wp_cursor_shape_manager_v1_get_tablet_tool_v2 :: (batch: *MessageBuilder, self: *Wp_Cursor_Shape_Manager_V1, new_id: u32, tablet_tool: *Zwp_Tablet_Tool_V2) {
-    args := Wp_Cursor_Shape_Manager_V1_Get_Tablet_Tool_V2_Args.{ tablet_tool = tablet_tool.id };
-    marshal_constructor(batch, self.id, WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2, new_id, *args);
+wp_cursor_shape_manager_v1_get_tablet_tool_v2 :: (batch: *MessageBuilder, object_id: Object_Id, tablet_tool: *Zwp_Tablet_Tool_V2, cursor_shape_device: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2);
+    write_u32(_buf.data + 8, cursor_shape_device);
+    write_u32(_buf.data + 12, tablet_tool);
+    message_queue(batch, _buf);
+    return cursor_shape_device;
 }
 
 WP_CURSOR_SHAPE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

@@ -170,9 +170,12 @@ Xdg_Positioner_Set_Parent_Configure_Args :: struct {
 
 // destroy the xdg_positioner object (destructor)
 // Notify the compositor that the xdg_positioner will no longer be used.
-xdg_positioner_destroy :: (batch: *MessageBuilder, self: *Xdg_Positioner) {
-    args := Xdg_Positioner_Destroy_Args.{};
-    marshal(batch, self.id, XDG_POSITIONER_DESTROY, *args);
+xdg_positioner_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the size of the to-be positioned rectangle
@@ -181,9 +184,14 @@ xdg_positioner_destroy :: (batch: *MessageBuilder, self: *Xdg_Positioner) {
 // window geometry. See xdg_surface.set_window_geometry.
 //
 // If a zero or negative size is set the invalid_input error is raised.
-xdg_positioner_set_size :: (batch: *MessageBuilder, self: *Xdg_Positioner, width: s32, height: s32) {
-    args := Xdg_Positioner_Set_Size_Args.{ width = width, height = height };
-    marshal(batch, self.id, XDG_POSITIONER_SET_SIZE, *args);
+xdg_positioner_set_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_SIZE);
+    write_s32(_buf.data + 8, width);
+    write_s32(_buf.data + 12, height);
+    message_queue(batch, _buf);
 }
 
 // set the anchor rectangle within the parent surface
@@ -197,9 +205,16 @@ xdg_positioner_set_size :: (batch: *MessageBuilder, self: *Xdg_Positioner, width
 // positioned child's parent surface.
 //
 // If a negative size is set the invalid_input error is raised.
-xdg_positioner_set_anchor_rect :: (batch: *MessageBuilder, self: *Xdg_Positioner, x: s32, y: s32, width: s32, height: s32) {
-    args := Xdg_Positioner_Set_Anchor_Rect_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, XDG_POSITIONER_SET_ANCHOR_RECT, *args);
+xdg_positioner_set_anchor_rect :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_ANCHOR_RECT);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // set anchor rectangle anchor
@@ -209,9 +224,13 @@ xdg_positioner_set_anchor_rect :: (batch: *MessageBuilder, self: *Xdg_Positioner
 // 'bottom_right'), the anchor point will be at the specified corner;
 // otherwise, the derived anchor point will be centered on the specified
 // edge, or in the center of the anchor rectangle if no edge is specified.
-xdg_positioner_set_anchor :: (batch: *MessageBuilder, self: *Xdg_Positioner, anchor: u32) {
-    args := Xdg_Positioner_Set_Anchor_Args.{ anchor = anchor };
-    marshal(batch, self.id, XDG_POSITIONER_SET_ANCHOR, *args);
+xdg_positioner_set_anchor :: (batch: *MessageBuilder, object_id: Object_Id, anchor: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_ANCHOR);
+    write_u32(_buf.data + 8, anchor);
+    message_queue(batch, _buf);
 }
 
 // set child surface gravity
@@ -222,9 +241,13 @@ xdg_positioner_set_anchor :: (batch: *MessageBuilder, self: *Xdg_Positioner, anc
 // surface will be centered over the anchor point on any axis that had no
 // gravity specified. If the gravity is not in the ‘gravity’ enum, an
 // invalid_input error is raised.
-xdg_positioner_set_gravity :: (batch: *MessageBuilder, self: *Xdg_Positioner, gravity: u32) {
-    args := Xdg_Positioner_Set_Gravity_Args.{ gravity = gravity };
-    marshal(batch, self.id, XDG_POSITIONER_SET_GRAVITY, *args);
+xdg_positioner_set_gravity :: (batch: *MessageBuilder, object_id: Object_Id, gravity: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_GRAVITY);
+    write_u32(_buf.data + 8, gravity);
+    message_queue(batch, _buf);
 }
 
 // set the adjustment to be done when constrained
@@ -241,9 +264,13 @@ xdg_positioner_set_gravity :: (batch: *MessageBuilder, self: *Xdg_Positioner, gr
 // are applied is specified in the corresponding adjustment descriptions.
 //
 // The default adjustment is none.
-xdg_positioner_set_constraint_adjustment :: (batch: *MessageBuilder, self: *Xdg_Positioner, constraint_adjustment: u32) {
-    args := Xdg_Positioner_Set_Constraint_Adjustment_Args.{ constraint_adjustment = constraint_adjustment };
-    marshal(batch, self.id, XDG_POSITIONER_SET_CONSTRAINT_ADJUSTMENT, *args);
+xdg_positioner_set_constraint_adjustment :: (batch: *MessageBuilder, object_id: Object_Id, constraint_adjustment: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_CONSTRAINT_ADJUSTMENT);
+    write_u32(_buf.data + 8, constraint_adjustment);
+    message_queue(batch, _buf);
 }
 
 // set surface position offset
@@ -258,9 +285,14 @@ xdg_positioner_set_constraint_adjustment :: (batch: *MessageBuilder, self: *Xdg_
 // An example use case is placing a popup menu on top of a user interface
 // element, while aligning the user interface element of the parent surface
 // with some user interface element placed somewhere in the popup surface.
-xdg_positioner_set_offset :: (batch: *MessageBuilder, self: *Xdg_Positioner, x: s32, y: s32) {
-    args := Xdg_Positioner_Set_Offset_Args.{ x = x, y = y };
-    marshal(batch, self.id, XDG_POSITIONER_SET_OFFSET, *args);
+xdg_positioner_set_offset :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_OFFSET);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    message_queue(batch, _buf);
 }
 
 // continuously reconstrain the surface
@@ -270,9 +302,12 @@ xdg_positioner_set_offset :: (batch: *MessageBuilder, self: *Xdg_Positioner, x: 
 // If the conditions changed and the popup was reconstrained, an
 // xdg_popup.configure event is sent with updated geometry, followed by an
 // xdg_surface.configure event.
-xdg_positioner_set_reactive :: (batch: *MessageBuilder, self: *Xdg_Positioner) {
-    args := Xdg_Positioner_Set_Reactive_Args.{};
-    marshal(batch, self.id, XDG_POSITIONER_SET_REACTIVE, *args);
+xdg_positioner_set_reactive :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_REACTIVE);
+    message_queue(batch, _buf);
 }
 
 // Set the parent window geometry the compositor should use when
@@ -282,9 +317,14 @@ xdg_positioner_set_reactive :: (batch: *MessageBuilder, self: *Xdg_Positioner) {
 // positioned against, the behavior is undefined.
 //
 // The arguments are given in the surface-local coordinate space.
-xdg_positioner_set_parent_size :: (batch: *MessageBuilder, self: *Xdg_Positioner, parent_width: s32, parent_height: s32) {
-    args := Xdg_Positioner_Set_Parent_Size_Args.{ parent_width = parent_width, parent_height = parent_height };
-    marshal(batch, self.id, XDG_POSITIONER_SET_PARENT_SIZE, *args);
+xdg_positioner_set_parent_size :: (batch: *MessageBuilder, object_id: Object_Id, parent_width: s32, parent_height: s32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_PARENT_SIZE);
+    write_s32(_buf.data + 8, parent_width);
+    write_s32(_buf.data + 12, parent_height);
+    message_queue(batch, _buf);
 }
 
 // set parent configure this is a response to
@@ -292,9 +332,13 @@ xdg_positioner_set_parent_size :: (batch: *MessageBuilder, self: *Xdg_Positioner
 // used in response to. The compositor may use this information together
 // with set_parent_size to determine what future state the popup should be
 // constrained using.
-xdg_positioner_set_parent_configure :: (batch: *MessageBuilder, self: *Xdg_Positioner, serial: u32) {
-    args := Xdg_Positioner_Set_Parent_Configure_Args.{ serial = serial };
-    marshal(batch, self.id, XDG_POSITIONER_SET_PARENT_CONFIGURE, *args);
+xdg_positioner_set_parent_configure :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_PARENT_CONFIGURE);
+    write_u32(_buf.data + 8, serial);
+    message_queue(batch, _buf);
 }
 
 XDG_POSITIONER_INTERFACE :: Interface_Descriptor.{

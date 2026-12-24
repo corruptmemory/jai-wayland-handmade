@@ -55,21 +55,21 @@ Ext_Image_Copy_Capture_Cursor_Session_V1_Error :: enum u32 {
 }
 
 // cursor entered captured area
-Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Args :: struct {
+Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Event :: struct {
 }
 
 // cursor left captured area
-Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Args :: struct {
+Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Event :: struct {
 }
 
 // position changed
-Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Args :: struct {
+Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Event :: struct {
     x: s32;
     y: s32;
 }
 
 // hotspot changed
-Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Args :: struct {
+Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event :: struct {
     x: s32;
     y: s32;
 }
@@ -82,10 +82,10 @@ Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Image_Copy_Capture_Cursor_Session_V1_Event :: union kind: Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind {
-    .ENTER ,, enter: Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Args;
-    .LEAVE ,, leave: Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Args;
-    .POSITION ,, position: Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Args;
-    .HOTSPOT ,, hotspot: Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Args;
+    .ENTER ,, enter: Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Event;
+    .LEAVE ,, leave: Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Event;
+    .POSITION ,, position: Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Event;
+    .HOTSPOT ,, hotspot: Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event;
 }
 
 Ext_Image_Copy_Capture_Cursor_Session_V1_Destroy_Args :: struct {
@@ -101,9 +101,12 @@ Ext_Image_Copy_Capture_Cursor_Session_V1_Get_Capture_Session_Args :: struct {
 //
 // This request doesn't affect ext_image_copy_capture_frame_v1 objects created by
 // this object.
-ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Cursor_Session_V1) {
-    args := Ext_Image_Copy_Capture_Cursor_Session_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_DESTROY, *args);
+ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // get image copy capturer session
@@ -114,9 +117,14 @@ ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, sel
 //
 // This request must not be sent more than once, or else the
 // duplicate_session protocol error is raised.
-ext_image_copy_capture_cursor_session_v1_get_capture_session :: (batch: *MessageBuilder, self: *Ext_Image_Copy_Capture_Cursor_Session_V1, new_id: u32) {
-    args := Ext_Image_Copy_Capture_Cursor_Session_V1_Get_Capture_Session_Args.{};
-    marshal_constructor(batch, self.id, EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_GET_CAPTURE_SESSION, new_id, *args);
+ext_image_copy_capture_cursor_session_v1_get_capture_session :: (batch: *MessageBuilder, object_id: Object_Id, session: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_GET_CAPTURE_SESSION);
+    write_u32(_buf.data + 8, session);
+    message_queue(batch, _buf);
+    return session;
 }
 
 EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_INTERFACE :: Interface_Descriptor.{

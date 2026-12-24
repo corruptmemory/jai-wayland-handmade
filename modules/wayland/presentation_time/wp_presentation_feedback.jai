@@ -65,12 +65,12 @@ Wp_Presentation_Feedback_Kind :: enum_flags u32 {
 }
 
 // presentation synchronized to this output
-Wp_Presentation_Feedback_Sync_Output_Args :: struct {
+Wp_Presentation_Feedback_Sync_Output_Event :: struct {
     output: *Wl_Output;
 }
 
 // the content update was displayed
-Wp_Presentation_Feedback_Presented_Args :: struct {
+Wp_Presentation_Feedback_Presented_Event :: struct {
     tv_sec_hi: u32;
     tv_sec_lo: u32;
     tv_nsec: u32;
@@ -81,7 +81,7 @@ Wp_Presentation_Feedback_Presented_Args :: struct {
 }
 
 // the content update was not displayed
-Wp_Presentation_Feedback_Discarded_Args :: struct {
+Wp_Presentation_Feedback_Discarded_Event :: struct {
 }
 
 Wp_Presentation_Feedback_Event_Kind :: enum u8 {
@@ -91,9 +91,9 @@ Wp_Presentation_Feedback_Event_Kind :: enum u8 {
 }
 
 Wp_Presentation_Feedback_Event :: union kind: Wp_Presentation_Feedback_Event_Kind {
-    .SYNC_OUTPUT ,, sync_output: Wp_Presentation_Feedback_Sync_Output_Args;
-    .PRESENTED ,, presented: Wp_Presentation_Feedback_Presented_Args;
-    .DISCARDED ,, discarded: Wp_Presentation_Feedback_Discarded_Args;
+    .SYNC_OUTPUT ,, sync_output: Wp_Presentation_Feedback_Sync_Output_Event;
+    .PRESENTED ,, presented: Wp_Presentation_Feedback_Presented_Event;
+    .DISCARDED ,, discarded: Wp_Presentation_Feedback_Discarded_Event;
 }
 
 WP_PRESENTATION_FEEDBACK_INTERFACE :: Interface_Descriptor.{

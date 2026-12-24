@@ -74,31 +74,31 @@ Zwp_Tablet_V2_Bustype :: enum u32 {
 }
 
 // tablet device name
-Zwp_Tablet_V2_Name_Args :: struct {
+Zwp_Tablet_V2_Name_Event :: struct {
     name: string;
 }
 
 // tablet device vendor/product id
-Zwp_Tablet_V2_Id_Args :: struct {
+Zwp_Tablet_V2_Id_Event :: struct {
     vid: u32;
     pid: u32;
 }
 
 // path to the device
-Zwp_Tablet_V2_Path_Args :: struct {
+Zwp_Tablet_V2_Path_Event :: struct {
     path: string;
 }
 
 // tablet description events sequence complete
-Zwp_Tablet_V2_Done_Args :: struct {
+Zwp_Tablet_V2_Done_Event :: struct {
 }
 
 // tablet removed event
-Zwp_Tablet_V2_Removed_Args :: struct {
+Zwp_Tablet_V2_Removed_Event :: struct {
 }
 
 // tablet device bus type
-Zwp_Tablet_V2_Bustype_Args :: struct {
+Zwp_Tablet_V2_Bustype_Event :: struct {
     bustype: u32;
 }
 
@@ -112,12 +112,12 @@ Zwp_Tablet_V2_Event_Kind :: enum u8 {
 }
 
 Zwp_Tablet_V2_Event :: union kind: Zwp_Tablet_V2_Event_Kind {
-    .NAME ,, name: Zwp_Tablet_V2_Name_Args;
-    .ID ,, id: Zwp_Tablet_V2_Id_Args;
-    .PATH ,, path: Zwp_Tablet_V2_Path_Args;
-    .DONE ,, done: Zwp_Tablet_V2_Done_Args;
-    .REMOVED ,, removed: Zwp_Tablet_V2_Removed_Args;
-    .BUSTYPE ,, bustype: Zwp_Tablet_V2_Bustype_Args;
+    .NAME ,, name: Zwp_Tablet_V2_Name_Event;
+    .ID ,, id: Zwp_Tablet_V2_Id_Event;
+    .PATH ,, path: Zwp_Tablet_V2_Path_Event;
+    .DONE ,, done: Zwp_Tablet_V2_Done_Event;
+    .REMOVED ,, removed: Zwp_Tablet_V2_Removed_Event;
+    .BUSTYPE ,, bustype: Zwp_Tablet_V2_Bustype_Event;
 }
 
 Zwp_Tablet_V2_Destroy_Args :: struct {
@@ -126,9 +126,12 @@ Zwp_Tablet_V2_Destroy_Args :: struct {
 
 // destroy the tablet object (destructor)
 // This destroys the client's resource for this tablet object.
-zwp_tablet_v2_destroy :: (batch: *MessageBuilder, self: *Zwp_Tablet_V2) {
-    args := Zwp_Tablet_V2_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TABLET_V2_DESTROY, *args);
+zwp_tablet_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_V2_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_TABLET_V2_INTERFACE :: Interface_Descriptor.{

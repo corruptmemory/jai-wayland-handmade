@@ -128,7 +128,7 @@ Wl_Pointer_Axis_Relative_Direction :: enum u32 {
 }
 
 // enter event
-Wl_Pointer_Enter_Args :: struct {
+Wl_Pointer_Enter_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
     surface_x: Fixed;
@@ -136,20 +136,20 @@ Wl_Pointer_Enter_Args :: struct {
 }
 
 // leave event
-Wl_Pointer_Leave_Args :: struct {
+Wl_Pointer_Leave_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
 }
 
 // pointer motion event
-Wl_Pointer_Motion_Args :: struct {
+Wl_Pointer_Motion_Event :: struct {
     time: u32;
     surface_x: Fixed;
     surface_y: Fixed;
 }
 
 // pointer button event
-Wl_Pointer_Button_Args :: struct {
+Wl_Pointer_Button_Event :: struct {
     serial: u32;
     time: u32;
     button: u32;
@@ -157,41 +157,41 @@ Wl_Pointer_Button_Args :: struct {
 }
 
 // axis event
-Wl_Pointer_Axis_Args :: struct {
+Wl_Pointer_Axis_Event :: struct {
     time: u32;
     axis: u32;
     value: Fixed;
 }
 
 // end of a pointer event sequence
-Wl_Pointer_Frame_Args :: struct {
+Wl_Pointer_Frame_Event :: struct {
 }
 
 // axis source event
-Wl_Pointer_Axis_Source_Args :: struct {
+Wl_Pointer_Axis_Source_Event :: struct {
     axis_source: u32;
 }
 
 // axis stop event
-Wl_Pointer_Axis_Stop_Args :: struct {
+Wl_Pointer_Axis_Stop_Event :: struct {
     time: u32;
     axis: u32;
 }
 
 // axis click event
-Wl_Pointer_Axis_Discrete_Args :: struct {
+Wl_Pointer_Axis_Discrete_Event :: struct {
     axis: u32;
     discrete: s32;
 }
 
 // axis high-resolution scroll event
-Wl_Pointer_Axis_Value120_Args :: struct {
+Wl_Pointer_Axis_Value120_Event :: struct {
     axis: u32;
     value120: s32;
 }
 
 // axis relative physical direction event
-Wl_Pointer_Axis_Relative_Direction_Args :: struct {
+Wl_Pointer_Axis_Relative_Direction_Event :: struct {
     axis: u32;
     direction: u32;
 }
@@ -211,17 +211,17 @@ Wl_Pointer_Event_Kind :: enum u8 {
 }
 
 Wl_Pointer_Event :: union kind: Wl_Pointer_Event_Kind {
-    .ENTER ,, enter: Wl_Pointer_Enter_Args;
-    .LEAVE ,, leave: Wl_Pointer_Leave_Args;
-    .MOTION ,, motion: Wl_Pointer_Motion_Args;
-    .BUTTON ,, button: Wl_Pointer_Button_Args;
-    .AXIS ,, axis: Wl_Pointer_Axis_Args;
-    .FRAME ,, frame: Wl_Pointer_Frame_Args;
-    .AXIS_SOURCE ,, axis_source: Wl_Pointer_Axis_Source_Args;
-    .AXIS_STOP ,, axis_stop: Wl_Pointer_Axis_Stop_Args;
-    .AXIS_DISCRETE ,, axis_discrete: Wl_Pointer_Axis_Discrete_Args;
-    .AXIS_VALUE120 ,, axis_value120: Wl_Pointer_Axis_Value120_Args;
-    .AXIS_RELATIVE_DIRECTION ,, axis_relative_direction: Wl_Pointer_Axis_Relative_Direction_Args;
+    .ENTER ,, enter: Wl_Pointer_Enter_Event;
+    .LEAVE ,, leave: Wl_Pointer_Leave_Event;
+    .MOTION ,, motion: Wl_Pointer_Motion_Event;
+    .BUTTON ,, button: Wl_Pointer_Button_Event;
+    .AXIS ,, axis: Wl_Pointer_Axis_Event;
+    .FRAME ,, frame: Wl_Pointer_Frame_Event;
+    .AXIS_SOURCE ,, axis_source: Wl_Pointer_Axis_Source_Event;
+    .AXIS_STOP ,, axis_stop: Wl_Pointer_Axis_Stop_Event;
+    .AXIS_DISCRETE ,, axis_discrete: Wl_Pointer_Axis_Discrete_Event;
+    .AXIS_VALUE120 ,, axis_value120: Wl_Pointer_Axis_Value120_Event;
+    .AXIS_RELATIVE_DIRECTION ,, axis_relative_direction: Wl_Pointer_Axis_Relative_Direction_Event;
 }
 
 Wl_Pointer_Set_Cursor_Args :: struct {
@@ -269,9 +269,16 @@ Wl_Pointer_Release_Args :: struct {
 // The serial parameter must match the latest wl_pointer.enter
 // serial number sent to the client. Otherwise the request will be
 // ignored.
-wl_pointer_set_cursor :: (batch: *MessageBuilder, self: *Wl_Pointer, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
-    args := Wl_Pointer_Set_Cursor_Args.{ serial = serial, surface = surface.id, hotspot_x = hotspot_x, hotspot_y = hotspot_y };
-    marshal(batch, self.id, WL_POINTER_SET_CURSOR, *args);
+wl_pointer_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_SET_CURSOR);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, surface);
+    write_s32(_buf.data + 16, hotspot_x);
+    write_s32(_buf.data + 20, hotspot_y);
+    message_queue(batch, _buf);
 }
 
 // release the pointer object (destructor)
@@ -280,9 +287,12 @@ wl_pointer_set_cursor :: (batch: *MessageBuilder, self: *Wl_Pointer, serial: u32
 //
 // This request destroys the pointer proxy object, so clients must not call
 // wl_pointer_destroy() after using this request.
-wl_pointer_release :: (batch: *MessageBuilder, self: *Wl_Pointer) {
-    args := Wl_Pointer_Release_Args.{};
-    marshal(batch, self.id, WL_POINTER_RELEASE, *args);
+wl_pointer_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_POINTER_INTERFACE :: Interface_Descriptor.{

@@ -86,46 +86,46 @@ Zwp_Tablet_Pad_V2_Button_State :: enum u32 {
 }
 
 // group announced
-Zwp_Tablet_Pad_V2_Group_Args :: struct {
+Zwp_Tablet_Pad_V2_Group_Event :: struct {
     pad_group: *Zwp_Tablet_Pad_Group_V2;
 }
 
 // path to the device
-Zwp_Tablet_Pad_V2_Path_Args :: struct {
+Zwp_Tablet_Pad_V2_Path_Event :: struct {
     path: string;
 }
 
 // buttons announced
-Zwp_Tablet_Pad_V2_Buttons_Args :: struct {
+Zwp_Tablet_Pad_V2_Buttons_Event :: struct {
     buttons: u32;
 }
 
 // pad description event sequence complete
-Zwp_Tablet_Pad_V2_Done_Args :: struct {
+Zwp_Tablet_Pad_V2_Done_Event :: struct {
 }
 
 // physical button state
-Zwp_Tablet_Pad_V2_Button_Args :: struct {
+Zwp_Tablet_Pad_V2_Button_Event :: struct {
     time: u32;
     button: u32;
     state: u32;
 }
 
 // enter event
-Zwp_Tablet_Pad_V2_Enter_Args :: struct {
+Zwp_Tablet_Pad_V2_Enter_Event :: struct {
     serial: u32;
     tablet: *Zwp_Tablet_V2;
     surface: *Wl_Surface;
 }
 
 // leave event
-Zwp_Tablet_Pad_V2_Leave_Args :: struct {
+Zwp_Tablet_Pad_V2_Leave_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
 }
 
 // pad removed event
-Zwp_Tablet_Pad_V2_Removed_Args :: struct {
+Zwp_Tablet_Pad_V2_Removed_Event :: struct {
 }
 
 Zwp_Tablet_Pad_V2_Event_Kind :: enum u8 {
@@ -140,14 +140,14 @@ Zwp_Tablet_Pad_V2_Event_Kind :: enum u8 {
 }
 
 Zwp_Tablet_Pad_V2_Event :: union kind: Zwp_Tablet_Pad_V2_Event_Kind {
-    .GROUP ,, group: Zwp_Tablet_Pad_V2_Group_Args;
-    .PATH ,, path: Zwp_Tablet_Pad_V2_Path_Args;
-    .BUTTONS ,, buttons: Zwp_Tablet_Pad_V2_Buttons_Args;
-    .DONE ,, done: Zwp_Tablet_Pad_V2_Done_Args;
-    .BUTTON ,, button: Zwp_Tablet_Pad_V2_Button_Args;
-    .ENTER ,, enter: Zwp_Tablet_Pad_V2_Enter_Args;
-    .LEAVE ,, leave: Zwp_Tablet_Pad_V2_Leave_Args;
-    .REMOVED ,, removed: Zwp_Tablet_Pad_V2_Removed_Args;
+    .GROUP ,, group: Zwp_Tablet_Pad_V2_Group_Event;
+    .PATH ,, path: Zwp_Tablet_Pad_V2_Path_Event;
+    .BUTTONS ,, buttons: Zwp_Tablet_Pad_V2_Buttons_Event;
+    .DONE ,, done: Zwp_Tablet_Pad_V2_Done_Event;
+    .BUTTON ,, button: Zwp_Tablet_Pad_V2_Button_Event;
+    .ENTER ,, enter: Zwp_Tablet_Pad_V2_Enter_Event;
+    .LEAVE ,, leave: Zwp_Tablet_Pad_V2_Leave_Event;
+    .REMOVED ,, removed: Zwp_Tablet_Pad_V2_Removed_Event;
 }
 
 Zwp_Tablet_Pad_V2_Set_Feedback_Args :: struct {
@@ -185,17 +185,38 @@ Zwp_Tablet_Pad_V2_Destroy_Args :: struct {
 // zwp_tablet_pad_group_v2.mode_switch event received for the group of this
 // button. Requests providing other serials than the most recent one will
 // be ignored.
-zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, self: *Zwp_Tablet_Pad_V2, button: u32, description: string, serial: u32) {
-    args := Zwp_Tablet_Pad_V2_Set_Feedback_Args.{ button = button, description = description, serial = serial };
-    marshal(batch, self.id, ZWP_TABLET_PAD_V2_SET_FEEDBACK, *args);
+zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, object_id: Object_Id, button: u32, description: string, serial: u32) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(description.count + 1));
+    _msg_size += 4;
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, button); _offset += 4;
+        _offset += write_string(_buf.data + _offset, description);
+    write_u32(_buf.data + _offset, serial); _offset += 4;
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TABLET_PAD_V2_SET_FEEDBACK);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // destroy the pad object (destructor)
 // Destroy the zwp_tablet_pad_v2 object. Objects created from this object
 // are unaffected and should be destroyed separately.
-zwp_tablet_pad_v2_destroy :: (batch: *MessageBuilder, self: *Zwp_Tablet_Pad_V2) {
-    args := Zwp_Tablet_Pad_V2_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TABLET_PAD_V2_DESTROY, *args);
+zwp_tablet_pad_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_V2_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_TABLET_PAD_V2_INTERFACE :: Interface_Descriptor.{

@@ -79,21 +79,21 @@ WP_DRM_LEASE_DEVICE_V1_DONE :: 2;
 WP_DRM_LEASE_DEVICE_V1_RELEASED :: 3;
 
 // open a non-master fd for this DRM node
-Wp_Drm_Lease_Device_V1_Drm_Fd_Args :: struct {
+Wp_Drm_Lease_Device_V1_Drm_Fd_Event :: struct {
     fd: Fd;
 }
 
 // advertise connectors available for leases
-Wp_Drm_Lease_Device_V1_Connector_Args :: struct {
+Wp_Drm_Lease_Device_V1_Connector_Event :: struct {
     id: *Wp_Drm_Lease_Connector_V1;
 }
 
 // signals grouping of connectors
-Wp_Drm_Lease_Device_V1_Done_Args :: struct {
+Wp_Drm_Lease_Device_V1_Done_Event :: struct {
 }
 
 // the compositor has finished using the device
-Wp_Drm_Lease_Device_V1_Released_Args :: struct {
+Wp_Drm_Lease_Device_V1_Released_Event :: struct {
 }
 
 Wp_Drm_Lease_Device_V1_Event_Kind :: enum u8 {
@@ -104,10 +104,10 @@ Wp_Drm_Lease_Device_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Drm_Lease_Device_V1_Event :: union kind: Wp_Drm_Lease_Device_V1_Event_Kind {
-    .DRM_FD ,, drm_fd: Wp_Drm_Lease_Device_V1_Drm_Fd_Args;
-    .CONNECTOR ,, connector: Wp_Drm_Lease_Device_V1_Connector_Args;
-    .DONE ,, done: Wp_Drm_Lease_Device_V1_Done_Args;
-    .RELEASED ,, released: Wp_Drm_Lease_Device_V1_Released_Args;
+    .DRM_FD ,, drm_fd: Wp_Drm_Lease_Device_V1_Drm_Fd_Event;
+    .CONNECTOR ,, connector: Wp_Drm_Lease_Device_V1_Connector_Event;
+    .DONE ,, done: Wp_Drm_Lease_Device_V1_Done_Event;
+    .RELEASED ,, released: Wp_Drm_Lease_Device_V1_Released_Event;
 }
 
 Wp_Drm_Lease_Device_V1_Create_Lease_Request_Args :: struct {
@@ -121,9 +121,14 @@ Wp_Drm_Lease_Device_V1_Release_Args :: struct {
 // Creates a lease request object.
 //
 // See the documentation for wp_drm_lease_request_v1 for details.
-wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_Device_V1, new_id: u32) {
-    args := Wp_Drm_Lease_Device_V1_Create_Lease_Request_Args.{};
-    marshal_constructor(batch, self.id, WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST, new_id, *args);
+wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // release this object
@@ -133,9 +138,12 @@ wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, self: *W
 // connector events before the released event. The client must not send any
 // requests after this one, doing so will raise a wl_display error.
 // Existing connectors, lease request and leases will not be affected.
-wp_drm_lease_device_v1_release :: (batch: *MessageBuilder, self: *Wp_Drm_Lease_Device_V1) {
-    args := Wp_Drm_Lease_Device_V1_Release_Args.{};
-    marshal(batch, self.id, WP_DRM_LEASE_DEVICE_V1_RELEASE, *args);
+wp_drm_lease_device_v1_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WP_DRM_LEASE_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

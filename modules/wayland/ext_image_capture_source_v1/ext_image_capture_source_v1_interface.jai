@@ -54,9 +54,12 @@ Ext_Image_Capture_Source_V1_Destroy_Args :: struct {
 // delete this object (destructor)
 // Destroys the image capture source. This request may be sent at any time
 // by the client.
-ext_image_capture_source_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Image_Capture_Source_V1) {
-    args := Ext_Image_Capture_Source_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IMAGE_CAPTURE_SOURCE_V1_DESTROY, *args);
+ext_image_capture_source_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_CAPTURE_SOURCE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_IMAGE_CAPTURE_SOURCE_V1_INTERFACE :: Interface_Descriptor.{

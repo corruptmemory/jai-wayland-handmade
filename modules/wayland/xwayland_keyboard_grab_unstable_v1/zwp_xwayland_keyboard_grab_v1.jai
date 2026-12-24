@@ -47,9 +47,12 @@ Zwp_Xwayland_Keyboard_Grab_V1_Destroy_Args :: struct {
 // destroy the grabbed keyboard object (destructor)
 // Destroy the grabbed keyboard object. If applicable, the compositor
 // will ungrab the keyboard.
-zwp_xwayland_keyboard_grab_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Xwayland_Keyboard_Grab_V1) {
-    args := Zwp_Xwayland_Keyboard_Grab_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_XWAYLAND_KEYBOARD_GRAB_V1_DESTROY, *args);
+zwp_xwayland_keyboard_grab_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_XWAYLAND_KEYBOARD_GRAB_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_XWAYLAND_KEYBOARD_GRAB_V1_INTERFACE :: Interface_Descriptor.{

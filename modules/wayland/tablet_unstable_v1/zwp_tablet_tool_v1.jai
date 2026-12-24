@@ -148,102 +148,102 @@ Zwp_Tablet_Tool_V1_Error :: enum u32 {
 }
 
 // tool type
-Zwp_Tablet_Tool_V1_Type_Args :: struct {
+Zwp_Tablet_Tool_V1_Type_Event :: struct {
     tool_type: u32;
 }
 
 // unique hardware serial number of the tool
-Zwp_Tablet_Tool_V1_Hardware_Serial_Args :: struct {
+Zwp_Tablet_Tool_V1_Hardware_Serial_Event :: struct {
     hardware_serial_hi: u32;
     hardware_serial_lo: u32;
 }
 
 // hardware id notification in Wacom's format
-Zwp_Tablet_Tool_V1_Hardware_Id_Wacom_Args :: struct {
+Zwp_Tablet_Tool_V1_Hardware_Id_Wacom_Event :: struct {
     hardware_id_hi: u32;
     hardware_id_lo: u32;
 }
 
 // tool capability notification
-Zwp_Tablet_Tool_V1_Capability_Args :: struct {
+Zwp_Tablet_Tool_V1_Capability_Event :: struct {
     capability: u32;
 }
 
 // tool description events sequence complete
-Zwp_Tablet_Tool_V1_Done_Args :: struct {
+Zwp_Tablet_Tool_V1_Done_Event :: struct {
 }
 
 // tool removed
-Zwp_Tablet_Tool_V1_Removed_Args :: struct {
+Zwp_Tablet_Tool_V1_Removed_Event :: struct {
 }
 
 // proximity in event
-Zwp_Tablet_Tool_V1_Proximity_In_Args :: struct {
+Zwp_Tablet_Tool_V1_Proximity_In_Event :: struct {
     serial: u32;
     tablet: *Zwp_Tablet_V1;
     surface: *Wl_Surface;
 }
 
 // proximity out event
-Zwp_Tablet_Tool_V1_Proximity_Out_Args :: struct {
+Zwp_Tablet_Tool_V1_Proximity_Out_Event :: struct {
 }
 
 // tablet tool is making contact
-Zwp_Tablet_Tool_V1_Down_Args :: struct {
+Zwp_Tablet_Tool_V1_Down_Event :: struct {
     serial: u32;
 }
 
 // tablet tool is no longer making contact
-Zwp_Tablet_Tool_V1_Up_Args :: struct {
+Zwp_Tablet_Tool_V1_Up_Event :: struct {
 }
 
 // motion event
-Zwp_Tablet_Tool_V1_Motion_Args :: struct {
+Zwp_Tablet_Tool_V1_Motion_Event :: struct {
     x: Fixed;
     y: Fixed;
 }
 
 // pressure change event
-Zwp_Tablet_Tool_V1_Pressure_Args :: struct {
+Zwp_Tablet_Tool_V1_Pressure_Event :: struct {
     pressure: u32;
 }
 
 // distance change event
-Zwp_Tablet_Tool_V1_Distance_Args :: struct {
+Zwp_Tablet_Tool_V1_Distance_Event :: struct {
     distance: u32;
 }
 
 // tilt change event
-Zwp_Tablet_Tool_V1_Tilt_Args :: struct {
+Zwp_Tablet_Tool_V1_Tilt_Event :: struct {
     tilt_x: s32;
     tilt_y: s32;
 }
 
 // z-rotation change event
-Zwp_Tablet_Tool_V1_Rotation_Args :: struct {
+Zwp_Tablet_Tool_V1_Rotation_Event :: struct {
     degrees: s32;
 }
 
 // Slider position change event
-Zwp_Tablet_Tool_V1_Slider_Args :: struct {
+Zwp_Tablet_Tool_V1_Slider_Event :: struct {
     position: s32;
 }
 
 // Wheel delta event
-Zwp_Tablet_Tool_V1_Wheel_Args :: struct {
+Zwp_Tablet_Tool_V1_Wheel_Event :: struct {
     degrees: s32;
     clicks: s32;
 }
 
 // button event
-Zwp_Tablet_Tool_V1_Button_Args :: struct {
+Zwp_Tablet_Tool_V1_Button_Event :: struct {
     serial: u32;
     button: u32;
     state: u32;
 }
 
 // frame event
-Zwp_Tablet_Tool_V1_Frame_Args :: struct {
+Zwp_Tablet_Tool_V1_Frame_Event :: struct {
     time: u32;
 }
 
@@ -270,25 +270,25 @@ Zwp_Tablet_Tool_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Tablet_Tool_V1_Event :: union kind: Zwp_Tablet_Tool_V1_Event_Kind {
-    .TYPE ,, type: Zwp_Tablet_Tool_V1_Type_Args;
-    .HARDWARE_SERIAL ,, hardware_serial: Zwp_Tablet_Tool_V1_Hardware_Serial_Args;
-    .HARDWARE_ID_WACOM ,, hardware_id_wacom: Zwp_Tablet_Tool_V1_Hardware_Id_Wacom_Args;
-    .CAPABILITY ,, capability: Zwp_Tablet_Tool_V1_Capability_Args;
-    .DONE ,, done: Zwp_Tablet_Tool_V1_Done_Args;
-    .REMOVED ,, removed: Zwp_Tablet_Tool_V1_Removed_Args;
-    .PROXIMITY_IN ,, proximity_in: Zwp_Tablet_Tool_V1_Proximity_In_Args;
-    .PROXIMITY_OUT ,, proximity_out: Zwp_Tablet_Tool_V1_Proximity_Out_Args;
-    .DOWN ,, down: Zwp_Tablet_Tool_V1_Down_Args;
-    .UP ,, up: Zwp_Tablet_Tool_V1_Up_Args;
-    .MOTION ,, motion: Zwp_Tablet_Tool_V1_Motion_Args;
-    .PRESSURE ,, pressure: Zwp_Tablet_Tool_V1_Pressure_Args;
-    .DISTANCE ,, distance: Zwp_Tablet_Tool_V1_Distance_Args;
-    .TILT ,, tilt: Zwp_Tablet_Tool_V1_Tilt_Args;
-    .ROTATION ,, rotation: Zwp_Tablet_Tool_V1_Rotation_Args;
-    .SLIDER ,, slider: Zwp_Tablet_Tool_V1_Slider_Args;
-    .WHEEL ,, wheel: Zwp_Tablet_Tool_V1_Wheel_Args;
-    .BUTTON ,, button: Zwp_Tablet_Tool_V1_Button_Args;
-    .FRAME ,, frame: Zwp_Tablet_Tool_V1_Frame_Args;
+    .TYPE ,, type: Zwp_Tablet_Tool_V1_Type_Event;
+    .HARDWARE_SERIAL ,, hardware_serial: Zwp_Tablet_Tool_V1_Hardware_Serial_Event;
+    .HARDWARE_ID_WACOM ,, hardware_id_wacom: Zwp_Tablet_Tool_V1_Hardware_Id_Wacom_Event;
+    .CAPABILITY ,, capability: Zwp_Tablet_Tool_V1_Capability_Event;
+    .DONE ,, done: Zwp_Tablet_Tool_V1_Done_Event;
+    .REMOVED ,, removed: Zwp_Tablet_Tool_V1_Removed_Event;
+    .PROXIMITY_IN ,, proximity_in: Zwp_Tablet_Tool_V1_Proximity_In_Event;
+    .PROXIMITY_OUT ,, proximity_out: Zwp_Tablet_Tool_V1_Proximity_Out_Event;
+    .DOWN ,, down: Zwp_Tablet_Tool_V1_Down_Event;
+    .UP ,, up: Zwp_Tablet_Tool_V1_Up_Event;
+    .MOTION ,, motion: Zwp_Tablet_Tool_V1_Motion_Event;
+    .PRESSURE ,, pressure: Zwp_Tablet_Tool_V1_Pressure_Event;
+    .DISTANCE ,, distance: Zwp_Tablet_Tool_V1_Distance_Event;
+    .TILT ,, tilt: Zwp_Tablet_Tool_V1_Tilt_Event;
+    .ROTATION ,, rotation: Zwp_Tablet_Tool_V1_Rotation_Event;
+    .SLIDER ,, slider: Zwp_Tablet_Tool_V1_Slider_Event;
+    .WHEEL ,, wheel: Zwp_Tablet_Tool_V1_Wheel_Event;
+    .BUTTON ,, button: Zwp_Tablet_Tool_V1_Button_Event;
+    .FRAME ,, frame: Zwp_Tablet_Tool_V1_Frame_Event;
 }
 
 Zwp_Tablet_Tool_V1_Set_Cursor_Args :: struct {
@@ -335,16 +335,26 @@ Zwp_Tablet_Tool_V1_Destroy_Args :: struct {
 // surface already has another role, it raises a protocol error.
 // The surface may be used on multiple tablets and across multiple
 // seats.
-zwp_tablet_tool_v1_set_cursor :: (batch: *MessageBuilder, self: *Zwp_Tablet_Tool_V1, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
-    args := Zwp_Tablet_Tool_V1_Set_Cursor_Args.{ serial = serial, surface = surface.id, hotspot_x = hotspot_x, hotspot_y = hotspot_y };
-    marshal(batch, self.id, ZWP_TABLET_TOOL_V1_SET_CURSOR, *args);
+zwp_tablet_tool_v1_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V1_SET_CURSOR);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, surface);
+    write_s32(_buf.data + 16, hotspot_x);
+    write_s32(_buf.data + 20, hotspot_y);
+    message_queue(batch, _buf);
 }
 
 // destroy the tool object (destructor)
 // This destroys the client's resource for this tool object.
-zwp_tablet_tool_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Tablet_Tool_V1) {
-    args := Zwp_Tablet_Tool_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TABLET_TOOL_V1_DESTROY, *args);
+zwp_tablet_tool_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_TABLET_TOOL_V1_INTERFACE :: Interface_Descriptor.{

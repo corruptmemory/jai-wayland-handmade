@@ -69,23 +69,40 @@ Wl_Region_Subtract_Args :: struct {
 
 // destroy region (destructor)
 // Destroy the region.  This will invalidate the object ID.
-wl_region_destroy :: (batch: *MessageBuilder, self: *Wl_Region) {
-    args := Wl_Region_Destroy_Args.{};
-    marshal(batch, self.id, WL_REGION_DESTROY, *args);
+wl_region_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // add rectangle to region
 // Add the specified rectangle to the region.
-wl_region_add :: (batch: *MessageBuilder, self: *Wl_Region, x: s32, y: s32, width: s32, height: s32) {
-    args := Wl_Region_Add_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, WL_REGION_ADD, *args);
+wl_region_add :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_ADD);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // subtract rectangle from region
 // Subtract the specified rectangle from the region.
-wl_region_subtract :: (batch: *MessageBuilder, self: *Wl_Region, x: s32, y: s32, width: s32, height: s32) {
-    args := Wl_Region_Subtract_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, WL_REGION_SUBTRACT, *args);
+wl_region_subtract :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_SUBTRACT);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 WL_REGION_INTERFACE :: Interface_Descriptor.{

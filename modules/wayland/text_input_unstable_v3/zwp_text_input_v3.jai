@@ -208,51 +208,51 @@ Zwp_Text_Input_V3_Preedit_Hint :: enum u32 {
 }
 
 // enter event
-Zwp_Text_Input_V3_Enter_Args :: struct {
+Zwp_Text_Input_V3_Enter_Event :: struct {
     surface: *Wl_Surface;
 }
 
 // leave event
-Zwp_Text_Input_V3_Leave_Args :: struct {
+Zwp_Text_Input_V3_Leave_Event :: struct {
     surface: *Wl_Surface;
 }
 
 // pre-edit
-Zwp_Text_Input_V3_Preedit_String_Args :: struct {
+Zwp_Text_Input_V3_Preedit_String_Event :: struct {
     text: string;
     cursor_begin: s32;
     cursor_end: s32;
 }
 
 // text commit
-Zwp_Text_Input_V3_Commit_String_Args :: struct {
+Zwp_Text_Input_V3_Commit_String_Event :: struct {
     text: string;
 }
 
 // delete surrounding text
-Zwp_Text_Input_V3_Delete_Surrounding_Text_Args :: struct {
+Zwp_Text_Input_V3_Delete_Surrounding_Text_Event :: struct {
     before_length: u32;
     after_length: u32;
 }
 
 // apply changes
-Zwp_Text_Input_V3_Done_Args :: struct {
+Zwp_Text_Input_V3_Done_Event :: struct {
     serial: u32;
 }
 
 // action performed
-Zwp_Text_Input_V3_Action_Args :: struct {
+Zwp_Text_Input_V3_Action_Event :: struct {
     action: u32;
     serial: u32;
 }
 
 // notify of language selection
-Zwp_Text_Input_V3_Language_Args :: struct {
+Zwp_Text_Input_V3_Language_Event :: struct {
     language: string;
 }
 
 // pre-edit
-Zwp_Text_Input_V3_Preedit_Hint_Args :: struct {
+Zwp_Text_Input_V3_Preedit_Hint_Event :: struct {
     start: u32;
     end: u32;
     hint: u32;
@@ -271,15 +271,15 @@ Zwp_Text_Input_V3_Event_Kind :: enum u8 {
 }
 
 Zwp_Text_Input_V3_Event :: union kind: Zwp_Text_Input_V3_Event_Kind {
-    .ENTER ,, enter: Zwp_Text_Input_V3_Enter_Args;
-    .LEAVE ,, leave: Zwp_Text_Input_V3_Leave_Args;
-    .PREEDIT_STRING ,, preedit_string: Zwp_Text_Input_V3_Preedit_String_Args;
-    .COMMIT_STRING ,, commit_string: Zwp_Text_Input_V3_Commit_String_Args;
-    .DELETE_SURROUNDING_TEXT ,, delete_surrounding_text: Zwp_Text_Input_V3_Delete_Surrounding_Text_Args;
-    .DONE ,, done: Zwp_Text_Input_V3_Done_Args;
-    .ACTION ,, action: Zwp_Text_Input_V3_Action_Args;
-    .LANGUAGE ,, language: Zwp_Text_Input_V3_Language_Args;
-    .PREEDIT_HINT ,, preedit_hint: Zwp_Text_Input_V3_Preedit_Hint_Args;
+    .ENTER ,, enter: Zwp_Text_Input_V3_Enter_Event;
+    .LEAVE ,, leave: Zwp_Text_Input_V3_Leave_Event;
+    .PREEDIT_STRING ,, preedit_string: Zwp_Text_Input_V3_Preedit_String_Event;
+    .COMMIT_STRING ,, commit_string: Zwp_Text_Input_V3_Commit_String_Event;
+    .DELETE_SURROUNDING_TEXT ,, delete_surrounding_text: Zwp_Text_Input_V3_Delete_Surrounding_Text_Event;
+    .DONE ,, done: Zwp_Text_Input_V3_Done_Event;
+    .ACTION ,, action: Zwp_Text_Input_V3_Action_Event;
+    .LANGUAGE ,, language: Zwp_Text_Input_V3_Language_Event;
+    .PREEDIT_HINT ,, preedit_hint: Zwp_Text_Input_V3_Preedit_Hint_Event;
 }
 
 Zwp_Text_Input_V3_Destroy_Args :: struct {
@@ -330,9 +330,12 @@ Zwp_Text_Input_V3_Hide_Input_Panel_Args :: struct {
 // Destroy the wp_text_input (destructor)
 // Destroy the wp_text_input object. Also disables all surfaces enabled
 // through this wp_text_input object.
-zwp_text_input_v3_destroy :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_DESTROY, *args);
+zwp_text_input_v3_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // Request text input to be enabled
@@ -364,9 +367,12 @@ zwp_text_input_v3_destroy :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) 
 //
 // The changes must be applied by the compositor after issuing a
 // zwp_text_input_v3.commit request.
-zwp_text_input_v3_enable :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Enable_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_ENABLE, *args);
+zwp_text_input_v3_enable :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_ENABLE);
+    message_queue(batch, _buf);
 }
 
 // Disable text input on a surface
@@ -375,9 +381,12 @@ zwp_text_input_v3_enable :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
 //
 // State set with this request is double-buffered. It will get applied on
 // the next zwp_text_input_v3.commit request.
-zwp_text_input_v3_disable :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Disable_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_DISABLE, *args);
+zwp_text_input_v3_disable :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_DISABLE);
+    message_queue(batch, _buf);
 }
 
 // sets the surrounding text
@@ -412,9 +421,27 @@ zwp_text_input_v3_disable :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) 
 // The initial state for affected fields is empty, meaning that the text
 // input does not support sending surrounding text. If the empty values
 // get applied, subsequent attempts to change them may have no effect.
-zwp_text_input_v3_set_surrounding_text :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3, text: string, cursor: s32, anchor: s32) {
-    args := Zwp_Text_Input_V3_Set_Surrounding_Text_Args.{ text = text, cursor = cursor, anchor = anchor };
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SET_SURROUNDING_TEXT, *args);
+zwp_text_input_v3_set_surrounding_text :: (batch: *MessageBuilder, object_id: Object_Id, text: string, cursor: s32, anchor: s32) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(text.count + 1));
+    _msg_size += 4;
+    _msg_size += 4;
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, text);
+    write_s32(_buf.data + _offset, cursor); _offset += 4;
+    write_s32(_buf.data + _offset, anchor); _offset += 4;
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_SURROUNDING_TEXT);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // indicates the cause of surrounding text change
@@ -432,9 +459,13 @@ zwp_text_input_v3_set_surrounding_text :: (batch: *MessageBuilder, self: *Zwp_Te
 // and reset to initial at the next zwp_text_input_v3.commit request.
 //
 // The initial value of cause is input_method.
-zwp_text_input_v3_set_text_change_cause :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3, cause: u32) {
-    args := Zwp_Text_Input_V3_Set_Text_Change_Cause_Args.{ cause = cause };
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SET_TEXT_CHANGE_CAUSE, *args);
+zwp_text_input_v3_set_text_change_cause :: (batch: *MessageBuilder, object_id: Object_Id, cause: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_TEXT_CHANGE_CAUSE);
+    write_u32(_buf.data + 8, cause);
+    message_queue(batch, _buf);
 }
 
 // set content purpose and hint
@@ -449,9 +480,14 @@ zwp_text_input_v3_set_text_change_cause :: (batch: *MessageBuilder, self: *Zwp_T
 //
 // The initial value for hint is none, and the initial value for purpose
 // is normal.
-zwp_text_input_v3_set_content_type :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3, hint: u32, purpose: u32) {
-    args := Zwp_Text_Input_V3_Set_Content_Type_Args.{ hint = hint, purpose = purpose };
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SET_CONTENT_TYPE, *args);
+zwp_text_input_v3_set_content_type :: (batch: *MessageBuilder, object_id: Object_Id, hint: u32, purpose: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_CONTENT_TYPE);
+    write_u32(_buf.data + 8, hint);
+    write_u32(_buf.data + 12, purpose);
+    message_queue(batch, _buf);
 }
 
 // set cursor position
@@ -485,9 +521,16 @@ zwp_text_input_v3_set_content_type :: (batch: *MessageBuilder, self: *Zwp_Text_I
 // This double stage application allows the compositor to position
 // the input method popup in the same frame as the contents
 // of the text on the surface are updated.
-zwp_text_input_v3_set_cursor_rectangle :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3, x: s32, y: s32, width: s32, height: s32) {
-    args := Zwp_Text_Input_V3_Set_Cursor_Rectangle_Args.{ x = x, y = y, width = width, height = height };
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SET_CURSOR_RECTANGLE, *args);
+zwp_text_input_v3_set_cursor_rectangle :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_CURSOR_RECTANGLE);
+    write_s32(_buf.data + 8, x);
+    write_s32(_buf.data + 12, y);
+    write_s32(_buf.data + 16, width);
+    write_s32(_buf.data + 20, height);
+    message_queue(batch, _buf);
 }
 
 // commit state
@@ -514,9 +557,12 @@ zwp_text_input_v3_set_cursor_rectangle :: (batch: *MessageBuilder, self: *Zwp_Te
 // The compositor must count the number of commit requests coming from
 // each zwp_text_input_v3 object and use the count as the serial in done
 // events.
-zwp_text_input_v3_commit :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Commit_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_COMMIT, *args);
+zwp_text_input_v3_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_COMMIT);
+    message_queue(batch, _buf);
 }
 
 // set the available actions
@@ -530,9 +576,23 @@ zwp_text_input_v3_commit :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
 // protocol error.
 //
 // Initially, no actions are available.
-zwp_text_input_v3_set_available_actions :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3, available_actions: [] u8) {
-    args := Zwp_Text_Input_V3_Set_Available_Actions_Args.{ available_actions = available_actions };
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SET_AVAILABLE_ACTIONS, *args);
+zwp_text_input_v3_set_available_actions :: (batch: *MessageBuilder, object_id: Object_Id, available_actions: [] u8) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32) available_actions.count);
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_array(_buf.data + _offset, available_actions);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_AVAILABLE_ACTIONS);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // show input panel
@@ -541,9 +601,12 @@ zwp_text_input_v3_set_available_actions :: (batch: *MessageBuilder, self: *Zwp_T
 // This request only hints the desired interaction pattern from the
 // client side, and its effect may be ignored by compositors given
 // other environmental factors. Repeated calls will be ignored.
-zwp_text_input_v3_show_input_panel :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Show_Input_Panel_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_SHOW_INPUT_PANEL, *args);
+zwp_text_input_v3_show_input_panel :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SHOW_INPUT_PANEL);
+    message_queue(batch, _buf);
 }
 
 // hide input panel
@@ -552,9 +615,12 @@ zwp_text_input_v3_show_input_panel :: (batch: *MessageBuilder, self: *Zwp_Text_I
 // This request only hints the desired interaction pattern from the
 // client side, and its effect may be ignored by compositors given
 // other environmental factors. Repeated calls will be ignored.
-zwp_text_input_v3_hide_input_panel :: (batch: *MessageBuilder, self: *Zwp_Text_Input_V3) {
-    args := Zwp_Text_Input_V3_Hide_Input_Panel_Args.{};
-    marshal(batch, self.id, ZWP_TEXT_INPUT_V3_HIDE_INPUT_PANEL, *args);
+zwp_text_input_v3_hide_input_panel :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_HIDE_INPUT_PANEL);
+    message_queue(batch, _buf);
 }
 
 ZWP_TEXT_INPUT_V3_INTERFACE :: Interface_Descriptor.{

@@ -61,9 +61,12 @@ Xdg_Toplevel_Drag_V1_Attach_Args :: struct {
 // called after the underlying wl_data_source drag has ended, as indicated
 // by the dnd_drop_performed or cancelled events. In any other case an
 // ongoing_drag error is raised.
-xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Drag_V1) {
-    args := Xdg_Toplevel_Drag_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_TOPLEVEL_DRAG_V1_DESTROY, *args);
+xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // Move a toplevel with the drag operation
@@ -82,9 +85,15 @@ xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Dra
 // This request can be called multiple times but issuing it while a
 // toplevel with an active role is attached raises a toplevel_attached
 // error.
-xdg_toplevel_drag_v1_attach :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Drag_V1, toplevel: *Xdg_Toplevel, x_offset: s32, y_offset: s32) {
-    args := Xdg_Toplevel_Drag_V1_Attach_Args.{ toplevel = toplevel.id, x_offset = x_offset, y_offset = y_offset };
-    marshal(batch, self.id, XDG_TOPLEVEL_DRAG_V1_ATTACH, *args);
+xdg_toplevel_drag_v1_attach :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, x_offset: s32, y_offset: s32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_ATTACH);
+    write_u32(_buf.data + 8, toplevel);
+    write_s32(_buf.data + 12, x_offset);
+    write_s32(_buf.data + 16, y_offset);
+    message_queue(batch, _buf);
 }
 
 XDG_TOPLEVEL_DRAG_V1_INTERFACE :: Interface_Descriptor.{

@@ -72,9 +72,12 @@ Wp_Tearing_Control_Manager_V1_Get_Tearing_Control_Args :: struct {
 // Destroy this tearing control factory object. Other objects, including
 // wp_tearing_control_v1 objects created by this factory, are not affected
 // by this request.
-wp_tearing_control_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Tearing_Control_Manager_V1) {
-    args := Wp_Tearing_Control_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_TEARING_CONTROL_MANAGER_V1_DESTROY, *args);
+wp_tearing_control_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_TEARING_CONTROL_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // extend surface interface for tearing control
@@ -83,9 +86,15 @@ wp_tearing_control_manager_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Tear
 //
 // If the given wl_surface already has a wp_tearing_control_v1 object
 // associated, the tearing_control_exists protocol error is raised.
-wp_tearing_control_manager_v1_get_tearing_control :: (batch: *MessageBuilder, self: *Wp_Tearing_Control_Manager_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Tearing_Control_Manager_V1_Get_Tearing_Control_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_TEARING_CONTROL_MANAGER_V1_GET_TEARING_CONTROL, new_id, *args);
+wp_tearing_control_manager_v1_get_tearing_control :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_TEARING_CONTROL_MANAGER_V1_GET_TEARING_CONTROL);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_TEARING_CONTROL_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

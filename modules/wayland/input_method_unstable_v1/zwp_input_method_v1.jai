@@ -45,12 +45,12 @@ ZWP_INPUT_METHOD_V1_ACTIVATE :: 0;
 ZWP_INPUT_METHOD_V1_DEACTIVATE :: 1;
 
 // activate event
-Zwp_Input_Method_V1_Activate_Args :: struct {
+Zwp_Input_Method_V1_Activate_Event :: struct {
     id: *Zwp_Input_Method_Context_V1;
 }
 
 // deactivate event
-Zwp_Input_Method_V1_Deactivate_Args :: struct {
+Zwp_Input_Method_V1_Deactivate_Event :: struct {
     context_: *Zwp_Input_Method_Context_V1;
 }
 
@@ -60,8 +60,8 @@ Zwp_Input_Method_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Input_Method_V1_Event :: union kind: Zwp_Input_Method_V1_Event_Kind {
-    .ACTIVATE ,, activate: Zwp_Input_Method_V1_Activate_Args;
-    .DEACTIVATE ,, deactivate: Zwp_Input_Method_V1_Deactivate_Args;
+    .ACTIVATE ,, activate: Zwp_Input_Method_V1_Activate_Event;
+    .DEACTIVATE ,, deactivate: Zwp_Input_Method_V1_Deactivate_Event;
 }
 
 ZWP_INPUT_METHOD_V1_INTERFACE :: Interface_Descriptor.{

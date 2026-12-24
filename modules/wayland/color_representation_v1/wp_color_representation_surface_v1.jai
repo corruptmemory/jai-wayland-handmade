@@ -149,9 +149,12 @@ Wp_Color_Representation_Surface_V1_Set_Chroma_Location_Args :: struct {
 // description for how a compositor handles a surface without color
 // representation metadata. Unsetting is double-buffered state, see
 // wl_surface.commit.
-wp_color_representation_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Surface_V1) {
-    args := Wp_Color_Representation_Surface_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_COLOR_REPRESENTATION_SURFACE_V1_DESTROY, *args);
+wp_color_representation_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_SURFACE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the surface alpha mode
@@ -166,9 +169,13 @@ wp_color_representation_surface_v1_destroy :: (batch: *MessageBuilder, self: *Wp
 // otherwise.
 //
 // Alpha mode is double buffered, see wl_surface.commit.
-wp_color_representation_surface_v1_set_alpha_mode :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Surface_V1, alpha_mode: u32) {
-    args := Wp_Color_Representation_Surface_V1_Set_Alpha_Mode_Args.{ alpha_mode = alpha_mode };
-    marshal(batch, self.id, WP_COLOR_REPRESENTATION_SURFACE_V1_SET_ALPHA_MODE, *args);
+wp_color_representation_surface_v1_set_alpha_mode :: (batch: *MessageBuilder, object_id: Object_Id, alpha_mode: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_SURFACE_V1_SET_ALPHA_MODE);
+    write_u32(_buf.data + 8, alpha_mode);
+    message_queue(batch, _buf);
 }
 
 // set the matrix coefficients and range
@@ -198,9 +205,14 @@ wp_color_representation_surface_v1_set_alpha_mode :: (batch: *MessageBuilder, se
 //
 // The coefficients-range combination is double-buffered, see
 // wl_surface.commit.
-wp_color_representation_surface_v1_set_coefficients_and_range :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Surface_V1, coefficients: u32, range: u32) {
-    args := Wp_Color_Representation_Surface_V1_Set_Coefficients_And_Range_Args.{ coefficients = coefficients, range = range };
-    marshal(batch, self.id, WP_COLOR_REPRESENTATION_SURFACE_V1_SET_COEFFICIENTS_AND_RANGE, *args);
+wp_color_representation_surface_v1_set_coefficients_and_range :: (batch: *MessageBuilder, object_id: Object_Id, coefficients: u32, range: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_SURFACE_V1_SET_COEFFICIENTS_AND_RANGE);
+    write_u32(_buf.data + 8, coefficients);
+    write_u32(_buf.data + 12, range);
+    message_queue(batch, _buf);
 }
 
 // set the chroma location
@@ -221,9 +233,13 @@ wp_color_representation_surface_v1_set_coefficients_and_range :: (batch: *Messag
 // wp_color_representation_surface_v1::chroma_location enum.
 //
 // The chroma location type is double-buffered, see wl_surface.commit.
-wp_color_representation_surface_v1_set_chroma_location :: (batch: *MessageBuilder, self: *Wp_Color_Representation_Surface_V1, chroma_location: u32) {
-    args := Wp_Color_Representation_Surface_V1_Set_Chroma_Location_Args.{ chroma_location = chroma_location };
-    marshal(batch, self.id, WP_COLOR_REPRESENTATION_SURFACE_V1_SET_CHROMA_LOCATION, *args);
+wp_color_representation_surface_v1_set_chroma_location :: (batch: *MessageBuilder, object_id: Object_Id, chroma_location: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_SURFACE_V1_SET_CHROMA_LOCATION);
+    write_u32(_buf.data + 8, chroma_location);
+    message_queue(batch, _buf);
 }
 
 WP_COLOR_REPRESENTATION_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

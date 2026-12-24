@@ -65,14 +65,14 @@ Wl_Display_Error :: enum u32 {
 }
 
 // fatal error event
-Wl_Display_Error_Args :: struct {
+Wl_Display_Error_Event :: struct {
     object_id: *void;
     code: u32;
     message: string;
 }
 
 // acknowledge object ID deletion
-Wl_Display_Delete_Id_Args :: struct {
+Wl_Display_Delete_Id_Event :: struct {
     id: u32;
 }
 
@@ -82,8 +82,8 @@ Wl_Display_Event_Kind :: enum u8 {
 }
 
 Wl_Display_Event :: union kind: Wl_Display_Event_Kind {
-    .ERROR ,, error: Wl_Display_Error_Args;
-    .DELETE_ID ,, delete_id: Wl_Display_Delete_Id_Args;
+    .ERROR ,, error: Wl_Display_Error_Event;
+    .DELETE_ID ,, delete_id: Wl_Display_Delete_Id_Event;
 }
 
 Wl_Display_Sync_Args :: struct {
@@ -105,9 +105,14 @@ Wl_Display_Get_Registry_Args :: struct {
 // attempt to use it after that point.
 //
 // The callback_data passed in the callback is undefined and should be ignored.
-wl_display_sync :: (batch: *MessageBuilder, self: *Wl_Display, new_id: u32) {
-    args := Wl_Display_Sync_Args.{};
-    marshal_constructor(batch, self.id, WL_DISPLAY_SYNC, new_id, *args);
+wl_display_sync :: (batch: *MessageBuilder, object_id: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_SYNC);
+    write_u32(_buf.data + 8, callback);
+    message_queue(batch, _buf);
+    return callback;
 }
 
 // get global registry object
@@ -120,9 +125,14 @@ wl_display_sync :: (batch: *MessageBuilder, self: *Wl_Display, new_id: u32) {
 // client disconnects, not when the client side proxy is destroyed.
 // Therefore, clients should invoke get_registry as infrequently as
 // possible to avoid wasting memory.
-wl_display_get_registry :: (batch: *MessageBuilder, self: *Wl_Display, new_id: u32) {
-    args := Wl_Display_Get_Registry_Args.{};
-    marshal_constructor(batch, self.id, WL_DISPLAY_GET_REGISTRY, new_id, *args);
+wl_display_get_registry :: (batch: *MessageBuilder, object_id: Object_Id, registry: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_GET_REGISTRY);
+    write_u32(_buf.data + 8, registry);
+    message_queue(batch, _buf);
+    return registry;
 }
 
 WL_DISPLAY_INTERFACE :: Interface_Descriptor.{

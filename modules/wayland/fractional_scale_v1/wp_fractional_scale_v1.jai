@@ -45,7 +45,7 @@ WP_FRACTIONAL_SCALE_V1_DESTROY :: 0;
 WP_FRACTIONAL_SCALE_V1_PREFERRED_SCALE :: 0;
 
 // notify of new preferred scale
-Wp_Fractional_Scale_V1_Preferred_Scale_Args :: struct {
+Wp_Fractional_Scale_V1_Preferred_Scale_Event :: struct {
     scale: u32;
 }
 
@@ -54,7 +54,7 @@ Wp_Fractional_Scale_V1_Event_Kind :: enum u8 {
 }
 
 Wp_Fractional_Scale_V1_Event :: union kind: Wp_Fractional_Scale_V1_Event_Kind {
-    .PREFERRED_SCALE ,, preferred_scale: Wp_Fractional_Scale_V1_Preferred_Scale_Args;
+    .PREFERRED_SCALE ,, preferred_scale: Wp_Fractional_Scale_V1_Preferred_Scale_Event;
 }
 
 Wp_Fractional_Scale_V1_Destroy_Args :: struct {
@@ -64,9 +64,12 @@ Wp_Fractional_Scale_V1_Destroy_Args :: struct {
 // remove surface scale information for surface (destructor)
 // Destroy the fractional scale object. When this object is destroyed,
 // preferred_scale events will no longer be sent.
-wp_fractional_scale_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Fractional_Scale_V1) {
-    args := Wp_Fractional_Scale_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_FRACTIONAL_SCALE_V1_DESTROY, *args);
+wp_fractional_scale_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_FRACTIONAL_SCALE_V1_INTERFACE :: Interface_Descriptor.{

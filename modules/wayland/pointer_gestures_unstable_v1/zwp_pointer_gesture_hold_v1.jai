@@ -63,7 +63,7 @@ ZWP_POINTER_GESTURE_HOLD_V1_BEGIN :: 0;
 ZWP_POINTER_GESTURE_HOLD_V1_END :: 1;
 
 // multi-finger hold begin
-Zwp_Pointer_Gesture_Hold_V1_Begin_Args :: struct {
+Zwp_Pointer_Gesture_Hold_V1_Begin_Event :: struct {
     serial: u32;
     time: u32;
     surface: *Wl_Surface;
@@ -71,7 +71,7 @@ Zwp_Pointer_Gesture_Hold_V1_Begin_Args :: struct {
 }
 
 // multi-finger hold end
-Zwp_Pointer_Gesture_Hold_V1_End_Args :: struct {
+Zwp_Pointer_Gesture_Hold_V1_End_Event :: struct {
     serial: u32;
     time: u32;
     cancelled: s32;
@@ -83,8 +83,8 @@ Zwp_Pointer_Gesture_Hold_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Pointer_Gesture_Hold_V1_Event :: union kind: Zwp_Pointer_Gesture_Hold_V1_Event_Kind {
-    .BEGIN ,, begin: Zwp_Pointer_Gesture_Hold_V1_Begin_Args;
-    .END ,, end: Zwp_Pointer_Gesture_Hold_V1_End_Args;
+    .BEGIN ,, begin: Zwp_Pointer_Gesture_Hold_V1_Begin_Event;
+    .END ,, end: Zwp_Pointer_Gesture_Hold_V1_End_Event;
 }
 
 Zwp_Pointer_Gesture_Hold_V1_Destroy_Args :: struct {
@@ -92,9 +92,12 @@ Zwp_Pointer_Gesture_Hold_V1_Destroy_Args :: struct {
 
 
 // destroy the hold gesture object (destructor)
-zwp_pointer_gesture_hold_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Pointer_Gesture_Hold_V1) {
-    args := Zwp_Pointer_Gesture_Hold_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_POINTER_GESTURE_HOLD_V1_DESTROY, *args);
+zwp_pointer_gesture_hold_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURE_HOLD_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_POINTER_GESTURE_HOLD_V1_INTERFACE :: Interface_Descriptor.{

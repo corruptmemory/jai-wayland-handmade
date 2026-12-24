@@ -69,16 +69,16 @@ Xdg_Session_V1_Error :: enum u32 {
 }
 
 // newly-created session id
-Xdg_Session_V1_Created_Args :: struct {
+Xdg_Session_V1_Created_Event :: struct {
     session_id: string;
 }
 
 // the session has been restored
-Xdg_Session_V1_Restored_Args :: struct {
+Xdg_Session_V1_Restored_Event :: struct {
 }
 
 // the session has been replaced
-Xdg_Session_V1_Replaced_Args :: struct {
+Xdg_Session_V1_Replaced_Event :: struct {
 }
 
 Xdg_Session_V1_Event_Kind :: enum u8 {
@@ -88,9 +88,9 @@ Xdg_Session_V1_Event_Kind :: enum u8 {
 }
 
 Xdg_Session_V1_Event :: union kind: Xdg_Session_V1_Event_Kind {
-    .CREATED ,, created: Xdg_Session_V1_Created_Args;
-    .RESTORED ,, restored: Xdg_Session_V1_Restored_Args;
-    .REPLACED ,, replaced: Xdg_Session_V1_Replaced_Args;
+    .CREATED ,, created: Xdg_Session_V1_Created_Event;
+    .RESTORED ,, restored: Xdg_Session_V1_Restored_Event;
+    .REPLACED ,, replaced: Xdg_Session_V1_Replaced_Event;
 }
 
 Xdg_Session_V1_Destroy_Args :: struct {
@@ -118,18 +118,24 @@ Xdg_Session_V1_Remove_Toplevel_Args :: struct {
 // Destroy a session object, preserving the current state but not continuing
 // to make further updates if state changes occur. This makes the associated
 // xdg_toplevel_session_v1 objects inert.
-xdg_session_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Session_V1) {
-    args := Xdg_Session_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_SESSION_V1_DESTROY, *args);
+xdg_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SESSION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // Remove the session (destructor)
 // Remove the session, making it no longer available for restoration. A
 // compositor should in response to this request remove the data related to
 // this session from its storage.
-xdg_session_v1_remove :: (batch: *MessageBuilder, self: *Xdg_Session_V1) {
-    args := Xdg_Session_V1_Remove_Args.{};
-    marshal(batch, self.id, XDG_SESSION_V1_REMOVE, *args);
+xdg_session_v1_remove :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SESSION_V1_REMOVE);
+    message_queue(batch, _buf);
 }
 
 // add a new surface to the session
@@ -154,9 +160,29 @@ xdg_session_v1_remove :: (batch: *MessageBuilder, self: *Xdg_Session_V1) {
 // The name string must be UTF-8 encoded. It is also limited by the maximum
 // length of wayland messages (around 4KB). The 'invalid_name' protocol
 // error will be raised if an invalid string is provided.
-xdg_session_v1_add_toplevel :: (batch: *MessageBuilder, self: *Xdg_Session_V1, new_id: u32, toplevel: *Xdg_Toplevel, name: string) {
-    args := Xdg_Session_V1_Add_Toplevel_Args.{ toplevel = toplevel.id, name = name };
-    marshal_constructor(batch, self.id, XDG_SESSION_V1_ADD_TOPLEVEL, new_id, *args);
+xdg_session_v1_add_toplevel :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, name: string, new_id: Object_Id = allocate_id()) -> Object_Id {
+    _msg_size: u32 = 12;
+    _msg_size += 4;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(name.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+        return new_id;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        write_u32(_buf.data + 8, new_id);
+        _offset: u32 = 12;
+    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        _offset += write_string(_buf.data + _offset, name);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_SESSION_V1_ADD_TOPLEVEL);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
+    return new_id;
 }
 
 // restore a surface state
@@ -184,9 +210,29 @@ xdg_session_v1_add_toplevel :: (batch: *MessageBuilder, self: *Xdg_Session_V1, n
 // The name string must be UTF-8 encoded. It is also limited by the maximum
 // length of wayland messages (around 4KB). The 'invalid_name' protocol
 // error will be raised if an invalid string is provided.
-xdg_session_v1_restore_toplevel :: (batch: *MessageBuilder, self: *Xdg_Session_V1, new_id: u32, toplevel: *Xdg_Toplevel, name: string) {
-    args := Xdg_Session_V1_Restore_Toplevel_Args.{ toplevel = toplevel.id, name = name };
-    marshal_constructor(batch, self.id, XDG_SESSION_V1_RESTORE_TOPLEVEL, new_id, *args);
+xdg_session_v1_restore_toplevel :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, name: string, new_id: Object_Id = allocate_id()) -> Object_Id {
+    _msg_size: u32 = 12;
+    _msg_size += 4;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(name.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+        return new_id;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        write_u32(_buf.data + 8, new_id);
+        _offset: u32 = 12;
+    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        _offset += write_string(_buf.data + _offset, name);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_SESSION_V1_RESTORE_TOPLEVEL);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
+    return new_id;
 }
 
 // remove a surface from the session
@@ -198,9 +244,23 @@ xdg_session_v1_restore_toplevel :: (batch: *MessageBuilder, self: *Xdg_Session_V
 // The window is specified by its name in the session. The name string
 // must be encoded in UTF-8, and it is limited in size by the maximum
 // length of wayland messages (around 4KB).
-xdg_session_v1_remove_toplevel :: (batch: *MessageBuilder, self: *Xdg_Session_V1, name: string) {
-    args := Xdg_Session_V1_Remove_Toplevel_Args.{ name = name };
-    marshal(batch, self.id, XDG_SESSION_V1_REMOVE_TOPLEVEL, *args);
+xdg_session_v1_remove_toplevel :: (batch: *MessageBuilder, object_id: Object_Id, name: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(name.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, name);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_SESSION_V1_REMOVE_TOPLEVEL);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 XDG_SESSION_V1_INTERFACE :: Interface_Descriptor.{

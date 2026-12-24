@@ -70,11 +70,11 @@ ZWP_LOCKED_POINTER_V1_LOCKED :: 0;
 ZWP_LOCKED_POINTER_V1_UNLOCKED :: 1;
 
 // lock activation event
-Zwp_Locked_Pointer_V1_Locked_Args :: struct {
+Zwp_Locked_Pointer_V1_Locked_Event :: struct {
 }
 
 // lock deactivation event
-Zwp_Locked_Pointer_V1_Unlocked_Args :: struct {
+Zwp_Locked_Pointer_V1_Unlocked_Event :: struct {
 }
 
 Zwp_Locked_Pointer_V1_Event_Kind :: enum u8 {
@@ -83,8 +83,8 @@ Zwp_Locked_Pointer_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Locked_Pointer_V1_Event :: union kind: Zwp_Locked_Pointer_V1_Event_Kind {
-    .LOCKED ,, locked: Zwp_Locked_Pointer_V1_Locked_Args;
-    .UNLOCKED ,, unlocked: Zwp_Locked_Pointer_V1_Unlocked_Args;
+    .LOCKED ,, locked: Zwp_Locked_Pointer_V1_Locked_Event;
+    .UNLOCKED ,, unlocked: Zwp_Locked_Pointer_V1_Unlocked_Event;
 }
 
 Zwp_Locked_Pointer_V1_Destroy_Args :: struct {
@@ -103,9 +103,12 @@ Zwp_Locked_Pointer_V1_Set_Region_Args :: struct {
 // destroy the locked pointer object (destructor)
 // Destroy the locked pointer object. If applicable, the compositor will
 // unlock the pointer.
-zwp_locked_pointer_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Locked_Pointer_V1) {
-    args := Zwp_Locked_Pointer_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_LOCKED_POINTER_V1_DESTROY, *args);
+zwp_locked_pointer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LOCKED_POINTER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set the pointer cursor position hint
@@ -119,9 +122,14 @@ zwp_locked_pointer_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Locked_Poin
 //
 // The cursor position hint is double-buffered state, see
 // wl_surface.commit.
-zwp_locked_pointer_v1_set_cursor_position_hint :: (batch: *MessageBuilder, self: *Zwp_Locked_Pointer_V1, surface_x: Fixed, surface_y: Fixed) {
-    args := Zwp_Locked_Pointer_V1_Set_Cursor_Position_Hint_Args.{ surface_x = surface_x, surface_y = surface_y };
-    marshal(batch, self.id, ZWP_LOCKED_POINTER_V1_SET_CURSOR_POSITION_HINT, *args);
+zwp_locked_pointer_v1_set_cursor_position_hint :: (batch: *MessageBuilder, object_id: Object_Id, surface_x: Fixed, surface_y: Fixed) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LOCKED_POINTER_V1_SET_CURSOR_POSITION_HINT);
+    write_s32(_buf.data + 8, surface_x);
+    write_s32(_buf.data + 12, surface_y);
+    message_queue(batch, _buf);
 }
 
 // set a new lock region
@@ -130,9 +138,13 @@ zwp_locked_pointer_v1_set_cursor_position_hint :: (batch: *MessageBuilder, self:
 // The new lock region is double-buffered, see wl_surface.commit.
 //
 // For details about the lock region, see wp_locked_pointer.
-zwp_locked_pointer_v1_set_region :: (batch: *MessageBuilder, self: *Zwp_Locked_Pointer_V1, region: *Wl_Region) {
-    args := Zwp_Locked_Pointer_V1_Set_Region_Args.{ region = region.id };
-    marshal(batch, self.id, ZWP_LOCKED_POINTER_V1_SET_REGION, *args);
+zwp_locked_pointer_v1_set_region :: (batch: *MessageBuilder, object_id: Object_Id, region: *Wl_Region) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LOCKED_POINTER_V1_SET_REGION);
+    write_u32(_buf.data + 8, region);
+    message_queue(batch, _buf);
 }
 
 ZWP_LOCKED_POINTER_V1_INTERFACE :: Interface_Descriptor.{

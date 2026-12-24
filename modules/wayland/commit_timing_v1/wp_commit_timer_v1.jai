@@ -75,9 +75,15 @@ Wp_Commit_Timer_V1_Destroy_Args :: struct {
 //
 // Requesting set_timestamp after the commit_timer object's surface is
 // destroyed will generate a "surface_destroyed" error.
-wp_commit_timer_v1_set_timestamp :: (batch: *MessageBuilder, self: *Wp_Commit_Timer_V1, tv_sec_hi: u32, tv_sec_lo: u32, tv_nsec: u32) {
-    args := Wp_Commit_Timer_V1_Set_Timestamp_Args.{ tv_sec_hi = tv_sec_hi, tv_sec_lo = tv_sec_lo, tv_nsec = tv_nsec };
-    marshal(batch, self.id, WP_COMMIT_TIMER_V1_SET_TIMESTAMP, *args);
+wp_commit_timer_v1_set_timestamp :: (batch: *MessageBuilder, object_id: Object_Id, tv_sec_hi: u32, tv_sec_lo: u32, tv_nsec: u32) {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COMMIT_TIMER_V1_SET_TIMESTAMP);
+    write_u32(_buf.data + 8, tv_sec_hi);
+    write_u32(_buf.data + 12, tv_sec_lo);
+    write_u32(_buf.data + 16, tv_nsec);
+    message_queue(batch, _buf);
 }
 
 // Destroy the timer (destructor)
@@ -85,9 +91,12 @@ wp_commit_timer_v1_set_timestamp :: (batch: *MessageBuilder, self: *Wp_Commit_Ti
 // this protocol object.
 //
 // Existing timing constraints are not affected by the destruction.
-wp_commit_timer_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Commit_Timer_V1) {
-    args := Wp_Commit_Timer_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_COMMIT_TIMER_V1_DESTROY, *args);
+wp_commit_timer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COMMIT_TIMER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 WP_COMMIT_TIMER_V1_INTERFACE :: Interface_Descriptor.{

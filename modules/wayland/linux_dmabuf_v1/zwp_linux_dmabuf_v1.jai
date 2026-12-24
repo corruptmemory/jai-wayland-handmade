@@ -109,12 +109,12 @@ ZWP_LINUX_DMABUF_V1_FORMAT :: 0;
 ZWP_LINUX_DMABUF_V1_MODIFIER :: 1;
 
 // supported buffer format
-Zwp_Linux_Dmabuf_V1_Format_Args :: struct {
+Zwp_Linux_Dmabuf_V1_Format_Event :: struct {
     format: u32;
 }
 
 // supported buffer format modifier
-Zwp_Linux_Dmabuf_V1_Modifier_Args :: struct {
+Zwp_Linux_Dmabuf_V1_Modifier_Event :: struct {
     format: u32;
     modifier_hi: u32;
     modifier_lo: u32;
@@ -126,8 +126,8 @@ Zwp_Linux_Dmabuf_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Linux_Dmabuf_V1_Event :: union kind: Zwp_Linux_Dmabuf_V1_Event_Kind {
-    .FORMAT ,, format: Zwp_Linux_Dmabuf_V1_Format_Args;
-    .MODIFIER ,, modifier: Zwp_Linux_Dmabuf_V1_Modifier_Args;
+    .FORMAT ,, format: Zwp_Linux_Dmabuf_V1_Format_Event;
+    .MODIFIER ,, modifier: Zwp_Linux_Dmabuf_V1_Modifier_Event;
 }
 
 Zwp_Linux_Dmabuf_V1_Destroy_Args :: struct {
@@ -147,9 +147,12 @@ Zwp_Linux_Dmabuf_V1_Get_Surface_Feedback_Args :: struct {
 // unbind the factory (destructor)
 // Objects created through this interface, especially wl_buffers, will
 // remain valid.
-zwp_linux_dmabuf_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_V1) {
-    args := Zwp_Linux_Dmabuf_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_LINUX_DMABUF_V1_DESTROY, *args);
+zwp_linux_dmabuf_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a temporary object for buffer parameters
@@ -157,9 +160,14 @@ zwp_linux_dmabuf_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_
 // a single batch to create a wl_buffer. It can only be used once and
 // should be destroyed after a 'created' or 'failed' event has been
 // received.
-zwp_linux_dmabuf_v1_create_params :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_V1, new_id: u32) {
-    args := Zwp_Linux_Dmabuf_V1_Create_Params_Args.{};
-    marshal_constructor(batch, self.id, ZWP_LINUX_DMABUF_V1_CREATE_PARAMS, new_id, *args);
+zwp_linux_dmabuf_v1_create_params :: (batch: *MessageBuilder, object_id: Object_Id, params_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_CREATE_PARAMS);
+    write_u32(_buf.data + 8, params_id);
+    message_queue(batch, _buf);
+    return params_id;
 }
 
 // get default feedback
@@ -167,9 +175,14 @@ zwp_linux_dmabuf_v1_create_params :: (batch: *MessageBuilder, self: *Zwp_Linux_D
 // to a particular surface. This object will deliver feedback about dmabuf
 // parameters to use if the client doesn't support per-surface feedback
 // (see get_surface_feedback).
-zwp_linux_dmabuf_v1_get_default_feedback :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_V1, new_id: u32) {
-    args := Zwp_Linux_Dmabuf_V1_Get_Default_Feedback_Args.{};
-    marshal_constructor(batch, self.id, ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK, new_id, *args);
+zwp_linux_dmabuf_v1_get_default_feedback :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK);
+    write_u32(_buf.data + 8, new_id);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 // get feedback for a surface
@@ -179,9 +192,15 @@ zwp_linux_dmabuf_v1_get_default_feedback :: (batch: *MessageBuilder, self: *Zwp_
 //
 // If the surface is destroyed before the wp_linux_dmabuf_feedback object,
 // the feedback object becomes inert.
-zwp_linux_dmabuf_v1_get_surface_feedback :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Zwp_Linux_Dmabuf_V1_Get_Surface_Feedback_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, ZWP_LINUX_DMABUF_V1_GET_SURFACE_FEEDBACK, new_id, *args);
+zwp_linux_dmabuf_v1_get_surface_feedback :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_GET_SURFACE_FEEDBACK);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZWP_LINUX_DMABUF_V1_INTERFACE :: Interface_Descriptor.{

@@ -49,7 +49,7 @@ Wl_Callback :: struct {
 WL_CALLBACK_DONE :: 0;
 
 // done event
-Wl_Callback_Done_Args :: struct {
+Wl_Callback_Done_Event :: struct {
     callback_data: u32;
 }
 
@@ -58,7 +58,7 @@ Wl_Callback_Event_Kind :: enum u8 {
 }
 
 Wl_Callback_Event :: union kind: Wl_Callback_Event_Kind {
-    .DONE ,, done: Wl_Callback_Done_Args;
+    .DONE ,, done: Wl_Callback_Done_Event;
 }
 
 WL_CALLBACK_INTERFACE :: Interface_Descriptor.{

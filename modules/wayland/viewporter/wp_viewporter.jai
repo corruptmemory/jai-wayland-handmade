@@ -63,9 +63,12 @@ Wp_Viewporter_Get_Viewport_Args :: struct {
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other objects,
 // wp_viewport objects included.
-wp_viewporter_destroy :: (batch: *MessageBuilder, self: *Wp_Viewporter) {
-    args := Wp_Viewporter_Destroy_Args.{};
-    marshal(batch, self.id, WP_VIEWPORTER_DESTROY, *args);
+wp_viewporter_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORTER_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // extend surface interface for crop and scale
@@ -73,9 +76,15 @@ wp_viewporter_destroy :: (batch: *MessageBuilder, self: *Wp_Viewporter) {
 // crop and scale its content. If the given wl_surface already has
 // a wp_viewport object associated, the viewport_exists
 // protocol error is raised.
-wp_viewporter_get_viewport :: (batch: *MessageBuilder, self: *Wp_Viewporter, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Viewporter_Get_Viewport_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_VIEWPORTER_GET_VIEWPORT, new_id, *args);
+wp_viewporter_get_viewport :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORTER_GET_VIEWPORT);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_VIEWPORTER_INTERFACE :: Interface_Descriptor.{

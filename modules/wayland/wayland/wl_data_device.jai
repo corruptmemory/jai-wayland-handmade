@@ -66,12 +66,12 @@ Wl_Data_Device_Error :: enum u32 {
 }
 
 // introduce a new wl_data_offer
-Wl_Data_Device_Data_Offer_Args :: struct {
+Wl_Data_Device_Data_Offer_Event :: struct {
     id: *Wl_Data_Offer;
 }
 
 // initiate drag-and-drop session
-Wl_Data_Device_Enter_Args :: struct {
+Wl_Data_Device_Enter_Event :: struct {
     serial: u32;
     surface: *Wl_Surface;
     x: Fixed;
@@ -80,22 +80,22 @@ Wl_Data_Device_Enter_Args :: struct {
 }
 
 // end drag-and-drop session
-Wl_Data_Device_Leave_Args :: struct {
+Wl_Data_Device_Leave_Event :: struct {
 }
 
 // drag-and-drop session motion
-Wl_Data_Device_Motion_Args :: struct {
+Wl_Data_Device_Motion_Event :: struct {
     time: u32;
     x: Fixed;
     y: Fixed;
 }
 
 // end drag-and-drop session successfully
-Wl_Data_Device_Drop_Args :: struct {
+Wl_Data_Device_Drop_Event :: struct {
 }
 
 // advertise new selection
-Wl_Data_Device_Selection_Args :: struct {
+Wl_Data_Device_Selection_Event :: struct {
     id: *Wl_Data_Offer;
 }
 
@@ -109,12 +109,12 @@ Wl_Data_Device_Event_Kind :: enum u8 {
 }
 
 Wl_Data_Device_Event :: union kind: Wl_Data_Device_Event_Kind {
-    .DATA_OFFER ,, data_offer: Wl_Data_Device_Data_Offer_Args;
-    .ENTER ,, enter: Wl_Data_Device_Enter_Args;
-    .LEAVE ,, leave: Wl_Data_Device_Leave_Args;
-    .MOTION ,, motion: Wl_Data_Device_Motion_Args;
-    .DROP ,, drop: Wl_Data_Device_Drop_Args;
-    .SELECTION ,, selection: Wl_Data_Device_Selection_Args;
+    .DATA_OFFER ,, data_offer: Wl_Data_Device_Data_Offer_Event;
+    .ENTER ,, enter: Wl_Data_Device_Enter_Event;
+    .LEAVE ,, leave: Wl_Data_Device_Leave_Event;
+    .MOTION ,, motion: Wl_Data_Device_Motion_Event;
+    .DROP ,, drop: Wl_Data_Device_Drop_Event;
+    .SELECTION ,, selection: Wl_Data_Device_Selection_Event;
 }
 
 Wl_Data_Device_Start_Drag_Args :: struct {
@@ -163,9 +163,16 @@ Wl_Data_Device_Release_Args :: struct {
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-wl_data_device_start_drag :: (batch: *MessageBuilder, self: *Wl_Data_Device, source: *Wl_Data_Source, origin: *Wl_Surface, icon: *Wl_Surface, serial: u32) {
-    args := Wl_Data_Device_Start_Drag_Args.{ source = source.id, origin = origin.id, icon = icon.id, serial = serial };
-    marshal(batch, self.id, WL_DATA_DEVICE_START_DRAG, *args);
+wl_data_device_start_drag :: (batch: *MessageBuilder, object_id: Object_Id, source: *Wl_Data_Source, origin: *Wl_Surface, icon: *Wl_Surface, serial: u32) {
+    MSG_SIZE :: 24;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_START_DRAG);
+    write_u32(_buf.data + 8, source);
+    write_u32(_buf.data + 12, origin);
+    write_u32(_buf.data + 16, icon);
+    write_u32(_buf.data + 20, serial);
+    message_queue(batch, _buf);
 }
 
 // copy data to the selection
@@ -177,16 +184,24 @@ wl_data_device_start_drag :: (batch: *MessageBuilder, self: *Wl_Data_Device, sou
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-wl_data_device_set_selection :: (batch: *MessageBuilder, self: *Wl_Data_Device, source: *Wl_Data_Source, serial: u32) {
-    args := Wl_Data_Device_Set_Selection_Args.{ source = source.id, serial = serial };
-    marshal(batch, self.id, WL_DATA_DEVICE_SET_SELECTION, *args);
+wl_data_device_set_selection :: (batch: *MessageBuilder, object_id: Object_Id, source: *Wl_Data_Source, serial: u32) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_SET_SELECTION);
+    write_u32(_buf.data + 8, source);
+    write_u32(_buf.data + 12, serial);
+    message_queue(batch, _buf);
 }
 
 // destroy data device (destructor)
 // This request destroys the data device.
-wl_data_device_release :: (batch: *MessageBuilder, self: *Wl_Data_Device) {
-    args := Wl_Data_Device_Release_Args.{};
-    marshal(batch, self.id, WL_DATA_DEVICE_RELEASE, *args);
+wl_data_device_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_RELEASE);
+    message_queue(batch, _buf);
 }
 
 WL_DATA_DEVICE_INTERFACE :: Interface_Descriptor.{

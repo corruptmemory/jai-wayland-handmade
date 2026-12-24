@@ -54,9 +54,14 @@ Ext_Transient_Seat_Manager_V1_Destroy_Args :: struct {
 //
 // The actual seat may be removed sooner, in which case the transient seat
 // object shall become inert.
-ext_transient_seat_manager_v1_create :: (batch: *MessageBuilder, self: *Ext_Transient_Seat_Manager_V1, new_id: u32) {
-    args := Ext_Transient_Seat_Manager_V1_Create_Args.{};
-    marshal_constructor(batch, self.id, EXT_TRANSIENT_SEAT_MANAGER_V1_CREATE, new_id, *args);
+ext_transient_seat_manager_v1_create :: (batch: *MessageBuilder, object_id: Object_Id, seat: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_TRANSIENT_SEAT_MANAGER_V1_CREATE);
+    write_u32(_buf.data + 8, seat);
+    message_queue(batch, _buf);
+    return seat;
 }
 
 // destroy the manager (destructor)
@@ -64,9 +69,12 @@ ext_transient_seat_manager_v1_create :: (batch: *MessageBuilder, self: *Ext_Tran
 //
 // All objects created by the manager will remain valid until they are
 // destroyed themselves.
-ext_transient_seat_manager_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Transient_Seat_Manager_V1) {
-    args := Ext_Transient_Seat_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY, *args);
+ext_transient_seat_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_TRANSIENT_SEAT_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

@@ -67,11 +67,11 @@ EXT_IDLE_NOTIFICATION_V1_IDLED :: 0;
 EXT_IDLE_NOTIFICATION_V1_RESUMED :: 1;
 
 // notification object is idle
-Ext_Idle_Notification_V1_Idled_Args :: struct {
+Ext_Idle_Notification_V1_Idled_Event :: struct {
 }
 
 // notification object is no longer idle
-Ext_Idle_Notification_V1_Resumed_Args :: struct {
+Ext_Idle_Notification_V1_Resumed_Event :: struct {
 }
 
 Ext_Idle_Notification_V1_Event_Kind :: enum u8 {
@@ -80,8 +80,8 @@ Ext_Idle_Notification_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Idle_Notification_V1_Event :: union kind: Ext_Idle_Notification_V1_Event_Kind {
-    .IDLED ,, idled: Ext_Idle_Notification_V1_Idled_Args;
-    .RESUMED ,, resumed: Ext_Idle_Notification_V1_Resumed_Args;
+    .IDLED ,, idled: Ext_Idle_Notification_V1_Idled_Event;
+    .RESUMED ,, resumed: Ext_Idle_Notification_V1_Resumed_Event;
 }
 
 Ext_Idle_Notification_V1_Destroy_Args :: struct {
@@ -90,9 +90,12 @@ Ext_Idle_Notification_V1_Destroy_Args :: struct {
 
 // destroy the notification object (destructor)
 // Destroy the notification object.
-ext_idle_notification_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Idle_Notification_V1) {
-    args := Ext_Idle_Notification_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_IDLE_NOTIFICATION_V1_DESTROY, *args);
+ext_idle_notification_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFICATION_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 EXT_IDLE_NOTIFICATION_V1_INTERFACE :: Interface_Descriptor.{

@@ -54,16 +54,25 @@ Zxdg_Output_Manager_V1_Get_Xdg_Output_Args :: struct {
 // going to use the xdg_output_manager object anymore.
 //
 // Any objects already created through this instance are not affected.
-zxdg_output_manager_v1_destroy :: (batch: *MessageBuilder, self: *Zxdg_Output_Manager_V1) {
-    args := Zxdg_Output_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZXDG_OUTPUT_MANAGER_V1_DESTROY, *args);
+zxdg_output_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create an xdg output from a wl_output
 // This creates a new xdg_output object for the given wl_output.
-zxdg_output_manager_v1_get_xdg_output :: (batch: *MessageBuilder, self: *Zxdg_Output_Manager_V1, new_id: u32, output: *Wl_Output) {
-    args := Zxdg_Output_Manager_V1_Get_Xdg_Output_Args.{ output = output.id };
-    marshal_constructor(batch, self.id, ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT, new_id, *args);
+zxdg_output_manager_v1_get_xdg_output :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, output);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 ZXDG_OUTPUT_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

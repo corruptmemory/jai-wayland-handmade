@@ -68,7 +68,7 @@ Ext_Background_Effect_Manager_V1_Capability :: enum_flags u32 {
 }
 
 // capabilities of the compositor
-Ext_Background_Effect_Manager_V1_Capabilities_Args :: struct {
+Ext_Background_Effect_Manager_V1_Capabilities_Event :: struct {
     flags: u32;
 }
 
@@ -77,7 +77,7 @@ Ext_Background_Effect_Manager_V1_Event_Kind :: enum u8 {
 }
 
 Ext_Background_Effect_Manager_V1_Event :: union kind: Ext_Background_Effect_Manager_V1_Event_Kind {
-    .CAPABILITIES ,, capabilities: Ext_Background_Effect_Manager_V1_Capabilities_Args;
+    .CAPABILITIES ,, capabilities: Ext_Background_Effect_Manager_V1_Capabilities_Event;
 }
 
 Ext_Background_Effect_Manager_V1_Destroy_Args :: struct {
@@ -92,9 +92,12 @@ Ext_Background_Effect_Manager_V1_Get_Background_Effect_Args :: struct {
 // Informs the server that the client will no longer be using this
 // protocol object. Existing objects created by this object are not
 // affected.
-ext_background_effect_manager_v1_destroy :: (batch: *MessageBuilder, self: *Ext_Background_Effect_Manager_V1) {
-    args := Ext_Background_Effect_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, EXT_BACKGROUND_EFFECT_MANAGER_V1_DESTROY, *args);
+ext_background_effect_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // get a background effects object
@@ -104,9 +107,15 @@ ext_background_effect_manager_v1_destroy :: (batch: *MessageBuilder, self: *Ext_
 // If the given wl_surface already has a ext_background_effect_surface_v1
 // object associated, the background_effect_exists protocol error will be
 // raised.
-ext_background_effect_manager_v1_get_background_effect :: (batch: *MessageBuilder, self: *Ext_Background_Effect_Manager_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Ext_Background_Effect_Manager_V1_Get_Background_Effect_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, EXT_BACKGROUND_EFFECT_MANAGER_V1_GET_BACKGROUND_EFFECT, new_id, *args);
+ext_background_effect_manager_v1_get_background_effect :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_MANAGER_V1_GET_BACKGROUND_EFFECT);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 EXT_BACKGROUND_EFFECT_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

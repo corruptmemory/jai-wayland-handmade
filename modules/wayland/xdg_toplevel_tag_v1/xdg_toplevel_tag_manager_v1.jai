@@ -69,9 +69,12 @@ Xdg_Toplevel_Tag_Manager_V1_Set_Toplevel_Description_Args :: struct {
 // destroy toplevel tag object (destructor)
 // Destroy this toplevel tag manager object. This request has no other
 // effects.
-xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Tag_Manager_V1) {
-    args := Xdg_Toplevel_Tag_Manager_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_TOPLEVEL_TAG_MANAGER_V1_DESTROY, *args);
+xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // set tag
@@ -89,9 +92,25 @@ xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Tople
 // The client should set the tag as part of the initial commit on the
 // associated toplevel, but it may set it at any time afterwards as well,
 // for example if the purpose of the toplevel changes.
-xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Tag_Manager_V1, toplevel: *Xdg_Toplevel, tag: string) {
-    args := Xdg_Toplevel_Tag_Manager_V1_Set_Toplevel_Tag_Args.{ toplevel = toplevel.id, tag = tag };
-    marshal(batch, self.id, XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_TAG, *args);
+xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, tag: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(tag.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        _offset += write_string(_buf.data + _offset, tag);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_TAG);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // set description
@@ -103,9 +122,25 @@ xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, self: *
 // The client should set the description as part of the initial commit on
 // the associated toplevel, but it may set it at any time afterwards as
 // well, for example if the purpose of the toplevel changes.
-xdg_toplevel_tag_manager_v1_set_toplevel_description :: (batch: *MessageBuilder, self: *Xdg_Toplevel_Tag_Manager_V1, toplevel: *Xdg_Toplevel, description: string) {
-    args := Xdg_Toplevel_Tag_Manager_V1_Set_Toplevel_Description_Args.{ toplevel = toplevel.id, description = description };
-    marshal(batch, self.id, XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_DESCRIPTION, *args);
+xdg_toplevel_tag_manager_v1_set_toplevel_description :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, description: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4;
+    _msg_size += 4 + align4(cast(u32)(description.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        _offset += write_string(_buf.data + _offset, description);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_DESCRIPTION);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 XDG_TOPLEVEL_TAG_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

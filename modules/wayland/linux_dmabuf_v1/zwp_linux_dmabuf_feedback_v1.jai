@@ -79,36 +79,36 @@ Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags :: enum_flags u32 {
 }
 
 // all feedback has been sent
-Zwp_Linux_Dmabuf_Feedback_V1_Done_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Done_Event :: struct {
 }
 
 // format and modifier table
-Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Event :: struct {
     fd: Fd;
     size: u32;
 }
 
 // preferred main device
-Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Event :: struct {
     device: [] u8;
 }
 
 // a preference tranche has been sent
-Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Event :: struct {
 }
 
 // target device
-Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Event :: struct {
     device: [] u8;
 }
 
 // supported buffer format modifier
-Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Event :: struct {
     indices: [] u8;
 }
 
 // tranche flags
-Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Args :: struct {
+Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Event :: struct {
     flags: u32;
 }
 
@@ -123,13 +123,13 @@ Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Linux_Dmabuf_Feedback_V1_Event :: union kind: Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind {
-    .DONE ,, done: Zwp_Linux_Dmabuf_Feedback_V1_Done_Args;
-    .FORMAT_TABLE ,, format_table: Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Args;
-    .MAIN_DEVICE ,, main_device: Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Args;
-    .TRANCHE_DONE ,, tranche_done: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Args;
-    .TRANCHE_TARGET_DEVICE ,, tranche_target_device: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Args;
-    .TRANCHE_FORMATS ,, tranche_formats: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Args;
-    .TRANCHE_FLAGS ,, tranche_flags: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Args;
+    .DONE ,, done: Zwp_Linux_Dmabuf_Feedback_V1_Done_Event;
+    .FORMAT_TABLE ,, format_table: Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Event;
+    .MAIN_DEVICE ,, main_device: Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Event;
+    .TRANCHE_DONE ,, tranche_done: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Event;
+    .TRANCHE_TARGET_DEVICE ,, tranche_target_device: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Event;
+    .TRANCHE_FORMATS ,, tranche_formats: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Event;
+    .TRANCHE_FLAGS ,, tranche_flags: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Event;
 }
 
 Zwp_Linux_Dmabuf_Feedback_V1_Destroy_Args :: struct {
@@ -139,9 +139,12 @@ Zwp_Linux_Dmabuf_Feedback_V1_Destroy_Args :: struct {
 // destroy the feedback object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the wp_linux_dmabuf_feedback object anymore.
-zwp_linux_dmabuf_feedback_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Linux_Dmabuf_Feedback_V1) {
-    args := Zwp_Linux_Dmabuf_Feedback_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_LINUX_DMABUF_FEEDBACK_V1_DESTROY, *args);
+zwp_linux_dmabuf_feedback_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_FEEDBACK_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_LINUX_DMABUF_FEEDBACK_V1_INTERFACE :: Interface_Descriptor.{

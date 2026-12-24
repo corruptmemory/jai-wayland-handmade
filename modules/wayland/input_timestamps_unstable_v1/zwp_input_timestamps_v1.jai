@@ -46,7 +46,7 @@ ZWP_INPUT_TIMESTAMPS_V1_DESTROY :: 0;
 ZWP_INPUT_TIMESTAMPS_V1_TIMESTAMP :: 0;
 
 // high-resolution timestamp event
-Zwp_Input_Timestamps_V1_Timestamp_Args :: struct {
+Zwp_Input_Timestamps_V1_Timestamp_Event :: struct {
     tv_sec_hi: u32;
     tv_sec_lo: u32;
     tv_nsec: u32;
@@ -57,7 +57,7 @@ Zwp_Input_Timestamps_V1_Event_Kind :: enum u8 {
 }
 
 Zwp_Input_Timestamps_V1_Event :: union kind: Zwp_Input_Timestamps_V1_Event_Kind {
-    .TIMESTAMP ,, timestamp: Zwp_Input_Timestamps_V1_Timestamp_Args;
+    .TIMESTAMP ,, timestamp: Zwp_Input_Timestamps_V1_Timestamp_Event;
 }
 
 Zwp_Input_Timestamps_V1_Destroy_Args :: struct {
@@ -68,9 +68,12 @@ Zwp_Input_Timestamps_V1_Destroy_Args :: struct {
 // Informs the server that the client will no longer be using this
 // protocol object. After the server processes the request, no more
 // timestamp events will be emitted.
-zwp_input_timestamps_v1_destroy :: (batch: *MessageBuilder, self: *Zwp_Input_Timestamps_V1) {
-    args := Zwp_Input_Timestamps_V1_Destroy_Args.{};
-    marshal(batch, self.id, ZWP_INPUT_TIMESTAMPS_V1_DESTROY, *args);
+zwp_input_timestamps_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 ZWP_INPUT_TIMESTAMPS_V1_INTERFACE :: Interface_Descriptor.{

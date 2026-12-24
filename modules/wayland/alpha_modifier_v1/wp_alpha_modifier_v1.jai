@@ -64,18 +64,27 @@ Wp_Alpha_Modifier_V1_Get_Surface_Args :: struct {
 // destroy the alpha modifier manager object (destructor)
 // Destroy the alpha modifier manager. This doesn't destroy objects
 // created with the manager.
-wp_alpha_modifier_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Alpha_Modifier_V1) {
-    args := Wp_Alpha_Modifier_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_ALPHA_MODIFIER_V1_DESTROY, *args);
+wp_alpha_modifier_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // create a new alpha modifier surface object
 // Create a new alpha modifier surface object associated with the
 // given wl_surface. If there is already such an object associated with
 // the wl_surface, the already_constructed error will be raised.
-wp_alpha_modifier_v1_get_surface :: (batch: *MessageBuilder, self: *Wp_Alpha_Modifier_V1, new_id: u32, surface: *Wl_Surface) {
-    args := Wp_Alpha_Modifier_V1_Get_Surface_Args.{ surface = surface.id };
-    marshal_constructor(batch, self.id, WP_ALPHA_MODIFIER_V1_GET_SURFACE, new_id, *args);
+wp_alpha_modifier_v1_get_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_GET_SURFACE);
+    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 12, surface);
+    message_queue(batch, _buf);
+    return new_id;
 }
 
 WP_ALPHA_MODIFIER_V1_INTERFACE :: Interface_Descriptor.{

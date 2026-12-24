@@ -69,9 +69,12 @@ Wp_Content_Type_V1_Set_Content_Type_Args :: struct {
 // Switch back to not specifying the content type of this surface. This is
 // equivalent to setting the content type to none, including double
 // buffering semantics. See set_content_type for details.
-wp_content_type_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Content_Type_V1) {
-    args := Wp_Content_Type_V1_Destroy_Args.{};
-    marshal(batch, self.id, WP_CONTENT_TYPE_V1_DESTROY, *args);
+wp_content_type_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 // specify the content type
@@ -83,9 +86,13 @@ wp_content_type_v1_destroy :: (batch: *MessageBuilder, self: *Wp_Content_Type_V1
 //
 // The content type is double-buffered state, see wl_surface.commit for
 // details.
-wp_content_type_v1_set_content_type :: (batch: *MessageBuilder, self: *Wp_Content_Type_V1, content_type: u32) {
-    args := Wp_Content_Type_V1_Set_Content_Type_Args.{ content_type = content_type };
-    marshal(batch, self.id, WP_CONTENT_TYPE_V1_SET_CONTENT_TYPE, *args);
+wp_content_type_v1_set_content_type :: (batch: *MessageBuilder, object_id: Object_Id, content_type: u32) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_V1_SET_CONTENT_TYPE);
+    write_u32(_buf.data + 8, content_type);
+    message_queue(batch, _buf);
 }
 
 WP_CONTENT_TYPE_V1_INTERFACE :: Interface_Descriptor.{

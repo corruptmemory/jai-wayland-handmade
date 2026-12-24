@@ -61,7 +61,7 @@ Xdg_Activation_Token_V1_Error :: enum u32 {
 }
 
 // the exported activation token
-Xdg_Activation_Token_V1_Done_Args :: struct {
+Xdg_Activation_Token_V1_Done_Event :: struct {
     token: string;
 }
 
@@ -70,7 +70,7 @@ Xdg_Activation_Token_V1_Event_Kind :: enum u8 {
 }
 
 Xdg_Activation_Token_V1_Event :: union kind: Xdg_Activation_Token_V1_Event_Kind {
-    .DONE ,, done: Xdg_Activation_Token_V1_Done_Args;
+    .DONE ,, done: Xdg_Activation_Token_V1_Done_Event;
 }
 
 Xdg_Activation_Token_V1_Set_Serial_Args :: struct {
@@ -106,9 +106,14 @@ Xdg_Activation_Token_V1_Destroy_Args :: struct {
 // doesn't have a valid and recent enough event serial.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_serial :: (batch: *MessageBuilder, self: *Xdg_Activation_Token_V1, serial: u32, seat: *Wl_Seat) {
-    args := Xdg_Activation_Token_V1_Set_Serial_Args.{ serial = serial, seat = seat.id };
-    marshal(batch, self.id, XDG_ACTIVATION_TOKEN_V1_SET_SERIAL, *args);
+xdg_activation_token_v1_set_serial :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, seat: *Wl_Seat) {
+    MSG_SIZE :: 16;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_SERIAL);
+    write_u32(_buf.data + 8, serial);
+    write_u32(_buf.data + 12, seat);
+    message_queue(batch, _buf);
 }
 
 // specifies the application being activated
@@ -116,9 +121,23 @@ xdg_activation_token_v1_set_serial :: (batch: *MessageBuilder, self: *Xdg_Activa
 // being created with it.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, self: *Xdg_Activation_Token_V1, app_id: string) {
-    args := Xdg_Activation_Token_V1_Set_App_Id_Args.{ app_id = app_id };
-    marshal(batch, self.id, XDG_ACTIVATION_TOKEN_V1_SET_APP_ID, *args);
+xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id: string) {
+    _msg_size: u32 = 8;
+    _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
+    if _msg_size > MAX_MESSAGE_SIZE {
+        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
+        batch.overflowed = true;
+    } else {
+        _buf: [MAX_MESSAGE_SIZE] u8;
+        buf_view: [] u8;
+        buf_view = _buf;
+        write_u32(_buf.data, object_id);
+        _offset: u32 = 8;
+        _offset += write_string(_buf.data + _offset, app_id);
+        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_APP_ID);
+        buf_view.count = _offset;
+        message_queue(batch, buf_view);
+    }
 }
 
 // specifies the surface requesting activation
@@ -129,25 +148,35 @@ xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, self: *Xdg_Activa
 // doesn't have a requesting surface.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_surface :: (batch: *MessageBuilder, self: *Xdg_Activation_Token_V1, surface: *Wl_Surface) {
-    args := Xdg_Activation_Token_V1_Set_Surface_Args.{ surface = surface.id };
-    marshal(batch, self.id, XDG_ACTIVATION_TOKEN_V1_SET_SURFACE, *args);
+xdg_activation_token_v1_set_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface) {
+    MSG_SIZE :: 12;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_SURFACE);
+    write_u32(_buf.data + 8, surface);
+    message_queue(batch, _buf);
 }
 
 // issues the token request
 // Requests an activation token based on the different parameters that
 // have been offered through set_serial, set_surface and set_app_id.
-xdg_activation_token_v1_commit :: (batch: *MessageBuilder, self: *Xdg_Activation_Token_V1) {
-    args := Xdg_Activation_Token_V1_Commit_Args.{};
-    marshal(batch, self.id, XDG_ACTIVATION_TOKEN_V1_COMMIT, *args);
+xdg_activation_token_v1_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_COMMIT);
+    message_queue(batch, _buf);
 }
 
 // destroy the xdg_activation_token_v1 object (destructor)
 // Notify the compositor that the xdg_activation_token_v1 object will no
 // longer be used. The received token stays valid.
-xdg_activation_token_v1_destroy :: (batch: *MessageBuilder, self: *Xdg_Activation_Token_V1) {
-    args := Xdg_Activation_Token_V1_Destroy_Args.{};
-    marshal(batch, self.id, XDG_ACTIVATION_TOKEN_V1_DESTROY, *args);
+xdg_activation_token_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+    MSG_SIZE :: 8;
+    _buf: [MSG_SIZE] u8;
+    write_u32(_buf.data, object_id);
+    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_DESTROY);
+    message_queue(batch, _buf);
 }
 
 XDG_ACTIVATION_TOKEN_V1_INTERFACE :: Interface_Descriptor.{
