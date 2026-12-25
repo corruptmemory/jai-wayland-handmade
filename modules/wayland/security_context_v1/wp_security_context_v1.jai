@@ -62,31 +62,12 @@ Wp_Security_Context_V1_Error :: enum u32 {
     INVALID_METADATA :: 3;
 }
 
-Wp_Security_Context_V1_Destroy_Args :: struct {
-}
-
-Wp_Security_Context_V1_Set_Sandbox_Engine_Args :: struct {
-    name: string;
-}
-
-Wp_Security_Context_V1_Set_App_Id_Args :: struct {
-    app_id: string;
-}
-
-Wp_Security_Context_V1_Set_Instance_Id_Args :: struct {
-    instance_id: string;
-}
-
-Wp_Security_Context_V1_Commit_Args :: struct {
-}
-
-
 // destroy the security context object (destructor)
 // Destroy the security context object.
-wp_security_context_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_security_context_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -100,7 +81,7 @@ wp_security_context_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id)
 //
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
-wp_security_context_v1_set_sandbox_engine :: (batch: *MessageBuilder, object_id: Object_Id, name: string) {
+wp_security_context_v1_set_sandbox_engine :: (batch: *MessageBuilder, self: Object_Id, name: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(name.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -110,7 +91,7 @@ wp_security_context_v1_set_sandbox_engine :: (batch: *MessageBuilder, object_id:
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, name);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_SANDBOX_ENGINE);
@@ -133,7 +114,7 @@ wp_security_context_v1_set_sandbox_engine :: (batch: *MessageBuilder, object_id:
 //
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
-wp_security_context_v1_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id: string) {
+wp_security_context_v1_set_app_id :: (batch: *MessageBuilder, self: Object_Id, app_id: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -143,7 +124,7 @@ wp_security_context_v1_set_app_id :: (batch: *MessageBuilder, object_id: Object_
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, app_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_APP_ID);
@@ -164,7 +145,7 @@ wp_security_context_v1_set_app_id :: (batch: *MessageBuilder, object_id: Object_
 //
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
-wp_security_context_v1_set_instance_id :: (batch: *MessageBuilder, object_id: Object_Id, instance_id: string) {
+wp_security_context_v1_set_instance_id :: (batch: *MessageBuilder, self: Object_Id, instance_id: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(instance_id.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -174,7 +155,7 @@ wp_security_context_v1_set_instance_id :: (batch: *MessageBuilder, object_id: Ob
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, instance_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_INSTANCE_ID);
@@ -194,10 +175,10 @@ wp_security_context_v1_set_instance_id :: (batch: *MessageBuilder, object_id: Ob
 //
 // It's a protocol error to send any request other than "destroy" after
 // this request. In this case, the already_used error is sent.
-wp_security_context_v1_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_security_context_v1_commit :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_COMMIT);
     message_queue(batch, _buf);
 }

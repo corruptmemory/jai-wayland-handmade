@@ -102,14 +102,14 @@ Wl_Keyboard_Keymap_Event :: struct {
 // enter event
 Wl_Keyboard_Enter_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
     keys: [] u8;
 }
 
 // leave event
 Wl_Keyboard_Leave_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
 }
 
 // key event
@@ -153,15 +153,11 @@ Wl_Keyboard_Event :: union kind: Wl_Keyboard_Event_Kind {
     .REPEAT_INFO ,, repeat_info: Wl_Keyboard_Repeat_Info_Event;
 }
 
-Wl_Keyboard_Release_Args :: struct {
-}
-
-
 // release the keyboard object (destructor)
-wl_keyboard_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_keyboard_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_KEYBOARD_RELEASE);
     message_queue(batch, _buf);
 }

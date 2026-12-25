@@ -78,22 +78,14 @@ Xdg_Toplevel_Drag_Manager_V1_Error :: enum u32 {
     INVALID_SOURCE :: 0;
 }
 
-Xdg_Toplevel_Drag_Manager_V1_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Drag_Manager_V1_Get_Xdg_Toplevel_Drag_Args :: struct {
-    data_source: u32;
-}
-
-
 // destroy the xdg_toplevel_drag_manager_v1 object (destructor)
 // Destroy this xdg_toplevel_drag_manager_v1 object. Other objects,
 // including xdg_toplevel_drag_v1 objects created by this factory, are not
 // affected by this request.
-xdg_toplevel_drag_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_drag_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -109,10 +101,10 @@ xdg_toplevel_drag_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Obje
 //
 // Destroying data_source while a toplevel is attached to the
 // xdg_toplevel_drag is undefined.
-xdg_toplevel_drag_manager_v1_get_xdg_toplevel_drag :: (batch: *MessageBuilder, object_id: Object_Id, data_source: *Wl_Data_Source, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+xdg_toplevel_drag_manager_v1_get_xdg_toplevel_drag :: (batch: *MessageBuilder, self: Object_Id, data_source: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_MANAGER_V1_GET_XDG_TOPLEVEL_DRAG);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, data_source);

@@ -46,25 +46,15 @@ Xdg_Toplevel_Drag_V1_Error :: enum u32 {
     ONGOING_DRAG :: 1;
 }
 
-Xdg_Toplevel_Drag_V1_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Drag_V1_Attach_Args :: struct {
-    toplevel: u32;
-    x_offset: s32;
-    y_offset: s32;
-}
-
-
 // destroy an xdg_toplevel_drag_v1 object (destructor)
 // Destroy this xdg_toplevel_drag_v1 object. This request must only be
 // called after the underlying wl_data_source drag has ended, as indicated
 // by the dnd_drop_performed or cancelled events. In any other case an
 // ongoing_drag error is raised.
-xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -85,10 +75,10 @@ xdg_toplevel_drag_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // This request can be called multiple times but issuing it while a
 // toplevel with an active role is attached raises a toplevel_attached
 // error.
-xdg_toplevel_drag_v1_attach :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, x_offset: s32, y_offset: s32) {
+xdg_toplevel_drag_v1_attach :: (batch: *MessageBuilder, self: Object_Id, toplevel: Object_Id, x_offset: s32, y_offset: s32) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_ATTACH);
     write_u32(_buf.data + 8, toplevel);
     write_s32(_buf.data + 12, x_offset);

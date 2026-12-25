@@ -40,21 +40,14 @@ Ext_Session_Lock_Manager_V1 :: struct {
 EXT_SESSION_LOCK_MANAGER_V1_DESTROY :: 0;
 EXT_SESSION_LOCK_MANAGER_V1_LOCK :: 1;
 
-Ext_Session_Lock_Manager_V1_Destroy_Args :: struct {
-}
-
-Ext_Session_Lock_Manager_V1_Lock_Args :: struct {
-}
-
-
 // destroy the session lock manager object (destructor)
 // This informs the compositor that the session lock manager object will
 // no longer be used. Existing objects created through this interface
 // remain valid.
-ext_session_lock_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_session_lock_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -64,10 +57,10 @@ ext_session_lock_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Objec
 // session. The compositor will send either the ext_session_lock_v1.locked
 // or ext_session_lock_v1.finished event on the created object in
 // response to this request.
-ext_session_lock_manager_v1_lock :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+ext_session_lock_manager_v1_lock :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_MANAGER_V1_LOCK);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);

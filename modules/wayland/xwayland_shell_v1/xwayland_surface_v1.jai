@@ -55,15 +55,6 @@ Xwayland_Surface_V1_Error :: enum u32 {
     INVALID_SERIAL :: 1;
 }
 
-Xwayland_Surface_V1_Set_Serial_Args :: struct {
-    serial_lo: u32;
-    serial_hi: u32;
-}
-
-Xwayland_Surface_V1_Destroy_Args :: struct {
-}
-
-
 // associates a Xwayland window to a wl_surface
 // Associates an Xwayland window to a wl_surface.
 // The association state is double-buffered, see wl_surface.commit.
@@ -86,10 +77,10 @@ Xwayland_Surface_V1_Destroy_Args :: struct {
 //
 // For each wl_surface, this state must not be committed more than once,
 // otherwise the `already_associated` protocol error will be raised.
-xwayland_surface_v1_set_serial :: (batch: *MessageBuilder, object_id: Object_Id, serial_lo: u32, serial_hi: u32) {
+xwayland_surface_v1_set_serial :: (batch: *MessageBuilder, self: Object_Id, serial_lo: u32, serial_hi: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SURFACE_V1_SET_SERIAL);
     write_u32(_buf.data + 8, serial_lo);
     write_u32(_buf.data + 12, serial_hi);
@@ -100,10 +91,10 @@ xwayland_surface_v1_set_serial :: (batch: *MessageBuilder, object_id: Object_Id,
 // Destroy the xwayland_surface_v1 object.
 //
 // Any already existing associations are unaffected by this action.
-xwayland_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xwayland_surface_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SURFACE_V1_DESTROY);
     message_queue(batch, _buf);
 }

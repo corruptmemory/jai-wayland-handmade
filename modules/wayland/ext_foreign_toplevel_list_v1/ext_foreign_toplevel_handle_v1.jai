@@ -92,10 +92,6 @@ Ext_Foreign_Toplevel_Handle_V1_Event :: union kind: Ext_Foreign_Toplevel_Handle_
     .IDENTIFIER ,, identifier: Ext_Foreign_Toplevel_Handle_V1_Identifier_Event;
 }
 
-Ext_Foreign_Toplevel_Handle_V1_Destroy_Args :: struct {
-}
-
-
 // destroy the ext_foreign_toplevel_handle_v1 object (destructor)
 // This request should be used when the client will no longer use the handle
 // or after the closed event has been received to allow destruction of the
@@ -110,10 +106,10 @@ Ext_Foreign_Toplevel_Handle_V1_Destroy_Args :: struct {
 // Other protocols which extend the ext_foreign_toplevel_handle_v1
 // interface should require destructors for extension interfaces be
 // called before allowing the toplevel handle to be destroyed.
-ext_foreign_toplevel_handle_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_foreign_toplevel_handle_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_HANDLE_V1_DESTROY);
     message_queue(batch, _buf);
 }

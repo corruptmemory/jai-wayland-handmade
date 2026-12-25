@@ -66,7 +66,7 @@ Wp_Presentation_Feedback_Kind :: enum_flags u32 {
 
 // presentation synchronized to this output
 Wp_Presentation_Feedback_Sync_Output_Event :: struct {
-    output: *Wl_Output;
+    output: Object_Id;
 }
 
 // the content update was displayed

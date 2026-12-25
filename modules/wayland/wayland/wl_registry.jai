@@ -89,11 +89,6 @@ Wl_Registry_Event :: union kind: Wl_Registry_Event_Kind {
     .GLOBAL_REMOVE ,, global_remove: Wl_Registry_Global_Remove_Event;
 }
 
-Wl_Registry_Bind_Args :: struct {
-    name: u32;
-}
-
-
 WL_REGISTRY_INTERFACE :: Interface_Descriptor.{
     name = "wl_registry",
     version = 1,

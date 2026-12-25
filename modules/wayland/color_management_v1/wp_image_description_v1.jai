@@ -120,23 +120,16 @@ Wp_Image_Description_V1_Event :: union kind: Wp_Image_Description_V1_Event_Kind 
     .READY2 ,, ready2: Wp_Image_Description_V1_Ready2_Event;
 }
 
-Wp_Image_Description_V1_Destroy_Args :: struct {
-}
-
-Wp_Image_Description_V1_Get_Information_Args :: struct {
-}
-
-
 // destroy the image description (destructor)
 // Destroy this object. It is safe to destroy an object which is not ready.
 //
 // Destroying a wp_image_description_v1 object has no side-effects, not
 // even if a wp_color_management_surface_v1.set_image_description has not
 // yet been followed by a wl_surface.commit.
-wp_image_description_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_image_description_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -149,10 +142,10 @@ wp_image_description_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id
 // request. Whether it is allowed or not is defined by the request that
 // created the object. If get_information is not allowed, the protocol
 // error no_information is raised.
-wp_image_description_v1_get_information :: (batch: *MessageBuilder, object_id: Object_Id, information: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wp_image_description_v1_get_information :: (batch: *MessageBuilder, self: Object_Id, information: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION);
     write_u32(_buf.data + 8, information);
     message_queue(batch, _buf);

@@ -49,40 +49,22 @@ WL_REGION_DESTROY :: 0;
 WL_REGION_ADD :: 1;
 WL_REGION_SUBTRACT :: 2;
 
-Wl_Region_Destroy_Args :: struct {
-}
-
-Wl_Region_Add_Args :: struct {
-    x: s32;
-    y: s32;
-    width: s32;
-    height: s32;
-}
-
-Wl_Region_Subtract_Args :: struct {
-    x: s32;
-    y: s32;
-    width: s32;
-    height: s32;
-}
-
-
 // destroy region (destructor)
 // Destroy the region.  This will invalidate the object ID.
-wl_region_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_region_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_DESTROY);
     message_queue(batch, _buf);
 }
 
 // add rectangle to region
 // Add the specified rectangle to the region.
-wl_region_add :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+wl_region_add :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_ADD);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
@@ -93,10 +75,10 @@ wl_region_add :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, 
 
 // subtract rectangle from region
 // Subtract the specified rectangle from the region.
-wl_region_subtract :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+wl_region_subtract :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_SUBTRACT);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);

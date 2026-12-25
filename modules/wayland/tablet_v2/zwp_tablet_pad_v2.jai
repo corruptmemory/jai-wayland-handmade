@@ -87,7 +87,7 @@ Zwp_Tablet_Pad_V2_Button_State :: enum u32 {
 
 // group announced
 Zwp_Tablet_Pad_V2_Group_Event :: struct {
-    pad_group: *Zwp_Tablet_Pad_Group_V2;
+    pad_group: Object_Id;
 }
 
 // path to the device
@@ -114,14 +114,14 @@ Zwp_Tablet_Pad_V2_Button_Event :: struct {
 // enter event
 Zwp_Tablet_Pad_V2_Enter_Event :: struct {
     serial: u32;
-    tablet: *Zwp_Tablet_V2;
-    surface: *Wl_Surface;
+    tablet: Object_Id;
+    surface: Object_Id;
 }
 
 // leave event
 Zwp_Tablet_Pad_V2_Leave_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
 }
 
 // pad removed event
@@ -150,16 +150,6 @@ Zwp_Tablet_Pad_V2_Event :: union kind: Zwp_Tablet_Pad_V2_Event_Kind {
     .REMOVED ,, removed: Zwp_Tablet_Pad_V2_Removed_Event;
 }
 
-Zwp_Tablet_Pad_V2_Set_Feedback_Args :: struct {
-    button: u32;
-    description: string;
-    serial: u32;
-}
-
-Zwp_Tablet_Pad_V2_Destroy_Args :: struct {
-}
-
-
 // set compositor feedback
 // Requests the compositor to use the provided feedback string
 // associated with this button. This request should be issued immediately
@@ -185,7 +175,7 @@ Zwp_Tablet_Pad_V2_Destroy_Args :: struct {
 // zwp_tablet_pad_group_v2.mode_switch event received for the group of this
 // button. Requests providing other serials than the most recent one will
 // be ignored.
-zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, object_id: Object_Id, button: u32, description: string, serial: u32) {
+zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, self: Object_Id, button: u32, description: string, serial: u32) {
     _msg_size: u32 = 8;
     _msg_size += 4;
     _msg_size += 4 + align4(cast(u32)(description.count + 1));
@@ -197,11 +187,11 @@ zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, object_id: Object_Id,
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
-    write_u32(_buf.data + _offset, button); _offset += 4;
+        write_u32(_buf.data + _offset, button); _offset += 4;
         _offset += write_string(_buf.data + _offset, description);
-    write_u32(_buf.data + _offset, serial); _offset += 4;
+        write_u32(_buf.data + _offset, serial); _offset += 4;
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TABLET_PAD_V2_SET_FEEDBACK);
         buf_view.count = _offset;
         message_queue(batch, buf_view);
@@ -211,10 +201,10 @@ zwp_tablet_pad_v2_set_feedback :: (batch: *MessageBuilder, object_id: Object_Id,
 // destroy the pad object (destructor)
 // Destroy the zwp_tablet_pad_v2 object. Objects created from this object
 // are unaffected and should be destroyed separately.
-zwp_tablet_pad_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_pad_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_V2_DESTROY);
     message_queue(batch, _buf);
 }

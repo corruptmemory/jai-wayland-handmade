@@ -59,22 +59,14 @@ Wp_Fifo_Manager_V1_Error :: enum u32 {
     ALREADY_EXISTS :: 0;
 }
 
-Wp_Fifo_Manager_V1_Destroy_Args :: struct {
-}
-
-Wp_Fifo_Manager_V1_Get_Fifo_Args :: struct {
-    surface: u32;
-}
-
-
 // unbind from the manager interface (destructor)
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object
 // are not affected.
-wp_fifo_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_fifo_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -88,10 +80,10 @@ wp_fifo_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // protocol error. If a surface is acted on by multiple software
 // components, general best practice is that only the component
 // performing wl_surface.attach operations should use this protocol.
-wp_fifo_manager_v1_get_fifo :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wp_fifo_manager_v1_get_fifo :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_MANAGER_V1_GET_FIFO);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

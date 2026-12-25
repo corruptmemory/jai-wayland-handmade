@@ -109,30 +109,16 @@ Xdg_Popup_Event :: union kind: Xdg_Popup_Event_Kind {
     .REPOSITIONED ,, repositioned: Xdg_Popup_Repositioned_Event;
 }
 
-Xdg_Popup_Destroy_Args :: struct {
-}
-
-Xdg_Popup_Grab_Args :: struct {
-    seat: u32;
-    serial: u32;
-}
-
-Xdg_Popup_Reposition_Args :: struct {
-    positioner: u32;
-    token: u32;
-}
-
-
 // remove xdg_popup interface (destructor)
 // This destroys the popup. Explicitly destroying the xdg_popup
 // object will also dismiss the popup, and unmap the surface.
 //
 // If this xdg_popup is not the "topmost" popup, the
 // xdg_wm_base.not_the_topmost_popup protocol error will be sent.
-xdg_popup_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_popup_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_DESTROY);
     message_queue(batch, _buf);
 }
@@ -175,10 +161,10 @@ xdg_popup_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // and touch events for all their surfaces as normal (similar to an
 // "owner-events" grab in X11 parlance), while the top most grabbing popup
 // will always have keyboard focus.
-xdg_popup_grab :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32) {
+xdg_popup_grab :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_GRAB);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -209,10 +195,10 @@ xdg_popup_grab :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat,
 // If the popup is repositioned together with a parent that is being
 // resized, but not in response to a configure event, the client should
 // send an xdg_positioner.set_parent_size request.
-xdg_popup_reposition :: (batch: *MessageBuilder, object_id: Object_Id, positioner: *Xdg_Positioner, token: u32) {
+xdg_popup_reposition :: (batch: *MessageBuilder, self: Object_Id, positioner: Object_Id, token: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_REPOSITION);
     write_u32(_buf.data + 8, positioner);
     write_u32(_buf.data + 12, token);

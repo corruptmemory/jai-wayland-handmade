@@ -67,18 +67,10 @@ Zwp_Primary_Selection_Source_V1_Event :: union kind: Zwp_Primary_Selection_Sourc
     .CANCELLED ,, cancelled: Zwp_Primary_Selection_Source_V1_Cancelled_Event;
 }
 
-Zwp_Primary_Selection_Source_V1_Offer_Args :: struct {
-    mime_type: string;
-}
-
-Zwp_Primary_Selection_Source_V1_Destroy_Args :: struct {
-}
-
-
 // add an offered mime type
 // This request adds a mime type to the set of mime types advertised to
 // targets. Can be called several times to offer multiple types.
-zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, self: Object_Id, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -88,7 +80,7 @@ zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, object_id: Obj
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_OFFER);
@@ -99,10 +91,10 @@ zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, object_id: Obj
 
 // destroy the primary selection source (destructor)
 // Destroy the primary selection source.
-zwp_primary_selection_source_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_primary_selection_source_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_DESTROY);
     message_queue(batch, _buf);
 }

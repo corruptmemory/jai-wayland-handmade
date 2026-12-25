@@ -97,15 +97,6 @@ Zwp_Tablet_Pad_Ring_V2_Event :: union kind: Zwp_Tablet_Pad_Ring_V2_Event_Kind {
     .FRAME ,, frame: Zwp_Tablet_Pad_Ring_V2_Frame_Event;
 }
 
-Zwp_Tablet_Pad_Ring_V2_Set_Feedback_Args :: struct {
-    description: string;
-    serial: u32;
-}
-
-Zwp_Tablet_Pad_Ring_V2_Destroy_Args :: struct {
-}
-
-
 // set compositor feedback
 // Request that the compositor use the provided feedback string
 // associated with this ring. This request should be issued immediately
@@ -126,7 +117,7 @@ Zwp_Tablet_Pad_Ring_V2_Destroy_Args :: struct {
 // zwp_tablet_pad_group_v2.mode_switch event received for the group of this
 // ring. Requests providing other serials than the most recent one will be
 // ignored.
-zwp_tablet_pad_ring_v2_set_feedback :: (batch: *MessageBuilder, object_id: Object_Id, description: string, serial: u32) {
+zwp_tablet_pad_ring_v2_set_feedback :: (batch: *MessageBuilder, self: Object_Id, description: string, serial: u32) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(description.count + 1));
     _msg_size += 4;
@@ -137,10 +128,10 @@ zwp_tablet_pad_ring_v2_set_feedback :: (batch: *MessageBuilder, object_id: Objec
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, description);
-    write_u32(_buf.data + _offset, serial); _offset += 4;
+        write_u32(_buf.data + _offset, serial); _offset += 4;
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TABLET_PAD_RING_V2_SET_FEEDBACK);
         buf_view.count = _offset;
         message_queue(batch, buf_view);
@@ -149,10 +140,10 @@ zwp_tablet_pad_ring_v2_set_feedback :: (batch: *MessageBuilder, object_id: Objec
 
 // destroy the ring object (destructor)
 // This destroys the client's resource for this ring object.
-zwp_tablet_pad_ring_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_pad_ring_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_RING_V2_DESTROY);
     message_queue(batch, _buf);
 }

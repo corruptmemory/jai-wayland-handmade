@@ -70,23 +70,14 @@ Wl_Subcompositor_Error :: enum u32 {
     BAD_PARENT :: 1;
 }
 
-Wl_Subcompositor_Destroy_Args :: struct {
-}
-
-Wl_Subcompositor_Get_Subsurface_Args :: struct {
-    surface: u32;
-    parent: u32;
-}
-
-
 // unbind from the subcompositor interface (destructor)
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other
 // objects, wl_subsurface objects included.
-wl_subcompositor_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_subcompositor_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_DESTROY);
     message_queue(batch, _buf);
 }
@@ -111,10 +102,10 @@ wl_subcompositor_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // This request modifies the behaviour of wl_surface.commit request on
 // the sub-surface, see the documentation on wl_subsurface interface.
-wl_subcompositor_get_subsurface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, parent: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 24;
+wl_subcompositor_get_subsurface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, parent: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_GET_SUBSURFACE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

@@ -47,19 +47,12 @@ Wl_Compositor :: struct {
 WL_COMPOSITOR_CREATE_SURFACE :: 0;
 WL_COMPOSITOR_CREATE_REGION :: 1;
 
-Wl_Compositor_Create_Surface_Args :: struct {
-}
-
-Wl_Compositor_Create_Region_Args :: struct {
-}
-
-
 // create new surface
 // Ask the compositor to create a new surface.
-wl_compositor_create_surface :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_compositor_create_surface :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_COMPOSITOR_CREATE_SURFACE);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -68,10 +61,10 @@ wl_compositor_create_surface :: (batch: *MessageBuilder, object_id: Object_Id, n
 
 // create new region
 // Ask the compositor to create a new region.
-wl_compositor_create_region :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_compositor_create_region :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_COMPOSITOR_CREATE_REGION);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);

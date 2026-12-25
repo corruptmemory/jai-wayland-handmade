@@ -45,23 +45,12 @@ ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_CREATE_SOURCE :: 0;
 ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_GET_DEVICE :: 1;
 ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_DESTROY :: 2;
 
-Zwp_Primary_Selection_Device_Manager_V1_Create_Source_Args :: struct {
-}
-
-Zwp_Primary_Selection_Device_Manager_V1_Get_Device_Args :: struct {
-    seat: u32;
-}
-
-Zwp_Primary_Selection_Device_Manager_V1_Destroy_Args :: struct {
-}
-
-
 // create a new primary selection source
 // Create a new primary selection source.
-zwp_primary_selection_device_manager_v1_create_source :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+zwp_primary_selection_device_manager_v1_create_source :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_CREATE_SOURCE);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -70,10 +59,10 @@ zwp_primary_selection_device_manager_v1_create_source :: (batch: *MessageBuilder
 
 // create a new primary selection device
 // Create a new data device for a given seat.
-zwp_primary_selection_device_manager_v1_get_device :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+zwp_primary_selection_device_manager_v1_get_device :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_GET_DEVICE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, seat);
@@ -83,10 +72,10 @@ zwp_primary_selection_device_manager_v1_get_device :: (batch: *MessageBuilder, o
 
 // destroy the primary selection device manager (destructor)
 // Destroy the primary selection device manager.
-zwp_primary_selection_device_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_primary_selection_device_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }

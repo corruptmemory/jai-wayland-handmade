@@ -75,22 +75,22 @@ Ext_Workspace_Group_Handle_V1_Capabilities_Event :: struct {
 
 // output assigned to workspace group
 Ext_Workspace_Group_Handle_V1_Output_Enter_Event :: struct {
-    output: *Wl_Output;
+    output: Object_Id;
 }
 
 // output removed from workspace group
 Ext_Workspace_Group_Handle_V1_Output_Leave_Event :: struct {
-    output: *Wl_Output;
+    output: Object_Id;
 }
 
 // workspace added to workspace group
 Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event :: struct {
-    workspace: *Ext_Workspace_Handle_V1;
+    workspace: Object_Id;
 }
 
 // workspace removed from workspace group
 Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event :: struct {
-    workspace: *Ext_Workspace_Handle_V1;
+    workspace: Object_Id;
 }
 
 // this workspace group has been removed
@@ -115,21 +115,13 @@ Ext_Workspace_Group_Handle_V1_Event :: union kind: Ext_Workspace_Group_Handle_V1
     .REMOVED ,, removed: Ext_Workspace_Group_Handle_V1_Removed_Event;
 }
 
-Ext_Workspace_Group_Handle_V1_Create_Workspace_Args :: struct {
-    workspace: string;
-}
-
-Ext_Workspace_Group_Handle_V1_Destroy_Args :: struct {
-}
-
-
 // create a new workspace
 // Request that the compositor create a new workspace with the given name
 // and assign it to this group.
 //
 // There is no guarantee that the compositor will create a new workspace,
 // or that the created workspace will have the provided name.
-ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, object_id: Object_Id, workspace: string) {
+ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self: Object_Id, workspace: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(workspace.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -139,7 +131,7 @@ ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, objec
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, workspace);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE);
@@ -154,10 +146,10 @@ ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, objec
 // This request should be send either when the client does not want to
 // use the workspace group object any more or after the removed event to finalize
 // the destruction of the object.
-ext_workspace_group_handle_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_workspace_group_handle_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY);
     message_queue(batch, _buf);
 }

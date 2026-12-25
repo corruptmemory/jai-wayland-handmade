@@ -182,73 +182,13 @@ Xdg_Toplevel_Event :: union kind: Xdg_Toplevel_Event_Kind {
     .WM_CAPABILITIES ,, wm_capabilities: Xdg_Toplevel_Wm_Capabilities_Event;
 }
 
-Xdg_Toplevel_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Set_Parent_Args :: struct {
-    parent: u32;
-}
-
-Xdg_Toplevel_Set_Title_Args :: struct {
-    title: string;
-}
-
-Xdg_Toplevel_Set_App_Id_Args :: struct {
-    app_id: string;
-}
-
-Xdg_Toplevel_Show_Window_Menu_Args :: struct {
-    seat: u32;
-    serial: u32;
-    x: s32;
-    y: s32;
-}
-
-Xdg_Toplevel_Move_Args :: struct {
-    seat: u32;
-    serial: u32;
-}
-
-Xdg_Toplevel_Resize_Args :: struct {
-    seat: u32;
-    serial: u32;
-    edges: u32;
-}
-
-Xdg_Toplevel_Set_Max_Size_Args :: struct {
-    width: s32;
-    height: s32;
-}
-
-Xdg_Toplevel_Set_Min_Size_Args :: struct {
-    width: s32;
-    height: s32;
-}
-
-Xdg_Toplevel_Set_Maximized_Args :: struct {
-}
-
-Xdg_Toplevel_Unset_Maximized_Args :: struct {
-}
-
-Xdg_Toplevel_Set_Fullscreen_Args :: struct {
-    output: u32;
-}
-
-Xdg_Toplevel_Unset_Fullscreen_Args :: struct {
-}
-
-Xdg_Toplevel_Set_Minimized_Args :: struct {
-}
-
-
 // destroy the xdg_toplevel (destructor)
 // This request destroys the role surface and unmaps the surface;
 // see "Unmapping" behavior in interface section for details.
-xdg_toplevel_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DESTROY);
     message_queue(batch, _buf);
 }
@@ -274,10 +214,10 @@ xdg_toplevel_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // The parent toplevel must not be one of the child toplevel's
 // descendants, and the parent must be different from the child toplevel,
 // otherwise the invalid_parent protocol error is raised.
-xdg_toplevel_set_parent :: (batch: *MessageBuilder, object_id: Object_Id, parent: *Xdg_Toplevel) {
+xdg_toplevel_set_parent :: (batch: *MessageBuilder, self: Object_Id, parent: Object_Id) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_PARENT);
     write_u32(_buf.data + 8, parent);
     message_queue(batch, _buf);
@@ -291,7 +231,7 @@ xdg_toplevel_set_parent :: (batch: *MessageBuilder, object_id: Object_Id, parent
 // compositor.
 //
 // The string must be encoded in UTF-8.
-xdg_toplevel_set_title :: (batch: *MessageBuilder, object_id: Object_Id, title: string) {
+xdg_toplevel_set_title :: (batch: *MessageBuilder, self: Object_Id, title: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(title.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -301,7 +241,7 @@ xdg_toplevel_set_title :: (batch: *MessageBuilder, object_id: Object_Id, title: 
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, title);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_SET_TITLE);
@@ -334,7 +274,7 @@ xdg_toplevel_set_title :: (batch: *MessageBuilder, object_id: Object_Id, title: 
 // names and .desktop files.
 //
 // [0] https://standards.freedesktop.org/desktop-entry-spec/
-xdg_toplevel_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id: string) {
+xdg_toplevel_set_app_id :: (batch: *MessageBuilder, self: Object_Id, app_id: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -344,7 +284,7 @@ xdg_toplevel_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, app_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_SET_APP_ID);
@@ -366,10 +306,10 @@ xdg_toplevel_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id
 //
 // This request must be used in response to some sort of user action
 // like a button press, key press, or touch down event.
-xdg_toplevel_show_window_menu :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32, x: s32, y: s32) {
+xdg_toplevel_show_window_menu :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, x: s32, y: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SHOW_WINDOW_MENU);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -395,10 +335,10 @@ xdg_toplevel_show_window_menu :: (batch: *MessageBuilder, object_id: Object_Id, 
 // compositor to visually indicate that the move is taking place, such as
 // updating a pointer cursor, during the move. There is no guarantee
 // that the device focus will return when the move is completed.
-xdg_toplevel_move :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32) {
+xdg_toplevel_move :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_MOVE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -437,10 +377,10 @@ xdg_toplevel_move :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Se
 // for example when dragging the top left corner. The compositor may also
 // use this information to adapt its behavior, e.g. choose an appropriate
 // cursor image.
-xdg_toplevel_resize :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32, edges: u32) {
+xdg_toplevel_resize :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, edges: u32) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_RESIZE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -482,10 +422,10 @@ xdg_toplevel_resize :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_
 // The width and height must be greater than or equal to zero. Using
 // strictly negative values for width or height will result in a
 // invalid_size error.
-xdg_toplevel_set_max_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+xdg_toplevel_set_max_size :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_MAX_SIZE);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
@@ -526,10 +466,10 @@ xdg_toplevel_set_max_size :: (batch: *MessageBuilder, object_id: Object_Id, widt
 // The width and height must be greater than or equal to zero. Using
 // strictly negative values for width and height will result in a
 // invalid_size error.
-xdg_toplevel_set_min_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+xdg_toplevel_set_min_size :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_MIN_SIZE);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
@@ -556,10 +496,10 @@ xdg_toplevel_set_min_size :: (batch: *MessageBuilder, object_id: Object_Id, widt
 // If the surface is in a fullscreen state, this request has no direct
 // effect. It may alter the state the surface is returned to when
 // unmaximized unless overridden by the compositor.
-xdg_toplevel_set_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_set_maximized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_MAXIMIZED);
     message_queue(batch, _buf);
 }
@@ -586,10 +526,10 @@ xdg_toplevel_set_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
 // If the surface is in a fullscreen state, this request has no direct
 // effect. It may alter the state the surface is returned to when
 // unmaximized unless overridden by the compositor.
-xdg_toplevel_unset_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_unset_maximized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_UNSET_MAXIMIZED);
     message_queue(batch, _buf);
 }
@@ -618,10 +558,10 @@ xdg_toplevel_unset_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
 // sure that other screen content not part of the same surface tree (made
 // up of subsurfaces, popups or similarly coupled surfaces) are not
 // visible below the fullscreened surface.
-xdg_toplevel_set_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output) {
+xdg_toplevel_set_fullscreen :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_FULLSCREEN);
     write_u32(_buf.data + 8, output);
     message_queue(batch, _buf);
@@ -645,10 +585,10 @@ xdg_toplevel_set_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id, ou
 //
 // The client must also acknowledge the configure when committing the new
 // content (see ack_configure).
-xdg_toplevel_unset_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_unset_fullscreen :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_UNSET_FULLSCREEN);
     message_queue(batch, _buf);
 }
@@ -662,10 +602,10 @@ xdg_toplevel_unset_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id) 
 // instead use the wl_surface.frame event for this, as this will
 // also work with live previews on windows in Alt-Tab, Expose or
 // similar compositor features.
-xdg_toplevel_set_minimized :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_set_minimized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SET_MINIMIZED);
     message_queue(batch, _buf);
 }

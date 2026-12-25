@@ -77,16 +77,6 @@ Wp_Image_Description_Creator_Icc_V1_Error :: enum u32 {
     OUT_OF_FILE :: 4;
 }
 
-Wp_Image_Description_Creator_Icc_V1_Create_Args :: struct {
-}
-
-Wp_Image_Description_Creator_Icc_V1_Set_Icc_File_Args :: struct {
-    icc_profile: Fd;
-    offset: u32;
-    length: u32;
-}
-
-
 // Create the image description object from ICC data (destructor)
 // Create an image description object based on the ICC information
 // previously set on this object. A compositor must parse the ICC data in
@@ -107,10 +97,10 @@ Wp_Image_Description_Creator_Icc_V1_Set_Icc_File_Args :: struct {
 //
 // The resulting image description object does not allow get_information
 // request.
-wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, object_id: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_CREATE);
     write_u32(_buf.data + 8, image_description);
     message_queue(batch, _buf);
@@ -157,10 +147,10 @@ wp_image_description_creator_icc_v1_create :: (batch: *MessageBuilder, object_id
 //
 // If ICC file has already been set on this object, the protocol error
 // already_set is raised.
-wp_image_description_creator_icc_v1_set_icc_file :: (batch: *MessageBuilder, object_id: Object_Id, icc_profile: Fd, offset: u32, length: u32) {
+wp_image_description_creator_icc_v1_set_icc_file :: (batch: *MessageBuilder, self: Object_Id, icc_profile: Fd, offset: u32, length: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_SET_ICC_FILE);
     message_queue_fd(batch, cast(s32) icc_profile);
     write_u32(_buf.data + 8, offset);

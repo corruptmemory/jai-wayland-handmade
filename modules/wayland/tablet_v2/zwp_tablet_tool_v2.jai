@@ -180,8 +180,8 @@ Zwp_Tablet_Tool_V2_Removed_Event :: struct {
 // proximity in event
 Zwp_Tablet_Tool_V2_Proximity_In_Event :: struct {
     serial: u32;
-    tablet: *Zwp_Tablet_V2;
-    surface: *Wl_Surface;
+    tablet: Object_Id;
+    surface: Object_Id;
 }
 
 // proximity out event
@@ -291,17 +291,6 @@ Zwp_Tablet_Tool_V2_Event :: union kind: Zwp_Tablet_Tool_V2_Event_Kind {
     .FRAME ,, frame: Zwp_Tablet_Tool_V2_Frame_Event;
 }
 
-Zwp_Tablet_Tool_V2_Set_Cursor_Args :: struct {
-    serial: u32;
-    surface: u32;
-    hotspot_x: s32;
-    hotspot_y: s32;
-}
-
-Zwp_Tablet_Tool_V2_Destroy_Args :: struct {
-}
-
-
 // set the tablet tool's surface
 // Sets the surface of the cursor used for this tool on the given
 // tablet. This request only takes effect if the tool is in proximity
@@ -333,10 +322,10 @@ Zwp_Tablet_Tool_V2_Destroy_Args :: struct {
 // zwp_tablet_tool_v2. If the surface already has another role or has
 // previously been used as cursor surface for a different tool, a
 // protocol error is raised.
-zwp_tablet_tool_v2_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
+zwp_tablet_tool_v2_set_cursor :: (batch: *MessageBuilder, self: Object_Id, serial: u32, surface: Object_Id, hotspot_x: s32, hotspot_y: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V2_SET_CURSOR);
     write_u32(_buf.data + 8, serial);
     write_u32(_buf.data + 12, surface);
@@ -347,10 +336,10 @@ zwp_tablet_tool_v2_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, 
 
 // destroy the tool object (destructor)
 // This destroys the client's resource for this tool object.
-zwp_tablet_tool_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_tool_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V2_DESTROY);
     message_queue(batch, _buf);
 }

@@ -40,16 +40,12 @@ Zwp_Text_Input_Manager_V1 :: struct {
 // Request opcodes
 ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT :: 0;
 
-Zwp_Text_Input_Manager_V1_Create_Text_Input_Args :: struct {
-}
-
-
 // create text input
 // Creates a new text_input object.
-zwp_text_input_manager_v1_create_text_input :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+zwp_text_input_manager_v1_create_text_input :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);

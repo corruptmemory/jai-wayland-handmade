@@ -46,21 +46,13 @@ Zwp_Tablet_Manager_V2 :: struct {
 ZWP_TABLET_MANAGER_V2_GET_TABLET_SEAT :: 0;
 ZWP_TABLET_MANAGER_V2_DESTROY :: 1;
 
-Zwp_Tablet_Manager_V2_Get_Tablet_Seat_Args :: struct {
-    seat: u32;
-}
-
-Zwp_Tablet_Manager_V2_Destroy_Args :: struct {
-}
-
-
 // get the tablet seat
 // Get the zwp_tablet_seat_v2 object for the given seat. This object
 // provides access to all graphics tablets in this seat.
-zwp_tablet_manager_v2_get_tablet_seat :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, tablet_seat: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+zwp_tablet_manager_v2_get_tablet_seat :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, tablet_seat: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_MANAGER_V2_GET_TABLET_SEAT);
     write_u32(_buf.data + 8, tablet_seat);
     write_u32(_buf.data + 12, seat);
@@ -71,10 +63,10 @@ zwp_tablet_manager_v2_get_tablet_seat :: (batch: *MessageBuilder, object_id: Obj
 // release the memory for the tablet manager object (destructor)
 // Destroy the zwp_tablet_manager_v2 object. Objects created from this
 // object are unaffected and should be destroyed separately.
-zwp_tablet_manager_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_manager_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_MANAGER_V2_DESTROY);
     message_queue(batch, _buf);
 }

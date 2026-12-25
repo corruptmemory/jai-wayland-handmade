@@ -45,28 +45,16 @@ XDG_ACTIVATION_V1_DESTROY :: 0;
 XDG_ACTIVATION_V1_GET_ACTIVATION_TOKEN :: 1;
 XDG_ACTIVATION_V1_ACTIVATE :: 2;
 
-Xdg_Activation_V1_Destroy_Args :: struct {
-}
-
-Xdg_Activation_V1_Get_Activation_Token_Args :: struct {
-}
-
-Xdg_Activation_V1_Activate_Args :: struct {
-    token: string;
-    surface: u32;
-}
-
-
 // destroy the xdg_activation object (destructor)
 // Notify the compositor that the xdg_activation object will no longer be
 // used.
 //
 // The child objects created via this interface are unaffected and should
 // be destroyed separately.
-xdg_activation_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_activation_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -75,10 +63,10 @@ xdg_activation_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // Creates an xdg_activation_token_v1 object that will provide
 // the initiating client with a unique token for this activation. This
 // token should be offered to the clients to be activated.
-xdg_activation_v1_get_activation_token :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+xdg_activation_v1_get_activation_token :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_V1_GET_ACTIVATION_TOKEN);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -96,7 +84,7 @@ xdg_activation_v1_get_activation_token :: (batch: *MessageBuilder, object_id: Ob
 //
 // Compositors can ignore unknown activation tokens when an invalid
 // token is passed.
-xdg_activation_v1_activate :: (batch: *MessageBuilder, object_id: Object_Id, token: string, surface: *Wl_Surface) {
+xdg_activation_v1_activate :: (batch: *MessageBuilder, self: Object_Id, token: string, surface: Object_Id) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(token.count + 1));
     _msg_size += 4;
@@ -107,10 +95,10 @@ xdg_activation_v1_activate :: (batch: *MessageBuilder, object_id: Object_Id, tok
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, token);
-    write_u32(_buf.data + _offset, surface); _offset += 4;
+        write_u32(_buf.data + _offset, surface); _offset += 4;
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_ACTIVATION_V1_ACTIVATE);
         buf_view.count = _offset;
         message_queue(batch, buf_view);

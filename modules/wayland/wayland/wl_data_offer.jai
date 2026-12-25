@@ -96,28 +96,6 @@ Wl_Data_Offer_Event :: union kind: Wl_Data_Offer_Event_Kind {
     .ACTION ,, action: Wl_Data_Offer_Action_Event;
 }
 
-Wl_Data_Offer_Accept_Args :: struct {
-    serial: u32;
-    mime_type: string; @nullable
-}
-
-Wl_Data_Offer_Receive_Args :: struct {
-    mime_type: string;
-    fd: Fd;
-}
-
-Wl_Data_Offer_Destroy_Args :: struct {
-}
-
-Wl_Data_Offer_Finish_Args :: struct {
-}
-
-Wl_Data_Offer_Set_Actions_Args :: struct {
-    dnd_actions: u32;
-    preferred_action: u32;
-}
-
-
 // accept one of the offered mime types
 // Indicate that the client can accept the given mime type, or
 // NULL for not accepted.
@@ -133,7 +111,7 @@ Wl_Data_Offer_Set_Actions_Args :: struct {
 // will be cancelled and the corresponding drag source will receive
 // wl_data_source.cancelled. Clients may still use this event in
 // conjunction with wl_data_source.action for feedback.
-wl_data_offer_accept :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, mime_type: string) {
+wl_data_offer_accept :: (batch: *MessageBuilder, self: Object_Id, serial: u32, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4;
     if mime_type.count > 0  _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
@@ -145,9 +123,9 @@ wl_data_offer_accept :: (batch: *MessageBuilder, object_id: Object_Id, serial: u
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
-    write_u32(_buf.data + _offset, serial); _offset += 4;
+        write_u32(_buf.data + _offset, serial); _offset += 4;
         _offset += write_nullable_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_ACCEPT);
         buf_view.count = _offset;
@@ -171,7 +149,7 @@ wl_data_offer_accept :: (batch: *MessageBuilder, object_id: Object_Id, serial: u
 // both before and after wl_data_device.drop. Drag-and-drop destination
 // clients may preemptively fetch data or examine it more closely to
 // determine acceptance.
-wl_data_offer_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string, fd: Fd) {
+wl_data_offer_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: string, fd: Fd) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -181,10 +159,10 @@ wl_data_offer_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_typ
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
-    message_queue_fd(batch, cast(s32) fd);
+        message_queue_fd(batch, cast(s32) fd);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_RECEIVE);
         buf_view.count = _offset;
         message_queue(batch, buf_view);
@@ -193,10 +171,10 @@ wl_data_offer_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_typ
 
 // destroy data offer (destructor)
 // Destroy the data offer.
-wl_data_offer_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_data_offer_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_DESTROY);
     message_queue(batch, _buf);
 }
@@ -216,10 +194,10 @@ wl_data_offer_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // If wl_data_offer.finish request is received for a non drag and drop
 // operation, the invalid_finish protocol error is raised.
-wl_data_offer_finish :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_data_offer_finish :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_FINISH);
     message_queue(batch, _buf);
 }
@@ -256,10 +234,10 @@ wl_data_offer_finish :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // This request can only be made on drag-and-drop offers, a protocol error
 // will be raised otherwise.
-wl_data_offer_set_actions :: (batch: *MessageBuilder, object_id: Object_Id, dnd_actions: u32, preferred_action: u32) {
+wl_data_offer_set_actions :: (batch: *MessageBuilder, self: Object_Id, dnd_actions: u32, preferred_action: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_SET_ACTIONS);
     write_u32(_buf.data + 8, dnd_actions);
     write_u32(_buf.data + 12, preferred_action);

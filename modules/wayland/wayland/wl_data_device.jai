@@ -67,16 +67,16 @@ Wl_Data_Device_Error :: enum u32 {
 
 // introduce a new wl_data_offer
 Wl_Data_Device_Data_Offer_Event :: struct {
-    id: *Wl_Data_Offer;
+    id: Object_Id;
 }
 
 // initiate drag-and-drop session
 Wl_Data_Device_Enter_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
     x: Fixed;
     y: Fixed;
-    id: *Wl_Data_Offer;
+    id: Object_Id;
 }
 
 // end drag-and-drop session
@@ -96,7 +96,7 @@ Wl_Data_Device_Drop_Event :: struct {
 
 // advertise new selection
 Wl_Data_Device_Selection_Event :: struct {
-    id: *Wl_Data_Offer;
+    id: Object_Id;
 }
 
 Wl_Data_Device_Event_Kind :: enum u8 {
@@ -116,22 +116,6 @@ Wl_Data_Device_Event :: union kind: Wl_Data_Device_Event_Kind {
     .DROP ,, drop: Wl_Data_Device_Drop_Event;
     .SELECTION ,, selection: Wl_Data_Device_Selection_Event;
 }
-
-Wl_Data_Device_Start_Drag_Args :: struct {
-    source: u32;
-    origin: u32;
-    icon: u32;
-    serial: u32;
-}
-
-Wl_Data_Device_Set_Selection_Args :: struct {
-    source: u32;
-    serial: u32;
-}
-
-Wl_Data_Device_Release_Args :: struct {
-}
-
 
 // start drag-and-drop operation
 // This request asks the compositor to start a drag-and-drop
@@ -163,10 +147,10 @@ Wl_Data_Device_Release_Args :: struct {
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-wl_data_device_start_drag :: (batch: *MessageBuilder, object_id: Object_Id, source: *Wl_Data_Source, origin: *Wl_Surface, icon: *Wl_Surface, serial: u32) {
+wl_data_device_start_drag :: (batch: *MessageBuilder, self: Object_Id, source: Object_Id, origin: Object_Id, icon: Object_Id, serial: u32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_START_DRAG);
     write_u32(_buf.data + 8, source);
     write_u32(_buf.data + 12, origin);
@@ -184,10 +168,10 @@ wl_data_device_start_drag :: (batch: *MessageBuilder, object_id: Object_Id, sour
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-wl_data_device_set_selection :: (batch: *MessageBuilder, object_id: Object_Id, source: *Wl_Data_Source, serial: u32) {
+wl_data_device_set_selection :: (batch: *MessageBuilder, self: Object_Id, source: Object_Id, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_SET_SELECTION);
     write_u32(_buf.data + 8, source);
     write_u32(_buf.data + 12, serial);
@@ -196,10 +180,10 @@ wl_data_device_set_selection :: (batch: *MessageBuilder, object_id: Object_Id, s
 
 // destroy data device (destructor)
 // This request destroys the data device.
-wl_data_device_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_data_device_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_RELEASE);
     message_queue(batch, _buf);
 }

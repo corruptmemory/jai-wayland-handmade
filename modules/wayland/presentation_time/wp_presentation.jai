@@ -72,23 +72,14 @@ Wp_Presentation_Event :: union kind: Wp_Presentation_Event_Kind {
     .CLOCK_ID ,, clock_id: Wp_Presentation_Clock_Id_Event;
 }
 
-Wp_Presentation_Destroy_Args :: struct {
-}
-
-Wp_Presentation_Feedback_Args :: struct {
-    surface: u32;
-    callback: u32;
-}
-
-
 // unbind from the presentation interface (destructor)
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object
 // are not affected.
-wp_presentation_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_presentation_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_DESTROY);
     message_queue(batch, _buf);
 }
@@ -102,13 +93,13 @@ wp_presentation_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // For details on what information is returned, see the
 // presentation_feedback interface.
-wp_presentation_feedback :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, callback: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wp_presentation_feedback :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_FEEDBACK);
-    write_u32(_buf.data + 8, callback);
-    write_u32(_buf.data + 12, surface);
+    write_u32(_buf.data + 8, surface);
+    write_u32(_buf.data + 12, callback);
     message_queue(batch, _buf);
     return callback;
 }

@@ -46,27 +46,13 @@ EXT_IDLE_NOTIFIER_V1_DESTROY :: 0;
 EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION :: 1;
 EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION :: 2;
 
-Ext_Idle_Notifier_V1_Destroy_Args :: struct {
-}
-
-Ext_Idle_Notifier_V1_Get_Idle_Notification_Args :: struct {
-    timeout: u32;
-    seat: u32;
-}
-
-Ext_Idle_Notifier_V1_Get_Input_Idle_Notification_Args :: struct {
-    timeout: u32;
-    seat: u32;
-}
-
-
 // destroy the manager (destructor)
 // Destroy the manager object. All objects created via this interface
 // remain valid.
-ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -80,10 +66,10 @@ ext_idle_notifier_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
-ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, object_id: Object_Id, timeout: u32, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 24;
+ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, self: Object_Id, timeout: u32, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, timeout);
@@ -103,10 +89,10 @@ ext_idle_notifier_v1_get_idle_notification :: (batch: *MessageBuilder, object_id
 //
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
-ext_idle_notifier_v1_get_input_idle_notification :: (batch: *MessageBuilder, object_id: Object_Id, timeout: u32, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 24;
+ext_idle_notifier_v1_get_input_idle_notification :: (batch: *MessageBuilder, self: Object_Id, timeout: u32, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, timeout);

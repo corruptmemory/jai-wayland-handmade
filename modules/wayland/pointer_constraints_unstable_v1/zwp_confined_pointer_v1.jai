@@ -79,21 +79,13 @@ Zwp_Confined_Pointer_V1_Event :: union kind: Zwp_Confined_Pointer_V1_Event_Kind 
     .UNCONFINED ,, unconfined: Zwp_Confined_Pointer_V1_Unconfined_Event;
 }
 
-Zwp_Confined_Pointer_V1_Destroy_Args :: struct {
-}
-
-Zwp_Confined_Pointer_V1_Set_Region_Args :: struct {
-    region: u32;
-}
-
-
 // destroy the confined pointer object (destructor)
 // Destroy the confined pointer object. If applicable, the compositor will
 // unconfine the pointer.
-zwp_confined_pointer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_confined_pointer_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_CONFINED_POINTER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -113,10 +105,10 @@ zwp_confined_pointer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id
 // pointer.
 //
 // For details about the confine region, see wp_confined_pointer.
-zwp_confined_pointer_v1_set_region :: (batch: *MessageBuilder, object_id: Object_Id, region: *Wl_Region) {
+zwp_confined_pointer_v1_set_region :: (batch: *MessageBuilder, self: Object_Id, region: Object_Id) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_CONFINED_POINTER_V1_SET_REGION);
     write_u32(_buf.data + 8, region);
     message_queue(batch, _buf);

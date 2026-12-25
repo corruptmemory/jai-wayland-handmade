@@ -86,13 +86,6 @@ Wl_Display_Event :: union kind: Wl_Display_Event_Kind {
     .DELETE_ID ,, delete_id: Wl_Display_Delete_Id_Event;
 }
 
-Wl_Display_Sync_Args :: struct {
-}
-
-Wl_Display_Get_Registry_Args :: struct {
-}
-
-
 // asynchronous roundtrip
 // The sync request asks the server to emit the 'done' event
 // on the returned wl_callback object.  Since requests are
@@ -105,10 +98,10 @@ Wl_Display_Get_Registry_Args :: struct {
 // attempt to use it after that point.
 //
 // The callback_data passed in the callback is undefined and should be ignored.
-wl_display_sync :: (batch: *MessageBuilder, object_id: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_display_sync :: (batch: *MessageBuilder, self: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_SYNC);
     write_u32(_buf.data + 8, callback);
     message_queue(batch, _buf);
@@ -125,10 +118,10 @@ wl_display_sync :: (batch: *MessageBuilder, object_id: Object_Id, callback: Obje
 // client disconnects, not when the client side proxy is destroyed.
 // Therefore, clients should invoke get_registry as infrequently as
 // possible to avoid wasting memory.
-wl_display_get_registry :: (batch: *MessageBuilder, object_id: Object_Id, registry: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_display_get_registry :: (batch: *MessageBuilder, self: Object_Id, registry: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_GET_REGISTRY);
     write_u32(_buf.data + 8, registry);
     message_queue(batch, _buf);

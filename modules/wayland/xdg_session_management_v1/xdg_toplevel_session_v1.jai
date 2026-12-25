@@ -60,21 +60,13 @@ Xdg_Toplevel_Session_V1_Event :: union kind: Xdg_Toplevel_Session_V1_Event_Kind 
     .RESTORED ,, restored: Xdg_Toplevel_Session_V1_Restored_Event;
 }
 
-Xdg_Toplevel_Session_V1_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Session_V1_Rename_Args :: struct {
-    name: string;
-}
-
-
 // Destroy the object (destructor)
 // Destroy the object. This has no effect over window management of the
 // associated toplevel.
-xdg_toplevel_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_session_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -86,7 +78,7 @@ xdg_toplevel_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id
 //
 // If the xdg_session_v1 already contains a toplevel with the specified name,
 // the 'name_in_use' protocol error will be raised.
-xdg_toplevel_session_v1_rename :: (batch: *MessageBuilder, object_id: Object_Id, name: string) {
+xdg_toplevel_session_v1_rename :: (batch: *MessageBuilder, self: Object_Id, name: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(name.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -96,7 +88,7 @@ xdg_toplevel_session_v1_rename :: (batch: *MessageBuilder, object_id: Object_Id,
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, name);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_RENAME);

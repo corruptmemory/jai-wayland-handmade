@@ -59,18 +59,14 @@ Zxdg_Exported_V1_Event :: union kind: Zxdg_Exported_V1_Event_Kind {
     .HANDLE ,, handle: Zxdg_Exported_V1_Handle_Event;
 }
 
-Zxdg_Exported_V1_Destroy_Args :: struct {
-}
-
-
 // unexport the exported surface (destructor)
 // Revoke the previously exported surface. This invalidates any
 // relationship the importer may have set up using the xdg_imported created
 // given the handle sent via xdg_exported.handle.
-zxdg_exported_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_exported_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTED_V1_DESTROY);
     message_queue(batch, _buf);
 }

@@ -52,17 +52,17 @@ ZWP_TABLET_SEAT_V2_PAD_ADDED :: 2;
 
 // new device notification
 Zwp_Tablet_Seat_V2_Tablet_Added_Event :: struct {
-    id: *Zwp_Tablet_V2;
+    id: Object_Id;
 }
 
 // a new tool has been used with a tablet
 Zwp_Tablet_Seat_V2_Tool_Added_Event :: struct {
-    id: *Zwp_Tablet_Tool_V2;
+    id: Object_Id;
 }
 
 // new pad notification
 Zwp_Tablet_Seat_V2_Pad_Added_Event :: struct {
-    id: *Zwp_Tablet_Pad_V2;
+    id: Object_Id;
 }
 
 Zwp_Tablet_Seat_V2_Event_Kind :: enum u8 {
@@ -77,17 +77,13 @@ Zwp_Tablet_Seat_V2_Event :: union kind: Zwp_Tablet_Seat_V2_Event_Kind {
     .PAD_ADDED ,, pad_added: Zwp_Tablet_Seat_V2_Pad_Added_Event;
 }
 
-Zwp_Tablet_Seat_V2_Destroy_Args :: struct {
-}
-
-
 // release the memory for the tablet seat object (destructor)
 // Destroy the zwp_tablet_seat_v2 object. Objects created from this
 // object are unaffected and should be destroyed separately.
-zwp_tablet_seat_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_seat_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_SEAT_V2_DESTROY);
     message_queue(batch, _buf);
 }

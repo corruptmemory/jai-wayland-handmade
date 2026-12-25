@@ -71,12 +71,12 @@ EXT_WORKSPACE_MANAGER_V1_FINISHED :: 3;
 
 // a workspace group has been created
 Ext_Workspace_Manager_V1_Workspace_Group_Event :: struct {
-    workspace_group: *Ext_Workspace_Group_Handle_V1;
+    workspace_group: Object_Id;
 }
 
 // workspace has been created
 Ext_Workspace_Manager_V1_Workspace_Event :: struct {
-    workspace: *Ext_Workspace_Handle_V1;
+    workspace: Object_Id;
 }
 
 // all information about the workspaces and workspace groups has been sent
@@ -101,13 +101,6 @@ Ext_Workspace_Manager_V1_Event :: union kind: Ext_Workspace_Manager_V1_Event_Kin
     .FINISHED ,, finished: Ext_Workspace_Manager_V1_Finished_Event;
 }
 
-Ext_Workspace_Manager_V1_Commit_Args :: struct {
-}
-
-Ext_Workspace_Manager_V1_Stop_Args :: struct {
-}
-
-
 // all requests about the workspaces have been sent
 // The client must send this request after it has finished sending other
 // requests. The compositor must process a series of requests preceding a
@@ -117,10 +110,10 @@ Ext_Workspace_Manager_V1_Stop_Args :: struct {
 // even if they happen via multiple events, and even if they involve
 // multiple ext_workspace_handle_v1 objects, for example, deactivating one
 // workspace and activating another.
-ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_COMMIT);
     message_queue(batch, _buf);
 }
@@ -133,10 +126,10 @@ ext_workspace_manager_v1_commit :: (batch: *MessageBuilder, object_id: Object_Id
 //
 // The client must not send any requests after this one, doing so will raise a wl_display
 // invalid_object error.
-ext_workspace_manager_v1_stop :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_workspace_manager_v1_stop :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_STOP);
     message_queue(batch, _buf);
 }

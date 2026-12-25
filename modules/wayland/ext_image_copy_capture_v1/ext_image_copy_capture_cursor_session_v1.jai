@@ -88,23 +88,16 @@ Ext_Image_Copy_Capture_Cursor_Session_V1_Event :: union kind: Ext_Image_Copy_Cap
     .HOTSPOT ,, hotspot: Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event;
 }
 
-Ext_Image_Copy_Capture_Cursor_Session_V1_Destroy_Args :: struct {
-}
-
-Ext_Image_Copy_Capture_Cursor_Session_V1_Get_Capture_Session_Args :: struct {
-}
-
-
 // delete this object (destructor)
 // Destroys the session. This request can be sent at any time by the
 // client.
 //
 // This request doesn't affect ext_image_copy_capture_frame_v1 objects created by
 // this object.
-ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -117,10 +110,10 @@ ext_image_copy_capture_cursor_session_v1_destroy :: (batch: *MessageBuilder, obj
 //
 // This request must not be sent more than once, or else the
 // duplicate_session protocol error is raised.
-ext_image_copy_capture_cursor_session_v1_get_capture_session :: (batch: *MessageBuilder, object_id: Object_Id, session: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+ext_image_copy_capture_cursor_session_v1_get_capture_session :: (batch: *MessageBuilder, self: Object_Id, session: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_GET_CAPTURE_SESSION);
     write_u32(_buf.data + 8, session);
     message_queue(batch, _buf);

@@ -53,21 +53,13 @@ Wp_Content_Type_Manager_V1_Error :: enum u32 {
     ALREADY_CONSTRUCTED :: 0;
 }
 
-Wp_Content_Type_Manager_V1_Destroy_Args :: struct {
-}
-
-Wp_Content_Type_Manager_V1_Get_Surface_Content_Type_Args :: struct {
-    surface: u32;
-}
-
-
 // destroy the content type manager object (destructor)
 // Destroy the content type manager. This doesn't destroy objects created
 // with the manager.
-wp_content_type_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_content_type_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -77,10 +69,10 @@ wp_content_type_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object
 //
 // Creating a wp_content_type_v1 from a wl_surface which already has one
 // attached is a client error: already_constructed.
-wp_content_type_manager_v1_get_surface_content_type :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wp_content_type_manager_v1_get_surface_content_type :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_MANAGER_V1_GET_SURFACE_CONTENT_TYPE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

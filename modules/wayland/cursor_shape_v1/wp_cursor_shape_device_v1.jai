@@ -133,23 +133,14 @@ Wp_Cursor_Shape_Device_V1_Error :: enum u32 {
     INVALID_SHAPE :: 1;
 }
 
-Wp_Cursor_Shape_Device_V1_Destroy_Args :: struct {
-}
-
-Wp_Cursor_Shape_Device_V1_Set_Shape_Args :: struct {
-    serial: u32;
-    shape: u32;
-}
-
-
 // destroy the cursor shape device (destructor)
 // Destroy the cursor shape device.
 //
 // The device cursor shape remains unchanged.
-wp_cursor_shape_device_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_cursor_shape_device_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_DEVICE_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -173,10 +164,10 @@ wp_cursor_shape_device_v1_destroy :: (batch: *MessageBuilder, object_id: Object_
 // The serial parameter must match the latest wl_pointer.enter or
 // zwp_tablet_tool_v2.proximity_in serial number sent to the client.
 // Otherwise the request will be ignored.
-wp_cursor_shape_device_v1_set_shape :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, shape: u32) {
+wp_cursor_shape_device_v1_set_shape :: (batch: *MessageBuilder, self: Object_Id, serial: u32, shape: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_DEVICE_V1_SET_SHAPE);
     write_u32(_buf.data + 8, serial);
     write_u32(_buf.data + 12, shape);

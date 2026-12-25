@@ -110,63 +110,6 @@ Wp_Image_Description_Creator_Params_V1_Error :: enum u32 {
     INVALID_LUMINANCE :: 5;
 }
 
-Wp_Image_Description_Creator_Params_V1_Create_Args :: struct {
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Tf_Named_Args :: struct {
-    tf: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Tf_Power_Args :: struct {
-    eexp: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Primaries_Named_Args :: struct {
-    primaries: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Primaries_Args :: struct {
-    r_x: s32;
-    r_y: s32;
-    g_x: s32;
-    g_y: s32;
-    b_x: s32;
-    b_y: s32;
-    w_x: s32;
-    w_y: s32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Luminances_Args :: struct {
-    min_lum: u32;
-    max_lum: u32;
-    reference_lum: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Mastering_Display_Primaries_Args :: struct {
-    r_x: s32;
-    r_y: s32;
-    g_x: s32;
-    g_y: s32;
-    b_x: s32;
-    b_y: s32;
-    w_x: s32;
-    w_y: s32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Mastering_Luminance_Args :: struct {
-    min_lum: u32;
-    max_lum: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Max_Cll_Args :: struct {
-    max_cll: u32;
-}
-
-Wp_Image_Description_Creator_Params_V1_Set_Max_Fall_Args :: struct {
-    max_fall: u32;
-}
-
-
 // Create the image description object using params (destructor)
 // Create an image description object based on the parameters previously
 // set on this object.
@@ -198,10 +141,10 @@ Wp_Image_Description_Creator_Params_V1_Set_Max_Fall_Args :: struct {
 //
 // The resulting image description object does not allow get_information
 // request.
-wp_image_description_creator_params_v1_create :: (batch: *MessageBuilder, object_id: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wp_image_description_creator_params_v1_create :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_CREATE);
     write_u32(_buf.data + 8, image_description);
     message_queue(batch, _buf);
@@ -221,10 +164,10 @@ wp_image_description_creator_params_v1_create :: (batch: *MessageBuilder, object
 //
 // If transfer characteristic has already been set on this object, the
 // protocol error already_set is raised.
-wp_image_description_creator_params_v1_set_tf_named :: (batch: *MessageBuilder, object_id: Object_Id, tf: u32) {
+wp_image_description_creator_params_v1_set_tf_named :: (batch: *MessageBuilder, self: Object_Id, tf: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_TF_NAMED);
     write_u32(_buf.data + 8, tf);
     message_queue(batch, _buf);
@@ -249,10 +192,10 @@ wp_image_description_creator_params_v1_set_tf_named :: (batch: *MessageBuilder, 
 // This request can be used when the compositor advertises
 // wp_color_manager_v1.feature.set_tf_power. Otherwise this request raises
 // the protocol error unsupported_feature.
-wp_image_description_creator_params_v1_set_tf_power :: (batch: *MessageBuilder, object_id: Object_Id, eexp: u32) {
+wp_image_description_creator_params_v1_set_tf_power :: (batch: *MessageBuilder, self: Object_Id, eexp: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_TF_POWER);
     write_u32(_buf.data + 8, eexp);
     message_queue(batch, _buf);
@@ -269,10 +212,10 @@ wp_image_description_creator_params_v1_set_tf_power :: (batch: *MessageBuilder, 
 //
 // If primaries have already been set on this object, the protocol error
 // already_set is raised.
-wp_image_description_creator_params_v1_set_primaries_named :: (batch: *MessageBuilder, object_id: Object_Id, primaries: u32) {
+wp_image_description_creator_params_v1_set_primaries_named :: (batch: *MessageBuilder, self: Object_Id, primaries: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_PRIMARIES_NAMED);
     write_u32(_buf.data + 8, primaries);
     message_queue(batch, _buf);
@@ -292,10 +235,10 @@ wp_image_description_creator_params_v1_set_primaries_named :: (batch: *MessageBu
 // This request can be used if the compositor advertises
 // wp_color_manager_v1.feature.set_primaries. Otherwise this request raises
 // the protocol error unsupported_feature.
-wp_image_description_creator_params_v1_set_primaries :: (batch: *MessageBuilder, object_id: Object_Id, r_x: s32, r_y: s32, g_x: s32, g_y: s32, b_x: s32, b_y: s32, w_x: s32, w_y: s32) {
+wp_image_description_creator_params_v1_set_primaries :: (batch: *MessageBuilder, self: Object_Id, r_x: s32, r_y: s32, g_x: s32, g_y: s32, b_x: s32, b_y: s32, w_x: s32, w_y: s32) {
     MSG_SIZE :: 40;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_PRIMARIES);
     write_s32(_buf.data + 8, r_x);
     write_s32(_buf.data + 12, r_y);
@@ -358,10 +301,10 @@ wp_image_description_creator_params_v1_set_primaries :: (batch: *MessageBuilder,
 // This request can be used if the compositor advertises
 // wp_color_manager_v1.feature.set_luminances. Otherwise this request
 // raises the protocol error unsupported_feature.
-wp_image_description_creator_params_v1_set_luminances :: (batch: *MessageBuilder, object_id: Object_Id, min_lum: u32, max_lum: u32, reference_lum: u32) {
+wp_image_description_creator_params_v1_set_luminances :: (batch: *MessageBuilder, self: Object_Id, min_lum: u32, max_lum: u32, reference_lum: u32) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_LUMINANCES);
     write_u32(_buf.data + 8, min_lum);
     write_u32(_buf.data + 12, max_lum);
@@ -416,10 +359,10 @@ wp_image_description_creator_params_v1_set_luminances :: (batch: *MessageBuilder
 // compositor does not support it, the result is implementation defined.
 // Compositors are recommended to detect this case and fail the image
 // description gracefully, but it may as well result in color artifacts.
-wp_image_description_creator_params_v1_set_mastering_display_primaries :: (batch: *MessageBuilder, object_id: Object_Id, r_x: s32, r_y: s32, g_x: s32, g_y: s32, b_x: s32, b_y: s32, w_x: s32, w_y: s32) {
+wp_image_description_creator_params_v1_set_mastering_display_primaries :: (batch: *MessageBuilder, self: Object_Id, r_x: s32, r_y: s32, g_x: s32, g_y: s32, b_x: s32, b_y: s32, w_x: s32, w_y: s32) {
     MSG_SIZE :: 40;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_MASTERING_DISPLAY_PRIMARIES);
     write_s32(_buf.data + 8, r_x);
     write_s32(_buf.data + 12, r_y);
@@ -466,10 +409,10 @@ wp_image_description_creator_params_v1_set_mastering_display_primaries :: (batch
 // compositor does not support it, the result is implementation defined.
 // Compositors are recommended to detect this case and fail the image
 // description gracefully, but it may as well result in color artifacts.
-wp_image_description_creator_params_v1_set_mastering_luminance :: (batch: *MessageBuilder, object_id: Object_Id, min_lum: u32, max_lum: u32) {
+wp_image_description_creator_params_v1_set_mastering_luminance :: (batch: *MessageBuilder, self: Object_Id, min_lum: u32, max_lum: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_MASTERING_LUMINANCE);
     write_u32(_buf.data + 8, min_lum);
     write_u32(_buf.data + 12, max_lum);
@@ -480,10 +423,10 @@ wp_image_description_creator_params_v1_set_mastering_luminance :: (batch: *Messa
 // Sets the maximum content light level (max_cll) as defined by CTA-861-H.
 //
 // max_cll is undefined by default.
-wp_image_description_creator_params_v1_set_max_cll :: (batch: *MessageBuilder, object_id: Object_Id, max_cll: u32) {
+wp_image_description_creator_params_v1_set_max_cll :: (batch: *MessageBuilder, self: Object_Id, max_cll: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_MAX_CLL);
     write_u32(_buf.data + 8, max_cll);
     message_queue(batch, _buf);
@@ -494,10 +437,10 @@ wp_image_description_creator_params_v1_set_max_cll :: (batch: *MessageBuilder, o
 // CTA-861-H.
 //
 // max_fall is undefined by default.
-wp_image_description_creator_params_v1_set_max_fall :: (batch: *MessageBuilder, object_id: Object_Id, max_fall: u32) {
+wp_image_description_creator_params_v1_set_max_fall :: (batch: *MessageBuilder, self: Object_Id, max_fall: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_SET_MAX_FALL);
     write_u32(_buf.data + 8, max_fall);
     message_queue(batch, _buf);

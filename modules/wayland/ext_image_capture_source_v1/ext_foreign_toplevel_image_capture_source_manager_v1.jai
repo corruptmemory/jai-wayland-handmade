@@ -43,21 +43,13 @@ Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1 :: struct {
 EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE :: 0;
 EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 
-Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1_Create_Source_Args :: struct {
-    toplevel_handle: u32;
-}
-
-Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1_Destroy_Args :: struct {
-}
-
-
 // create source object for foreign toplevel
 // Creates a source object for a foreign toplevel handle. Images captured
 // from this source will show the same content as the toplevel.
-ext_foreign_toplevel_image_capture_source_manager_v1_create_source :: (batch: *MessageBuilder, object_id: Object_Id, toplevel_handle: *Ext_Foreign_Toplevel_Handle_V1, source: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+ext_foreign_toplevel_image_capture_source_manager_v1_create_source :: (batch: *MessageBuilder, self: Object_Id, toplevel_handle: Object_Id, source: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE);
     write_u32(_buf.data + 8, source);
     write_u32(_buf.data + 12, toplevel_handle);
@@ -69,10 +61,10 @@ ext_foreign_toplevel_image_capture_source_manager_v1_create_source :: (batch: *M
 // Destroys the manager. This request may be sent at any time by the client
 // and objects created by the manager will remain valid after its
 // destruction.
-ext_foreign_toplevel_image_capture_source_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_foreign_toplevel_image_capture_source_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }

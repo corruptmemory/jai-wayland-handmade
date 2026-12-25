@@ -42,21 +42,13 @@ Zxdg_Exporter_V1 :: struct {
 ZXDG_EXPORTER_V1_DESTROY :: 0;
 ZXDG_EXPORTER_V1_EXPORT :: 1;
 
-Zxdg_Exporter_V1_Destroy_Args :: struct {
-}
-
-Zxdg_Exporter_V1_Export_Args :: struct {
-    surface: u32;
-}
-
-
 // destroy the xdg_exporter object (destructor)
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.
-zxdg_exporter_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_exporter_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -70,10 +62,10 @@ zxdg_exporter_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // A surface may be exported multiple times, and each exported handle may
 // be used to create an xdg_imported multiple times. Only xdg_surface
 // surfaces may be exported.
-zxdg_exporter_v1_export :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+zxdg_exporter_v1_export :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V1_EXPORT);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

@@ -172,17 +172,13 @@ Wl_Output_Event :: union kind: Wl_Output_Event_Kind {
     .DESCRIPTION ,, description: Wl_Output_Description_Event;
 }
 
-Wl_Output_Release_Args :: struct {
-}
-
-
 // release the output object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.
-wl_output_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_output_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_OUTPUT_RELEASE);
     message_queue(batch, _buf);
 }

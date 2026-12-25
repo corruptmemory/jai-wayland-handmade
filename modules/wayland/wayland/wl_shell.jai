@@ -57,21 +57,16 @@ Wl_Shell_Error :: enum u32 {
     ROLE :: 0;
 }
 
-Wl_Shell_Get_Shell_Surface_Args :: struct {
-    surface: u32;
-}
-
-
 // create a shell surface from a surface
 // Create a shell surface for an existing surface. This gives
 // the wl_surface the role of a shell surface. If the wl_surface
 // already has another role, it raises a protocol error.
 //
 // Only one shell surface can be associated with a given surface.
-wl_shell_get_shell_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wl_shell_get_shell_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_GET_SHELL_SURFACE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

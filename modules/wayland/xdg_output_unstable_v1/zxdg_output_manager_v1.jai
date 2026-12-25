@@ -41,33 +41,25 @@ Zxdg_Output_Manager_V1 :: struct {
 ZXDG_OUTPUT_MANAGER_V1_DESTROY :: 0;
 ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT :: 1;
 
-Zxdg_Output_Manager_V1_Destroy_Args :: struct {
-}
-
-Zxdg_Output_Manager_V1_Get_Xdg_Output_Args :: struct {
-    output: u32;
-}
-
-
 // destroy the xdg_output_manager object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output_manager object anymore.
 //
 // Any objects already created through this instance are not affected.
-zxdg_output_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_output_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
 
 // create an xdg output from a wl_output
 // This creates a new xdg_output object for the given wl_output.
-zxdg_output_manager_v1_get_xdg_output :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+zxdg_output_manager_v1_get_xdg_output :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, output);

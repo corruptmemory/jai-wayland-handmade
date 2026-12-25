@@ -52,27 +52,13 @@ XDG_TOPLEVEL_TAG_MANAGER_V1_DESTROY :: 0;
 XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_TAG :: 1;
 XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_DESCRIPTION :: 2;
 
-Xdg_Toplevel_Tag_Manager_V1_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Tag_Manager_V1_Set_Toplevel_Tag_Args :: struct {
-    toplevel: u32;
-    tag: string;
-}
-
-Xdg_Toplevel_Tag_Manager_V1_Set_Toplevel_Description_Args :: struct {
-    toplevel: u32;
-    description: string;
-}
-
-
 // destroy toplevel tag object (destructor)
 // Destroy this toplevel tag manager object. This request has no other
 // effects.
-xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -92,7 +78,7 @@ xdg_toplevel_tag_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Objec
 // The client should set the tag as part of the initial commit on the
 // associated toplevel, but it may set it at any time afterwards as well,
 // for example if the purpose of the toplevel changes.
-xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, tag: string) {
+xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, self: Object_Id, toplevel: Object_Id, tag: string) {
     _msg_size: u32 = 8;
     _msg_size += 4;
     _msg_size += 4 + align4(cast(u32)(tag.count + 1));
@@ -103,9 +89,9 @@ xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, object_
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
-    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        write_u32(_buf.data + _offset, toplevel); _offset += 4;
         _offset += write_string(_buf.data + _offset, tag);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_TAG);
         buf_view.count = _offset;
@@ -122,7 +108,7 @@ xdg_toplevel_tag_manager_v1_set_toplevel_tag :: (batch: *MessageBuilder, object_
 // The client should set the description as part of the initial commit on
 // the associated toplevel, but it may set it at any time afterwards as
 // well, for example if the purpose of the toplevel changes.
-xdg_toplevel_tag_manager_v1_set_toplevel_description :: (batch: *MessageBuilder, object_id: Object_Id, toplevel: *Xdg_Toplevel, description: string) {
+xdg_toplevel_tag_manager_v1_set_toplevel_description :: (batch: *MessageBuilder, self: Object_Id, toplevel: Object_Id, description: string) {
     _msg_size: u32 = 8;
     _msg_size += 4;
     _msg_size += 4 + align4(cast(u32)(description.count + 1));
@@ -133,9 +119,9 @@ xdg_toplevel_tag_manager_v1_set_toplevel_description :: (batch: *MessageBuilder,
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
-    write_u32(_buf.data + _offset, toplevel); _offset += 4;
+        write_u32(_buf.data + _offset, toplevel); _offset += 4;
         _offset += write_string(_buf.data + _offset, description);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_DESCRIPTION);
         buf_view.count = _offset;

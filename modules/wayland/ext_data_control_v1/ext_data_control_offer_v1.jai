@@ -64,15 +64,6 @@ Ext_Data_Control_Offer_V1_Event :: union kind: Ext_Data_Control_Offer_V1_Event_K
     .OFFER ,, offer: Ext_Data_Control_Offer_V1_Offer_Event;
 }
 
-Ext_Data_Control_Offer_V1_Receive_Args :: struct {
-    mime_type: string;
-    fd: Fd;
-}
-
-Ext_Data_Control_Offer_V1_Destroy_Args :: struct {
-}
-
-
 // request that the data is transferred
 // To transfer the offered data, the client issues this request and
 // indicates the MIME type it wants to receive. The transfer happens
@@ -84,7 +75,7 @@ Ext_Data_Control_Offer_V1_Destroy_Args :: struct {
 // then closes its end, at which point the transfer is complete.
 //
 // This request may happen multiple times for different MIME types.
-ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string, fd: Fd) {
+ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: string, fd: Fd) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -94,10 +85,10 @@ ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
-    message_queue_fd(batch, cast(s32) fd);
+        message_queue_fd(batch, cast(s32) fd);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_DATA_CONTROL_OFFER_V1_RECEIVE);
         buf_view.count = _offset;
         message_queue(batch, buf_view);
@@ -106,10 +97,10 @@ ext_data_control_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_
 
 // destroy this offer (destructor)
 // Destroys the data offer object.
-ext_data_control_offer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_data_control_offer_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_OFFER_V1_DESTROY);
     message_queue(batch, _buf);
 }

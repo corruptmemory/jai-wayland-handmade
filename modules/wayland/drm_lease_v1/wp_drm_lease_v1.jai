@@ -72,10 +72,6 @@ Wp_Drm_Lease_V1_Event :: union kind: Wp_Drm_Lease_V1_Event_Kind {
     .FINISHED ,, finished: Wp_Drm_Lease_V1_Finished_Event;
 }
 
-Wp_Drm_Lease_V1_Destroy_Args :: struct {
-}
-
-
 // destroys the lease object (destructor)
 // The client should send this to indicate that it no longer wishes to use
 // this lease. The compositor should use drmModeRevokeLease on the
@@ -84,10 +80,10 @@ Wp_Drm_Lease_V1_Destroy_Args :: struct {
 // Upon destruction, the compositor should advertise the connector for
 // leasing again by sending the connector event through the
 // wp_drm_lease_device_v1 interface.
-wp_drm_lease_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_drm_lease_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_V1_DESTROY);
     message_queue(batch, _buf);
 }

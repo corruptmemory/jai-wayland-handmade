@@ -41,21 +41,12 @@ Zwp_Xwayland_Keyboard_Grab_Manager_V1 :: struct {
 ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_DESTROY :: 0;
 ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_GRAB_KEYBOARD :: 1;
 
-Zwp_Xwayland_Keyboard_Grab_Manager_V1_Destroy_Args :: struct {
-}
-
-Zwp_Xwayland_Keyboard_Grab_Manager_V1_Grab_Keyboard_Args :: struct {
-    surface: u32;
-    seat: u32;
-}
-
-
 // destroy the keyboard grab manager (destructor)
 // Destroy the keyboard grab manager.
-zwp_xwayland_keyboard_grab_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_xwayland_keyboard_grab_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -80,10 +71,10 @@ zwp_xwayland_keyboard_grab_manager_v1_destroy :: (batch: *MessageBuilder, object
 // * does not guarantee that events sent to this client are continuous,
 // a compositor may change and reroute keyboard events while the grab
 // is nominally active.
-zwp_xwayland_keyboard_grab_manager_v1_grab_keyboard :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, seat: *Wl_Seat, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 24;
+zwp_xwayland_keyboard_grab_manager_v1_grab_keyboard :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_GRAB_KEYBOARD);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

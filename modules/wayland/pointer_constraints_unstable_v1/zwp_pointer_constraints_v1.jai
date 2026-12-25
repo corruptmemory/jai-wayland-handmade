@@ -72,31 +72,13 @@ Zwp_Pointer_Constraints_V1_Lifetime :: enum u32 {
     PERSISTENT :: 2;
 }
 
-Zwp_Pointer_Constraints_V1_Destroy_Args :: struct {
-}
-
-Zwp_Pointer_Constraints_V1_Lock_Pointer_Args :: struct {
-    surface: u32;
-    pointer: u32;
-    region: u32;
-    lifetime: u32;
-}
-
-Zwp_Pointer_Constraints_V1_Confine_Pointer_Args :: struct {
-    surface: u32;
-    pointer: u32;
-    region: u32;
-    lifetime: u32;
-}
-
-
 // destroy the pointer constraints manager object (destructor)
 // Used by the client to notify the server that it will no longer use this
 // pointer constraints object.
-zwp_pointer_constraints_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_pointer_constraints_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -136,10 +118,10 @@ zwp_pointer_constraints_v1_destroy :: (batch: *MessageBuilder, object_id: Object
 // relative motion events will still be emitted via wp_relative_pointer
 // objects of the same seat. wl_pointer.axis and wl_pointer.button events
 // are unaffected.
-zwp_pointer_constraints_v1_lock_pointer :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, pointer: *Wl_Pointer, region: *Wl_Region, lifetime: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 32;
+zwp_pointer_constraints_v1_lock_pointer :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, pointer: Object_Id, region: Object_Id, lifetime: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 28;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_LOCK_POINTER);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);
@@ -168,10 +150,10 @@ zwp_pointer_constraints_v1_lock_pointer :: (batch: *MessageBuilder, object_id: O
 // to interact with the confinement as well as receive updates about its
 // state. See the the description of wp_confined_pointer for further
 // information.
-zwp_pointer_constraints_v1_confine_pointer :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, pointer: *Wl_Pointer, region: *Wl_Region, lifetime: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 32;
+zwp_pointer_constraints_v1_confine_pointer :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, pointer: Object_Id, region: Object_Id, lifetime: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 28;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_CONFINE_POINTER);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

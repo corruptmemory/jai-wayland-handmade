@@ -67,20 +67,13 @@ Wp_Color_Management_Output_V1_Event :: union kind: Wp_Color_Management_Output_V1
     .IMAGE_DESCRIPTION_CHANGED ,, image_description_changed: Wp_Color_Management_Output_V1_Image_Description_Changed_Event;
 }
 
-Wp_Color_Management_Output_V1_Destroy_Args :: struct {
-}
-
-Wp_Color_Management_Output_V1_Get_Image_Description_Args :: struct {
-}
-
-
 // destroy the color management output (destructor)
 // Destroy the color wp_color_management_output_v1 object. This does not
 // affect any remaining protocol objects.
-wp_color_management_output_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_color_management_output_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_OUTPUT_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -117,10 +110,10 @@ wp_color_management_output_v1_destroy :: (batch: *MessageBuilder, object_id: Obj
 // wp_image_description_v1.failed event with the low_version cause.
 //
 // Otherwise the object shall immediately deliver the ready event.
-wp_color_management_output_v1_get_image_description :: (batch: *MessageBuilder, object_id: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wp_color_management_output_v1_get_image_description :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_OUTPUT_V1_GET_IMAGE_DESCRIPTION);
     write_u32(_buf.data + 8, image_description);
     message_queue(batch, _buf);

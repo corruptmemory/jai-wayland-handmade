@@ -51,16 +51,6 @@ Wp_Fifo_V1_Error :: enum u32 {
     SURFACE_DESTROYED :: 0;
 }
 
-Wp_Fifo_V1_Set_Barrier_Args :: struct {
-}
-
-Wp_Fifo_V1_Wait_Barrier_Args :: struct {
-}
-
-Wp_Fifo_V1_Destroy_Args :: struct {
-}
-
-
 // sets the start point for a fifo constraint
 // When the content update containing the "set_barrier" is applied,
 // it sets a "fifo_barrier" condition on the surface associated with
@@ -76,10 +66,10 @@ Wp_Fifo_V1_Destroy_Args :: struct {
 //
 // Requesting set_barrier after the fifo object's surface is
 // destroyed will generate a "surface_destroyed" error.
-wp_fifo_v1_set_barrier :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_fifo_v1_set_barrier :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_SET_BARRIER);
     message_queue(batch, _buf);
 }
@@ -105,10 +95,10 @@ wp_fifo_v1_set_barrier :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // Requesting "wait_barrier" after the fifo object's surface is
 // destroyed will generate a "surface_destroyed" error.
-wp_fifo_v1_wait_barrier :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_fifo_v1_wait_barrier :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_WAIT_BARRIER);
     message_queue(batch, _buf);
 }
@@ -119,10 +109,10 @@ wp_fifo_v1_wait_barrier :: (batch: *MessageBuilder, object_id: Object_Id) {
 //
 // Surface state changes previously made by this protocol are
 // unaffected by this object's destruction.
-wp_fifo_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_fifo_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_DESTROY);
     message_queue(batch, _buf);
 }

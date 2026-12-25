@@ -130,7 +130,7 @@ Wl_Pointer_Axis_Relative_Direction :: enum u32 {
 // enter event
 Wl_Pointer_Enter_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
     surface_x: Fixed;
     surface_y: Fixed;
 }
@@ -138,7 +138,7 @@ Wl_Pointer_Enter_Event :: struct {
 // leave event
 Wl_Pointer_Leave_Event :: struct {
     serial: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
 }
 
 // pointer motion event
@@ -224,17 +224,6 @@ Wl_Pointer_Event :: union kind: Wl_Pointer_Event_Kind {
     .AXIS_RELATIVE_DIRECTION ,, axis_relative_direction: Wl_Pointer_Axis_Relative_Direction_Event;
 }
 
-Wl_Pointer_Set_Cursor_Args :: struct {
-    serial: u32;
-    surface: u32;
-    hotspot_x: s32;
-    hotspot_y: s32;
-}
-
-Wl_Pointer_Release_Args :: struct {
-}
-
-
 // set the pointer surface
 // Set the pointer surface, i.e., the surface that contains the
 // pointer image (cursor). This request gives the surface the role
@@ -269,10 +258,10 @@ Wl_Pointer_Release_Args :: struct {
 // The serial parameter must match the latest wl_pointer.enter
 // serial number sent to the client. Otherwise the request will be
 // ignored.
-wl_pointer_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32, surface: *Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
+wl_pointer_set_cursor :: (batch: *MessageBuilder, self: Object_Id, serial: u32, surface: Object_Id, hotspot_x: s32, hotspot_y: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_SET_CURSOR);
     write_u32(_buf.data + 8, serial);
     write_u32(_buf.data + 12, surface);
@@ -287,10 +276,10 @@ wl_pointer_set_cursor :: (batch: *MessageBuilder, object_id: Object_Id, serial: 
 //
 // This request destroys the pointer proxy object, so clients must not call
 // wl_pointer_destroy() after using this request.
-wl_pointer_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_pointer_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_RELEASE);
     message_queue(batch, _buf);
 }

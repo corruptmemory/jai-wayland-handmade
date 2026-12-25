@@ -118,74 +118,14 @@ Zxdg_Toplevel_V6_Event :: union kind: Zxdg_Toplevel_V6_Event_Kind {
     .CLOSE ,, close: Zxdg_Toplevel_V6_Close_Event;
 }
 
-Zxdg_Toplevel_V6_Destroy_Args :: struct {
-}
-
-Zxdg_Toplevel_V6_Set_Parent_Args :: struct {
-    parent: u32;
-}
-
-Zxdg_Toplevel_V6_Set_Title_Args :: struct {
-    title: string;
-}
-
-Zxdg_Toplevel_V6_Set_App_Id_Args :: struct {
-    app_id: string;
-}
-
-Zxdg_Toplevel_V6_Show_Window_Menu_Args :: struct {
-    seat: u32;
-    serial: u32;
-    x: s32;
-    y: s32;
-}
-
-Zxdg_Toplevel_V6_Move_Args :: struct {
-    seat: u32;
-    serial: u32;
-}
-
-Zxdg_Toplevel_V6_Resize_Args :: struct {
-    seat: u32;
-    serial: u32;
-    edges: u32;
-}
-
-Zxdg_Toplevel_V6_Set_Max_Size_Args :: struct {
-    width: s32;
-    height: s32;
-}
-
-Zxdg_Toplevel_V6_Set_Min_Size_Args :: struct {
-    width: s32;
-    height: s32;
-}
-
-Zxdg_Toplevel_V6_Set_Maximized_Args :: struct {
-}
-
-Zxdg_Toplevel_V6_Unset_Maximized_Args :: struct {
-}
-
-Zxdg_Toplevel_V6_Set_Fullscreen_Args :: struct {
-    output: u32;
-}
-
-Zxdg_Toplevel_V6_Unset_Fullscreen_Args :: struct {
-}
-
-Zxdg_Toplevel_V6_Set_Minimized_Args :: struct {
-}
-
-
 // destroy the xdg_toplevel (destructor)
 // Unmap and destroy the window. The window will be effectively
 // hidden from the user's point of view, and all state like
 // maximization, fullscreen, and so on, will be lost.
-zxdg_toplevel_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_toplevel_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_DESTROY);
     message_queue(batch, _buf);
 }
@@ -198,10 +138,10 @@ zxdg_toplevel_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // Parent windows should be set on dialogs, toolboxes, or other
 // "auxiliary" surfaces, so that the parent is raised when the dialog
 // is raised.
-zxdg_toplevel_v6_set_parent :: (batch: *MessageBuilder, object_id: Object_Id, parent: *Zxdg_Toplevel_V6) {
+zxdg_toplevel_v6_set_parent :: (batch: *MessageBuilder, self: Object_Id, parent: Object_Id) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_PARENT);
     write_u32(_buf.data + 8, parent);
     message_queue(batch, _buf);
@@ -215,7 +155,7 @@ zxdg_toplevel_v6_set_parent :: (batch: *MessageBuilder, object_id: Object_Id, pa
 // compositor.
 //
 // The string must be encoded in UTF-8.
-zxdg_toplevel_v6_set_title :: (batch: *MessageBuilder, object_id: Object_Id, title: string) {
+zxdg_toplevel_v6_set_title :: (batch: *MessageBuilder, self: Object_Id, title: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(title.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -225,7 +165,7 @@ zxdg_toplevel_v6_set_title :: (batch: *MessageBuilder, object_id: Object_Id, tit
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, title);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_TITLE);
@@ -255,7 +195,7 @@ zxdg_toplevel_v6_set_title :: (batch: *MessageBuilder, object_id: Object_Id, tit
 // names and .desktop files.
 //
 // [0] http://standards.freedesktop.org/desktop-entry-spec/
-zxdg_toplevel_v6_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, app_id: string) {
+zxdg_toplevel_v6_set_app_id :: (batch: *MessageBuilder, self: Object_Id, app_id: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -265,7 +205,7 @@ zxdg_toplevel_v6_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, ap
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, app_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_APP_ID);
@@ -286,10 +226,10 @@ zxdg_toplevel_v6_set_app_id :: (batch: *MessageBuilder, object_id: Object_Id, ap
 //
 // This request must be used in response to some sort of user action
 // like a button press, key press, or touch down event.
-zxdg_toplevel_v6_show_window_menu :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32, x: s32, y: s32) {
+zxdg_toplevel_v6_show_window_menu :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, x: s32, y: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SHOW_WINDOW_MENU);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -315,10 +255,10 @@ zxdg_toplevel_v6_show_window_menu :: (batch: *MessageBuilder, object_id: Object_
 // compositor to visually indicate that the move is taking place, such as
 // updating a pointer cursor, during the move. There is no guarantee
 // that the device focus will return when the move is completed.
-zxdg_toplevel_v6_move :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32) {
+zxdg_toplevel_v6_move :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_MOVE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -356,10 +296,10 @@ zxdg_toplevel_v6_move :: (batch: *MessageBuilder, object_id: Object_Id, seat: *W
 // example when dragging the top left corner. The compositor may also
 // use this information to adapt its behavior, e.g. choose an
 // appropriate cursor image.
-zxdg_toplevel_v6_resize :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32, edges: u32) {
+zxdg_toplevel_v6_resize :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, edges: u32) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_RESIZE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -401,10 +341,10 @@ zxdg_toplevel_v6_resize :: (batch: *MessageBuilder, object_id: Object_Id, seat: 
 // The width and height must be greater than or equal to zero. Using
 // strictly negative values for width and height will result in the
 // zxdg_shell_v6.invalid_surface_state error being raised.
-zxdg_toplevel_v6_set_max_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+zxdg_toplevel_v6_set_max_size :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_MAX_SIZE);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
@@ -445,10 +385,10 @@ zxdg_toplevel_v6_set_max_size :: (batch: *MessageBuilder, object_id: Object_Id, 
 // The width and height must be greater than or equal to zero. Using
 // strictly negative values for width and height will result in the
 // zxdg_shell_v6.invalid_surface_state error being raised.
-zxdg_toplevel_v6_set_min_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+zxdg_toplevel_v6_set_min_size :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_MIN_SIZE);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
@@ -477,10 +417,10 @@ zxdg_toplevel_v6_set_min_size :: (batch: *MessageBuilder, object_id: Object_Id, 
 // configure events to be emitted at any time, meaning trying to
 // match this request to a specific future configure event is
 // futile.
-zxdg_toplevel_v6_set_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_toplevel_v6_set_maximized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_MAXIMIZED);
     message_queue(batch, _buf);
 }
@@ -508,10 +448,10 @@ zxdg_toplevel_v6_set_maximized :: (batch: *MessageBuilder, object_id: Object_Id)
 // configure events to be emitted by the compositor between processing
 // this request and emitting corresponding configure event, so trying
 // to match the request with the event is futile.
-zxdg_toplevel_v6_unset_maximized :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_toplevel_v6_unset_maximized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_UNSET_MAXIMIZED);
     message_queue(batch, _buf);
 }
@@ -526,19 +466,19 @@ zxdg_toplevel_v6_unset_maximized :: (batch: *MessageBuilder, object_id: Object_I
 // If the surface doesn't cover the whole output, the compositor will
 // position the surface in the center of the output and compensate with
 // black borders filling the rest of the output.
-zxdg_toplevel_v6_set_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output) {
+zxdg_toplevel_v6_set_fullscreen :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_FULLSCREEN);
     write_u32(_buf.data + 8, output);
     message_queue(batch, _buf);
 }
 
-zxdg_toplevel_v6_unset_fullscreen :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_toplevel_v6_unset_fullscreen :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_UNSET_FULLSCREEN);
     message_queue(batch, _buf);
 }
@@ -552,10 +492,10 @@ zxdg_toplevel_v6_unset_fullscreen :: (batch: *MessageBuilder, object_id: Object_
 // instead use the wl_surface.frame event for this, as this will
 // also work with live previews on windows in Alt-Tab, Expose or
 // similar compositor features.
-zxdg_toplevel_v6_set_minimized :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_toplevel_v6_set_minimized :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_V6_SET_MINIMIZED);
     message_queue(batch, _buf);
 }

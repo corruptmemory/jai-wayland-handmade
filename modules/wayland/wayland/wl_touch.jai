@@ -64,7 +64,7 @@ WL_TOUCH_ORIENTATION :: 6;
 Wl_Touch_Down_Event :: struct {
     serial: u32;
     time: u32;
-    surface: *Wl_Surface;
+    surface: Object_Id;
     id: s32;
     x: Fixed;
     y: Fixed;
@@ -126,15 +126,11 @@ Wl_Touch_Event :: union kind: Wl_Touch_Event_Kind {
     .ORIENTATION ,, orientation: Wl_Touch_Orientation_Event;
 }
 
-Wl_Touch_Release_Args :: struct {
-}
-
-
 // release the touch object (destructor)
-wl_touch_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_touch_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_TOUCH_RELEASE);
     message_queue(batch, _buf);
 }

@@ -73,19 +73,15 @@ Wl_Buffer_Event :: union kind: Wl_Buffer_Event_Kind {
     .RELEASE ,, release: Wl_Buffer_Release_Event;
 }
 
-Wl_Buffer_Destroy_Args :: struct {
-}
-
-
 // destroy a buffer (destructor)
 // Destroy a buffer. If and how you need to release the backing
 // storage is defined by the buffer factory interface.
 //
 // For possible side-effects to a surface, see wl_surface.attach.
-wl_buffer_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_buffer_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_BUFFER_DESTROY);
     message_queue(batch, _buf);
 }

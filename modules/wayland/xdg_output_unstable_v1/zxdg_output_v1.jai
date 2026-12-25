@@ -97,17 +97,13 @@ Zxdg_Output_V1_Event :: union kind: Zxdg_Output_V1_Event_Kind {
     .DESCRIPTION ,, description: Zxdg_Output_V1_Description_Event;
 }
 
-Zxdg_Output_V1_Destroy_Args :: struct {
-}
-
-
 // destroy the xdg_output object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output object anymore.
-zxdg_output_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_output_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_V1_DESTROY);
     message_queue(batch, _buf);
 }

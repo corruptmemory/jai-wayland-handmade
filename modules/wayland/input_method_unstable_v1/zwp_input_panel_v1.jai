@@ -40,15 +40,10 @@ Zwp_Input_Panel_V1 :: struct {
 // Request opcodes
 ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE :: 0;
 
-Zwp_Input_Panel_V1_Get_Input_Panel_Surface_Args :: struct {
-    surface: u32;
-}
-
-
-zwp_input_panel_v1_get_input_panel_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+zwp_input_panel_v1_get_input_panel_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);

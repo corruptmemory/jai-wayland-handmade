@@ -59,27 +59,14 @@ Xdg_Toplevel_Icon_V1_Error :: enum u32 {
     NO_BUFFER :: 3;
 }
 
-Xdg_Toplevel_Icon_V1_Destroy_Args :: struct {
-}
-
-Xdg_Toplevel_Icon_V1_Set_Name_Args :: struct {
-    icon_name: string;
-}
-
-Xdg_Toplevel_Icon_V1_Add_Buffer_Args :: struct {
-    buffer: u32;
-    scale: s32;
-}
-
-
 // destroy the icon object (destructor)
 // Destroys the 'xdg_toplevel_icon_v1' object.
 // The icon must still remain set on every toplevel it was assigned to,
 // until the toplevel icon is reset explicitly.
-xdg_toplevel_icon_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_toplevel_icon_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -100,7 +87,7 @@ xdg_toplevel_icon_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // via 'set_icon', an 'immutable' error must be raised.
 //
 // [1]: https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html
-xdg_toplevel_icon_v1_set_name :: (batch: *MessageBuilder, object_id: Object_Id, icon_name: string) {
+xdg_toplevel_icon_v1_set_name :: (batch: *MessageBuilder, self: Object_Id, icon_name: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(icon_name.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -110,7 +97,7 @@ xdg_toplevel_icon_v1_set_name :: (batch: *MessageBuilder, object_id: Object_Id, 
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, icon_name);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_SET_NAME);
@@ -144,10 +131,10 @@ xdg_toplevel_icon_v1_set_name :: (batch: *MessageBuilder, object_id: Object_Id, 
 //
 // If this request is made after the icon has been assigned to a toplevel
 // via 'set_icon', an 'immutable' error must be raised.
-xdg_toplevel_icon_v1_add_buffer :: (batch: *MessageBuilder, object_id: Object_Id, buffer: *Wl_Buffer, scale: s32) {
+xdg_toplevel_icon_v1_add_buffer :: (batch: *MessageBuilder, self: Object_Id, buffer: Object_Id, scale: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_ADD_BUFFER);
     write_u32(_buf.data + 8, buffer);
     write_s32(_buf.data + 12, scale);

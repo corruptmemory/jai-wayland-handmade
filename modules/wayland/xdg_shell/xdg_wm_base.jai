@@ -85,31 +85,16 @@ Xdg_Wm_Base_Event :: union kind: Xdg_Wm_Base_Event_Kind {
     .PING ,, ping: Xdg_Wm_Base_Ping_Event;
 }
 
-Xdg_Wm_Base_Destroy_Args :: struct {
-}
-
-Xdg_Wm_Base_Create_Positioner_Args :: struct {
-}
-
-Xdg_Wm_Base_Get_Xdg_Surface_Args :: struct {
-    surface: u32;
-}
-
-Xdg_Wm_Base_Pong_Args :: struct {
-    serial: u32;
-}
-
-
 // destroy xdg_wm_base (destructor)
 // Destroy this xdg_wm_base object.
 //
 // Destroying a bound xdg_wm_base object while there are surfaces
 // still alive created by this xdg_wm_base object instance is illegal
 // and will result in a defunct_surfaces error.
-xdg_wm_base_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_wm_base_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_DESTROY);
     message_queue(batch, _buf);
 }
@@ -118,10 +103,10 @@ xdg_wm_base_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // Create a positioner object. A positioner object is used to position
 // surfaces relative to some parent surface. See the interface description
 // and xdg_surface.get_popup for details.
-xdg_wm_base_create_positioner :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+xdg_wm_base_create_positioner :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_CREATE_POSITIONER);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -142,10 +127,10 @@ xdg_wm_base_create_positioner :: (batch: *MessageBuilder, object_id: Object_Id, 
 //
 // See the documentation of xdg_surface for more details about what an
 // xdg_surface is and how it is used.
-xdg_wm_base_get_xdg_surface :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+xdg_wm_base_get_xdg_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_GET_XDG_SURFACE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);
@@ -157,10 +142,10 @@ xdg_wm_base_get_xdg_surface :: (batch: *MessageBuilder, object_id: Object_Id, su
 // A client must respond to a ping event with a pong request or
 // the client may be deemed unresponsive. See xdg_wm_base.ping
 // and xdg_wm_base.error.unresponsive.
-xdg_wm_base_pong :: (batch: *MessageBuilder, object_id: Object_Id, serial: u32) {
+xdg_wm_base_pong :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_PONG);
     write_u32(_buf.data + 8, serial);
     message_queue(batch, _buf);

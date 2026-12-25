@@ -46,12 +46,12 @@ ZWP_INPUT_METHOD_V1_DEACTIVATE :: 1;
 
 // activate event
 Zwp_Input_Method_V1_Activate_Event :: struct {
-    id: *Zwp_Input_Method_Context_V1;
+    id: Object_Id;
 }
 
 // deactivate event
 Zwp_Input_Method_V1_Deactivate_Event :: struct {
-    context_: *Zwp_Input_Method_Context_V1;
+    context_: Object_Id;
 }
 
 Zwp_Input_Method_V1_Event_Kind :: enum u8 {

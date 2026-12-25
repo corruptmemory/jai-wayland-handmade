@@ -107,25 +107,16 @@ Zxdg_Popup_V6_Event :: union kind: Zxdg_Popup_V6_Event_Kind {
     .POPUP_DONE ,, popup_done: Zxdg_Popup_V6_Popup_Done_Event;
 }
 
-Zxdg_Popup_V6_Destroy_Args :: struct {
-}
-
-Zxdg_Popup_V6_Grab_Args :: struct {
-    seat: u32;
-    serial: u32;
-}
-
-
 // remove xdg_popup interface (destructor)
 // This destroys the popup. Explicitly destroying the xdg_popup
 // object will also dismiss the popup, and unmap the surface.
 //
 // If this xdg_popup is not the "topmost" popup, a protocol error
 // will be sent.
-zxdg_popup_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_popup_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POPUP_V6_DESTROY);
     message_queue(batch, _buf);
 }
@@ -172,10 +163,10 @@ zxdg_popup_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // and touch events for all their surfaces as normal (similar to an
 // "owner-events" grab in X11 parlance), while the top most grabbing popup
 // will always have keyboard focus.
-zxdg_popup_v6_grab :: (batch: *MessageBuilder, object_id: Object_Id, seat: *Wl_Seat, serial: u32) {
+zxdg_popup_v6_grab :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POPUP_V6_GRAB);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);

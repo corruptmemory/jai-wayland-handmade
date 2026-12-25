@@ -110,23 +110,11 @@ Wl_Data_Source_Event :: union kind: Wl_Data_Source_Event_Kind {
     .ACTION ,, action: Wl_Data_Source_Action_Event;
 }
 
-Wl_Data_Source_Offer_Args :: struct {
-    mime_type: string;
-}
-
-Wl_Data_Source_Destroy_Args :: struct {
-}
-
-Wl_Data_Source_Set_Actions_Args :: struct {
-    dnd_actions: u32;
-}
-
-
 // add an offered mime type
 // This request adds a mime type to the set of mime types
 // advertised to targets.  Can be called several times to offer
 // multiple types.
-wl_data_source_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+wl_data_source_offer :: (batch: *MessageBuilder, self: Object_Id, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -136,7 +124,7 @@ wl_data_source_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_SOURCE_OFFER);
@@ -147,10 +135,10 @@ wl_data_source_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type
 
 // destroy the data source (destructor)
 // Destroy the data source.
-wl_data_source_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_data_source_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_SOURCE_DESTROY);
     message_queue(batch, _buf);
 }
@@ -169,10 +157,10 @@ wl_data_source_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // used in drag-and-drop, so it must be performed before
 // wl_data_device.start_drag. Attempting to use the source other than
 // for drag-and-drop will raise a protocol error.
-wl_data_source_set_actions :: (batch: *MessageBuilder, object_id: Object_Id, dnd_actions: u32) {
+wl_data_source_set_actions :: (batch: *MessageBuilder, self: Object_Id, dnd_actions: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_SOURCE_SET_ACTIONS);
     write_u32(_buf.data + 8, dnd_actions);
     message_queue(batch, _buf);

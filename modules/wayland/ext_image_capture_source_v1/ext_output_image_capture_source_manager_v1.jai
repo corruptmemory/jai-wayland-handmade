@@ -42,23 +42,15 @@ Ext_Output_Image_Capture_Source_Manager_V1 :: struct {
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE :: 0;
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 
-Ext_Output_Image_Capture_Source_Manager_V1_Create_Source_Args :: struct {
-    output: u32;
-}
-
-Ext_Output_Image_Capture_Source_Manager_V1_Destroy_Args :: struct {
-}
-
-
 // create source object for output
 // Creates a source object for an output. Images captured from this source
 // will show the same content as the output. Some elements may be omitted,
 // such as cursors and overlays that have been marked as transparent to
 // capturing.
-ext_output_image_capture_source_manager_v1_create_source :: (batch: *MessageBuilder, object_id: Object_Id, output: *Wl_Output, source: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+ext_output_image_capture_source_manager_v1_create_source :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id, source: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE);
     write_u32(_buf.data + 8, source);
     write_u32(_buf.data + 12, output);
@@ -70,10 +62,10 @@ ext_output_image_capture_source_manager_v1_create_source :: (batch: *MessageBuil
 // Destroys the manager. This request may be sent at any time by the client
 // and objects created by the manager will remain valid after its
 // destruction.
-ext_output_image_capture_source_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_output_image_capture_source_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }

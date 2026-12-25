@@ -79,12 +79,12 @@ Zwp_Tablet_Pad_Group_V2_Buttons_Event :: struct {
 
 // ring announced
 Zwp_Tablet_Pad_Group_V2_Ring_Event :: struct {
-    ring: *Zwp_Tablet_Pad_Ring_V2;
+    ring: Object_Id;
 }
 
 // strip announced
 Zwp_Tablet_Pad_Group_V2_Strip_Event :: struct {
-    strip: *Zwp_Tablet_Pad_Strip_V2;
+    strip: Object_Id;
 }
 
 // mode-switch ability announced
@@ -105,7 +105,7 @@ Zwp_Tablet_Pad_Group_V2_Mode_Switch_Event :: struct {
 
 // dial announced
 Zwp_Tablet_Pad_Group_V2_Dial_Event :: struct {
-    dial: *Zwp_Tablet_Pad_Dial_V2;
+    dial: Object_Id;
 }
 
 Zwp_Tablet_Pad_Group_V2_Event_Kind :: enum u8 {
@@ -128,17 +128,13 @@ Zwp_Tablet_Pad_Group_V2_Event :: union kind: Zwp_Tablet_Pad_Group_V2_Event_Kind 
     .DIAL ,, dial: Zwp_Tablet_Pad_Group_V2_Dial_Event;
 }
 
-Zwp_Tablet_Pad_Group_V2_Destroy_Args :: struct {
-}
-
-
 // destroy the pad object (destructor)
 // Destroy the zwp_tablet_pad_group_v2 object. Objects created from this object
 // are unaffected and should be destroyed separately.
-zwp_tablet_pad_group_v2_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_tablet_pad_group_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_GROUP_V2_DESTROY);
     message_queue(batch, _buf);
 }

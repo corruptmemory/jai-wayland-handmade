@@ -93,19 +93,6 @@ Wl_Seat_Event :: union kind: Wl_Seat_Event_Kind {
     .NAME ,, name: Wl_Seat_Name_Event;
 }
 
-Wl_Seat_Get_Pointer_Args :: struct {
-}
-
-Wl_Seat_Get_Keyboard_Args :: struct {
-}
-
-Wl_Seat_Get_Touch_Args :: struct {
-}
-
-Wl_Seat_Release_Args :: struct {
-}
-
-
 // return pointer object
 // The ID provided will be initialized to the wl_pointer interface
 // for this seat.
@@ -115,10 +102,10 @@ Wl_Seat_Release_Args :: struct {
 // It is a protocol violation to issue this request on a seat that has
 // never had the pointer capability. The missing_capability error will
 // be sent in this case.
-wl_seat_get_pointer :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_seat_get_pointer :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_POINTER);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -134,10 +121,10 @@ wl_seat_get_pointer :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Ob
 // It is a protocol violation to issue this request on a seat that has
 // never had the keyboard capability. The missing_capability error will
 // be sent in this case.
-wl_seat_get_keyboard :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_seat_get_keyboard :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_KEYBOARD);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -153,10 +140,10 @@ wl_seat_get_keyboard :: (batch: *MessageBuilder, object_id: Object_Id, new_id: O
 // It is a protocol violation to issue this request on a seat that has
 // never had the touch capability. The missing_capability error will
 // be sent in this case.
-wl_seat_get_touch :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wl_seat_get_touch :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_TOUCH);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -166,10 +153,10 @@ wl_seat_get_touch :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Obje
 // release the seat object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the seat object anymore.
-wl_seat_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_seat_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_RELEASE);
     message_queue(batch, _buf);
 }

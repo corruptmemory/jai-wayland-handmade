@@ -120,45 +120,12 @@ Zxdg_Positioner_V6_Constraint_Adjustment :: enum_flags u32 {
     RESIZE_Y :: 32;
 }
 
-Zxdg_Positioner_V6_Destroy_Args :: struct {
-}
-
-Zxdg_Positioner_V6_Set_Size_Args :: struct {
-    width: s32;
-    height: s32;
-}
-
-Zxdg_Positioner_V6_Set_Anchor_Rect_Args :: struct {
-    x: s32;
-    y: s32;
-    width: s32;
-    height: s32;
-}
-
-Zxdg_Positioner_V6_Set_Anchor_Args :: struct {
-    anchor: u32;
-}
-
-Zxdg_Positioner_V6_Set_Gravity_Args :: struct {
-    gravity: u32;
-}
-
-Zxdg_Positioner_V6_Set_Constraint_Adjustment_Args :: struct {
-    constraint_adjustment: u32;
-}
-
-Zxdg_Positioner_V6_Set_Offset_Args :: struct {
-    x: s32;
-    y: s32;
-}
-
-
 // destroy the xdg_positioner object (destructor)
 // Notify the compositor that the xdg_positioner will no longer be used.
-zxdg_positioner_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zxdg_positioner_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_DESTROY);
     message_queue(batch, _buf);
 }
@@ -169,10 +136,10 @@ zxdg_positioner_v6_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // window geometry. See xdg_surface.set_window_geometry.
 //
 // If a zero or negative size is set the invalid_input error is raised.
-zxdg_positioner_v6_set_size :: (batch: *MessageBuilder, object_id: Object_Id, width: s32, height: s32) {
+zxdg_positioner_v6_set_size :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_SIZE);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
@@ -190,10 +157,10 @@ zxdg_positioner_v6_set_size :: (batch: *MessageBuilder, object_id: Object_Id, wi
 // positioned child's parent surface.
 //
 // If a zero or negative size is set the invalid_input error is raised.
-zxdg_positioner_v6_set_anchor_rect :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+zxdg_positioner_v6_set_anchor_rect :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_ANCHOR_RECT);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
@@ -213,10 +180,10 @@ zxdg_positioner_v6_set_anchor_rect :: (batch: *MessageBuilder, object_id: Object
 //
 // If two parallel anchor edges are specified (e.g. 'left' and 'right'),
 // the invalid_input error is raised.
-zxdg_positioner_v6_set_anchor :: (batch: *MessageBuilder, object_id: Object_Id, anchor: u32) {
+zxdg_positioner_v6_set_anchor :: (batch: *MessageBuilder, self: Object_Id, anchor: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_ANCHOR);
     write_u32(_buf.data + 8, anchor);
     message_queue(batch, _buf);
@@ -232,10 +199,10 @@ zxdg_positioner_v6_set_anchor :: (batch: *MessageBuilder, object_id: Object_Id, 
 //
 // If two parallel gravities are specified (e.g. 'left' and 'right'), the
 // invalid_input error is raised.
-zxdg_positioner_v6_set_gravity :: (batch: *MessageBuilder, object_id: Object_Id, gravity: u32) {
+zxdg_positioner_v6_set_gravity :: (batch: *MessageBuilder, self: Object_Id, gravity: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_GRAVITY);
     write_u32(_buf.data + 8, gravity);
     message_queue(batch, _buf);
@@ -255,10 +222,10 @@ zxdg_positioner_v6_set_gravity :: (batch: *MessageBuilder, object_id: Object_Id,
 // are applied is specified in the corresponding adjustment descriptions.
 //
 // The default adjustment is none.
-zxdg_positioner_v6_set_constraint_adjustment :: (batch: *MessageBuilder, object_id: Object_Id, constraint_adjustment: u32) {
+zxdg_positioner_v6_set_constraint_adjustment :: (batch: *MessageBuilder, self: Object_Id, constraint_adjustment: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_CONSTRAINT_ADJUSTMENT);
     write_u32(_buf.data + 8, constraint_adjustment);
     message_queue(batch, _buf);
@@ -276,10 +243,10 @@ zxdg_positioner_v6_set_constraint_adjustment :: (batch: *MessageBuilder, object_
 // An example use case is placing a popup menu on top of a user interface
 // element, while aligning the user interface element of the parent surface
 // with some user interface element placed somewhere in the popup surface.
-zxdg_positioner_v6_set_offset :: (batch: *MessageBuilder, object_id: Object_Id, x: s32, y: s32) {
+zxdg_positioner_v6_set_offset :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_OFFSET);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);

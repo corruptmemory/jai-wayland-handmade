@@ -50,24 +50,14 @@ XDG_DIALOG_V1_DESTROY :: 0;
 XDG_DIALOG_V1_SET_MODAL :: 1;
 XDG_DIALOG_V1_UNSET_MODAL :: 2;
 
-Xdg_Dialog_V1_Destroy_Args :: struct {
-}
-
-Xdg_Dialog_V1_Set_Modal_Args :: struct {
-}
-
-Xdg_Dialog_V1_Unset_Modal_Args :: struct {
-}
-
-
 // destroy the dialog object (destructor)
 // Destroys the xdg_dialog_v1 object. If this object is destroyed
 // before the related xdg_toplevel, the compositor should unapply its
 // effects.
-xdg_dialog_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_dialog_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -84,10 +74,10 @@ xdg_dialog_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
 // Compositors may choose any policy in event delivery to the parent
 // toplevel, from delivering all events unfiltered to using them for
 // internal consumption.
-xdg_dialog_v1_set_modal :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_dialog_v1_set_modal :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_SET_MODAL);
     message_queue(batch, _buf);
 }
@@ -95,10 +85,10 @@ xdg_dialog_v1_set_modal :: (batch: *MessageBuilder, object_id: Object_Id) {
 // mark dialog as not modal
 // Drops the hint that this dialog has "modal" behavior. See
 // xdg_dialog_v1.set_modal for more details.
-xdg_dialog_v1_unset_modal :: (batch: *MessageBuilder, object_id: Object_Id) {
+xdg_dialog_v1_unset_modal :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_UNSET_MODAL);
     message_queue(batch, _buf);
 }

@@ -61,15 +61,6 @@ Zwp_Primary_Selection_Offer_V1_Event :: union kind: Zwp_Primary_Selection_Offer_
     .OFFER ,, offer: Zwp_Primary_Selection_Offer_V1_Offer_Event;
 }
 
-Zwp_Primary_Selection_Offer_V1_Receive_Args :: struct {
-    mime_type: string;
-    fd: Fd;
-}
-
-Zwp_Primary_Selection_Offer_V1_Destroy_Args :: struct {
-}
-
-
 // request that the data is transferred
 // To transfer the contents of the primary selection clipboard, the client
 // issues this request and indicates the mime type that it wants to
@@ -80,7 +71,7 @@ Zwp_Primary_Selection_Offer_V1_Destroy_Args :: struct {
 //
 // The receiving client reads from the read end of the pipe until EOF and
 // closes its end, at which point the transfer is complete.
-zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string, fd: Fd) {
+zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: string, fd: Fd) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -90,10 +81,10 @@ zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, object_id: Ob
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
-    message_queue_fd(batch, cast(s32) fd);
+        message_queue_fd(batch, cast(s32) fd);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE);
         buf_view.count = _offset;
         message_queue(batch, buf_view);
@@ -102,10 +93,10 @@ zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, object_id: Ob
 
 // destroy the primary selection offer (destructor)
 // Destroy the primary selection offer.
-zwp_primary_selection_offer_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+zwp_primary_selection_offer_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY);
     message_queue(batch, _buf);
 }

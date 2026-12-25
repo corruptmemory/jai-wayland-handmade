@@ -77,21 +77,13 @@ Ext_Data_Control_Source_V1_Event :: union kind: Ext_Data_Control_Source_V1_Event
     .CANCELLED ,, cancelled: Ext_Data_Control_Source_V1_Cancelled_Event;
 }
 
-Ext_Data_Control_Source_V1_Offer_Args :: struct {
-    mime_type: string;
-}
-
-Ext_Data_Control_Source_V1_Destroy_Args :: struct {
-}
-
-
 // add an offered MIME type
 // This request adds a MIME type to the set of MIME types advertised to
 // targets. Can be called several times to offer multiple types.
 //
 // Calling this after ext_data_control_device.set_selection is a protocol
 // error.
-ext_data_control_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_Id, mime_type: string) {
+ext_data_control_source_v1_offer :: (batch: *MessageBuilder, self: Object_Id, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -101,7 +93,7 @@ ext_data_control_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_I
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, object_id);
+        write_u32(_buf.data, self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_OFFER);
@@ -112,10 +104,10 @@ ext_data_control_source_v1_offer :: (batch: *MessageBuilder, object_id: Object_I
 
 // destroy this source (destructor)
 // Destroys the data source object.
-ext_data_control_source_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+ext_data_control_source_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_DESTROY);
     message_queue(batch, _buf);
 }

@@ -85,7 +85,7 @@ Wp_Drm_Lease_Device_V1_Drm_Fd_Event :: struct {
 
 // advertise connectors available for leases
 Wp_Drm_Lease_Device_V1_Connector_Event :: struct {
-    id: *Wp_Drm_Lease_Connector_V1;
+    id: Object_Id;
 }
 
 // signals grouping of connectors
@@ -110,21 +110,14 @@ Wp_Drm_Lease_Device_V1_Event :: union kind: Wp_Drm_Lease_Device_V1_Event_Kind {
     .RELEASED ,, released: Wp_Drm_Lease_Device_V1_Released_Event;
 }
 
-Wp_Drm_Lease_Device_V1_Create_Lease_Request_Args :: struct {
-}
-
-Wp_Drm_Lease_Device_V1_Release_Args :: struct {
-}
-
-
 // create a lease request object
 // Creates a lease request object.
 //
 // See the documentation for wp_drm_lease_request_v1 for details.
-wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, object_id: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 16;
+wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST);
     write_u32(_buf.data + 8, new_id);
     message_queue(batch, _buf);
@@ -138,10 +131,10 @@ wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, object_i
 // connector events before the released event. The client must not send any
 // requests after this one, doing so will raise a wl_display error.
 // Existing connectors, lease request and leases will not be affected.
-wp_drm_lease_device_v1_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_drm_lease_device_v1_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_RELEASE);
     message_queue(batch, _buf);
 }

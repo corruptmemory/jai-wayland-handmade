@@ -61,25 +61,13 @@ Wp_Color_Management_Surface_V1_Error :: enum u32 {
     INERT :: 2;
 }
 
-Wp_Color_Management_Surface_V1_Destroy_Args :: struct {
-}
-
-Wp_Color_Management_Surface_V1_Set_Image_Description_Args :: struct {
-    image_description: u32;
-    render_intent: u32;
-}
-
-Wp_Color_Management_Surface_V1_Unset_Image_Description_Args :: struct {
-}
-
-
 // destroy the color management interface for a surface (destructor)
 // Destroy the wp_color_management_surface_v1 object and do the same as
 // unset_image_description.
-wp_color_management_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_color_management_surface_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -124,10 +112,10 @@ wp_color_management_surface_v1_destroy :: (batch: *MessageBuilder, object_id: Ob
 // Setting the image description has copy semantics; after this request,
 // the image description can be immediately destroyed without affecting
 // the pending state of the surface.
-wp_color_management_surface_v1_set_image_description :: (batch: *MessageBuilder, object_id: Object_Id, image_description: *Wp_Image_Description_V1, render_intent: u32) {
+wp_color_management_surface_v1_set_image_description :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id, render_intent: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_SET_IMAGE_DESCRIPTION);
     write_u32(_buf.data + 8, image_description);
     write_u32(_buf.data + 12, render_intent);
@@ -141,10 +129,10 @@ wp_color_management_surface_v1_set_image_description :: (batch: *MessageBuilder,
 // set_image_description for how a compositor handles a surface without
 // an image description. This is double-buffered state, see
 // wl_surface.commit.
-wp_color_management_surface_v1_unset_image_description :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_color_management_surface_v1_unset_image_description :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_UNSET_IMAGE_DESCRIPTION);
     message_queue(batch, _buf);
 }

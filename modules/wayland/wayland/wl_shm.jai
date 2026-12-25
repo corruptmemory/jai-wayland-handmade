@@ -330,25 +330,16 @@ Wl_Shm_Event :: union kind: Wl_Shm_Event_Kind {
     .FORMAT ,, format: Wl_Shm_Format_Event;
 }
 
-Wl_Shm_Create_Pool_Args :: struct {
-    fd: Fd;
-    size: s32;
-}
-
-Wl_Shm_Release_Args :: struct {
-}
-
-
 // create a shm pool
 // Create a new wl_shm_pool object.
 //
 // The pool can be used to create shared memory based buffer
 // objects.  The server will mmap size bytes of the passed file
 // descriptor, to use as backing memory for the pool.
-wl_shm_create_pool :: (batch: *MessageBuilder, object_id: Object_Id, fd: Fd, size: s32, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wl_shm_create_pool :: (batch: *MessageBuilder, self: Object_Id, fd: Fd, size: s32, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_CREATE_POOL);
     write_u32(_buf.data + 8, new_id);
     message_queue_fd(batch, cast(s32) fd);
@@ -362,10 +353,10 @@ wl_shm_create_pool :: (batch: *MessageBuilder, object_id: Object_Id, fd: Fd, siz
 // use the shm object anymore.
 //
 // Objects created via this interface remain unaffected.
-wl_shm_release :: (batch: *MessageBuilder, object_id: Object_Id) {
+wl_shm_release :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_RELEASE);
     message_queue(batch, _buf);
 }

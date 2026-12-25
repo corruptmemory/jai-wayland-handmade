@@ -46,22 +46,14 @@ Wp_Fractional_Scale_Manager_V1_Error :: enum u32 {
     FRACTIONAL_SCALE_EXISTS :: 0;
 }
 
-Wp_Fractional_Scale_Manager_V1_Destroy_Args :: struct {
-}
-
-Wp_Fractional_Scale_Manager_V1_Get_Fractional_Scale_Args :: struct {
-    surface: u32;
-}
-
-
 // unbind the fractional surface scale interface (destructor)
 // Informs the server that the client will not be using this protocol
 // object anymore. This does not affect any other objects,
 // wp_fractional_scale_v1 objects included.
-wp_fractional_scale_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Object_Id) {
+wp_fractional_scale_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_DESTROY);
     message_queue(batch, _buf);
 }
@@ -71,10 +63,10 @@ wp_fractional_scale_manager_v1_destroy :: (batch: *MessageBuilder, object_id: Ob
 // request fractional scales. If the given wl_surface already has a
 // wp_fractional_scale_v1 object associated, the fractional_scale_exists
 // protocol error is raised.
-wp_fractional_scale_manager_v1_get_fractional_scale :: (batch: *MessageBuilder, object_id: Object_Id, surface: *Wl_Surface, new_id: Object_Id = allocate_id()) -> Object_Id {
-    MSG_SIZE :: 20;
+wp_fractional_scale_manager_v1_get_fractional_scale :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+    MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, object_id);
+    write_u32(_buf.data, self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_GET_FRACTIONAL_SCALE);
     write_u32(_buf.data + 8, new_id);
     write_u32(_buf.data + 12, surface);
