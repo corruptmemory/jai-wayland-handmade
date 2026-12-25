@@ -61,9 +61,7 @@
 // version number in the protocol and interface names are removed and the
 // interface version number is reset.
 //
-Zwp_Text_Input_V1 :: struct {
-    id: u32;
-}
+Zwp_Text_Input_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_TEXT_INPUT_V1_ACTIVATE :: 0;
@@ -184,7 +182,7 @@ Zwp_Text_Input_V1_Text_Direction :: enum u32 {
 
 // enter event
 Zwp_Text_Input_V1_Enter_Event :: struct {
-    surface: Object_Id;
+    surface: Wl_Surface;
 }
 
 // leave event
@@ -299,59 +297,59 @@ Zwp_Text_Input_V1_Event :: union kind: Zwp_Text_Input_V1_Event_Kind {
 // activation. The surface argument is a wl_surface assigned to the
 // text_input object and tracked for focus lost. The enter event
 // is emitted on successful activation.
-zwp_text_input_v1_activate :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, surface: Object_Id) {
+zwp_text_input_v1_activate :: (self: Zwp_Text_Input_V1, seat: Wl_Seat, surface: Wl_Surface) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_ACTIVATE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // request deactivation
 // Requests the text_input object to be deactivated (typically when the
 // text entry lost focus). The seat argument is a wl_seat which was used
 // for activation.
-zwp_text_input_v1_deactivate :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id) {
+zwp_text_input_v1_deactivate :: (self: Zwp_Text_Input_V1, seat: Wl_Seat) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_DEACTIVATE);
     write_u32(_buf.data + 8, seat);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // show input panels
 // Requests input panels (virtual keyboard) to show.
-zwp_text_input_v1_show_input_panel :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_text_input_v1_show_input_panel :: (self: Zwp_Text_Input_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_SHOW_INPUT_PANEL);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // hide input panels
 // Requests input panels (virtual keyboard) to hide.
-zwp_text_input_v1_hide_input_panel :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_text_input_v1_hide_input_panel :: (self: Zwp_Text_Input_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_HIDE_INPUT_PANEL);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // reset
 // Should be called by an editor widget when the input state should be
 // reset, for example after the text was changed outside of the normal
 // input method flow.
-zwp_text_input_v1_reset :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_text_input_v1_reset :: (self: Zwp_Text_Input_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_RESET);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // sets the surrounding text
@@ -360,7 +358,7 @@ zwp_text_input_v1_reset :: (batch: *MessageBuilder, self: Object_Id) {
 // surrounding text. Anchor is the byte offset of the
 // selection anchor within the surrounding text. If there is no selected
 // text anchor, then it is the same as cursor.
-zwp_text_input_v1_set_surrounding_text :: (batch: *MessageBuilder, self: Object_Id, text: string, cursor: u32, anchor: u32) {
+zwp_text_input_v1_set_surrounding_text :: (self: Zwp_Text_Input_V1, text: string, cursor: u32, anchor: u32) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(text.count + 1));
     _msg_size += 4;
@@ -372,14 +370,14 @@ zwp_text_input_v1_set_surrounding_text :: (batch: *MessageBuilder, self: Object_
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, text);
         write_u32(_buf.data + _offset, cursor); _offset += 4;
         write_u32(_buf.data + _offset, anchor); _offset += 4;
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V1_SET_SURROUNDING_TEXT);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
@@ -391,26 +389,26 @@ zwp_text_input_v1_set_surrounding_text :: (batch: *MessageBuilder, self: Object_
 // When no content type is explicitly set, a normal content purpose with
 // default hints (auto completion, auto correction, auto capitalization)
 // should be assumed.
-zwp_text_input_v1_set_content_type :: (batch: *MessageBuilder, self: Object_Id, hint: u32, purpose: u32) {
+zwp_text_input_v1_set_content_type :: (self: Zwp_Text_Input_V1, hint: u32, purpose: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_SET_CONTENT_TYPE);
     write_u32(_buf.data + 8, hint);
     write_u32(_buf.data + 12, purpose);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
-zwp_text_input_v1_set_cursor_rectangle :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+zwp_text_input_v1_set_cursor_rectangle :: (self: Zwp_Text_Input_V1, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_SET_CURSOR_RECTANGLE);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // sets preferred language
@@ -421,7 +419,7 @@ zwp_text_input_v1_set_cursor_rectangle :: (batch: *MessageBuilder, self: Object_
 // It could be used for example in a word processor to indicate the
 // language of the currently edited document or in an instant message
 // application which tracks languages of contacts.
-zwp_text_input_v1_set_preferred_language :: (batch: *MessageBuilder, self: Object_Id, language: string) {
+zwp_text_input_v1_set_preferred_language :: (self: Zwp_Text_Input_V1, language: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(language.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -431,32 +429,32 @@ zwp_text_input_v1_set_preferred_language :: (batch: *MessageBuilder, self: Objec
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, language);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V1_SET_PREFERRED_LANGUAGE);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
-zwp_text_input_v1_commit_state :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
+zwp_text_input_v1_commit_state :: (self: Zwp_Text_Input_V1, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_COMMIT_STATE);
     write_u32(_buf.data + 8, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
-zwp_text_input_v1_invoke_action :: (batch: *MessageBuilder, self: Object_Id, button: u32, index: u32) {
+zwp_text_input_v1_invoke_action :: (self: Zwp_Text_Input_V1, button: u32, index: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V1_INVOKE_ACTION);
     write_u32(_buf.data + 8, button);
     write_u32(_buf.data + 12, index);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_TEXT_INPUT_V1_INTERFACE :: Interface_Descriptor.{

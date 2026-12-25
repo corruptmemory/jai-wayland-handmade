@@ -41,9 +41,7 @@
 // Note, because wl_callback objects are created from multiple independent
 // factory interfaces, the wl_callback interface is frozen at version 1.
 //
-Wl_Callback :: struct {
-    id: u32;
-}
+Wl_Callback :: #type,distinct u32;
 
 // Event opcodes
 WL_CALLBACK_DONE :: 0;

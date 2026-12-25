@@ -38,9 +38,7 @@
 // The core global object.  This is a special singleton object.  It
 // is used for internal Wayland protocol features.
 //
-Wl_Display :: struct {
-    id: u32;
-}
+Wl_Display :: #type,distinct u32;
 
 // Request opcodes
 WL_DISPLAY_SYNC :: 0;
@@ -98,13 +96,13 @@ Wl_Display_Event :: union kind: Wl_Display_Event_Kind {
 // attempt to use it after that point.
 //
 // The callback_data passed in the callback is undefined and should be ignored.
-wl_display_sync :: (batch: *MessageBuilder, self: Object_Id, callback: Object_Id = allocate_id()) -> Object_Id {
+wl_display_sync :: (self: Wl_Display, callback: Wl_Callback = xx allocate_id()) -> Wl_Callback {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_SYNC);
-    write_u32(_buf.data + 8, callback);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx callback);
+    message_queue(*send_builder, _buf);
     return callback;
 }
 
@@ -118,13 +116,13 @@ wl_display_sync :: (batch: *MessageBuilder, self: Object_Id, callback: Object_Id
 // client disconnects, not when the client side proxy is destroyed.
 // Therefore, clients should invoke get_registry as infrequently as
 // possible to avoid wasting memory.
-wl_display_get_registry :: (batch: *MessageBuilder, self: Object_Id, registry: Object_Id = allocate_id()) -> Object_Id {
+wl_display_get_registry :: (self: Wl_Display, registry: Wl_Registry = xx allocate_id()) -> Wl_Registry {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_GET_REGISTRY);
-    write_u32(_buf.data + 8, registry);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx registry);
+    message_queue(*send_builder, _buf);
     return registry;
 }
 

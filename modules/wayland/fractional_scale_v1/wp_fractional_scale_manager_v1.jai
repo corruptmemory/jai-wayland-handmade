@@ -33,9 +33,7 @@
 //
 // A global interface for requesting surfaces to use fractional scales.
 //
-Wp_Fractional_Scale_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Fractional_Scale_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_FRACTIONAL_SCALE_MANAGER_V1_DESTROY :: 0;
@@ -50,12 +48,12 @@ Wp_Fractional_Scale_Manager_V1_Error :: enum u32 {
 // Informs the server that the client will not be using this protocol
 // object anymore. This does not affect any other objects,
 // wp_fractional_scale_v1 objects included.
-wp_fractional_scale_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_fractional_scale_manager_v1_destroy :: (self: Wp_Fractional_Scale_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // extend surface interface for scale information
@@ -63,14 +61,14 @@ wp_fractional_scale_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_
 // request fractional scales. If the given wl_surface already has a
 // wp_fractional_scale_v1 object associated, the fractional_scale_exists
 // protocol error is raised.
-wp_fractional_scale_manager_v1_get_fractional_scale :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_fractional_scale_manager_v1_get_fractional_scale :: (self: Wp_Fractional_Scale_Manager_V1, surface: Wl_Surface, new_id: Wp_Fractional_Scale_V1 = xx allocate_id()) -> Wp_Fractional_Scale_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_GET_FRACTIONAL_SCALE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

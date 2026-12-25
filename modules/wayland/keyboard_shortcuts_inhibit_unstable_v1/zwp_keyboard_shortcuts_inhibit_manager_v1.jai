@@ -33,9 +33,7 @@
 //
 // A global interface used for inhibiting the compositor keyboard shortcuts.
 //
-Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1 :: struct {
-    id: u32;
-}
+Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_DESTROY :: 0;
@@ -48,12 +46,12 @@ Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1_Error :: enum u32 {
 
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Destroy the keyboard shortcuts inhibitor manager.
-zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (self: Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a new keyboard shortcuts inhibitor object
@@ -62,15 +60,15 @@ zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (batch: *MessageBuilder, se
 //
 // If shortcuts are already inhibited for the specified seat and surface,
 // a protocol error "already_inhibited" is raised by the compositor.
-zwp_keyboard_shortcuts_inhibit_manager_v1_inhibit_shortcuts :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_keyboard_shortcuts_inhibit_manager_v1_inhibit_shortcuts :: (self: Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1, surface: Wl_Surface, seat: Wl_Seat, new_id: Zwp_Keyboard_Shortcuts_Inhibitor_V1 = xx allocate_id()) -> Zwp_Keyboard_Shortcuts_Inhibitor_V1 {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_INHIBIT_SHORTCUTS);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
     write_u32(_buf.data + 16, seat);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

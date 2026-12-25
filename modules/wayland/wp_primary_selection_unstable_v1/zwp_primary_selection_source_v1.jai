@@ -35,9 +35,7 @@
 // describe the offered data and respond to requests to transfer the
 // requested contents of the primary selection clipboard.
 //
-Zwp_Primary_Selection_Source_V1 :: struct {
-    id: u32;
-}
+Zwp_Primary_Selection_Source_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_PRIMARY_SELECTION_SOURCE_V1_OFFER :: 0;
@@ -70,7 +68,7 @@ Zwp_Primary_Selection_Source_V1_Event :: union kind: Zwp_Primary_Selection_Sourc
 // add an offered mime type
 // This request adds a mime type to the set of mime types advertised to
 // targets. Can be called several times to offer multiple types.
-zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, self: Object_Id, mime_type: string) {
+zwp_primary_selection_source_v1_offer :: (self: Zwp_Primary_Selection_Source_V1, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -80,23 +78,23 @@ zwp_primary_selection_source_v1_offer :: (batch: *MessageBuilder, self: Object_I
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_OFFER);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
 // destroy the primary selection source (destructor)
 // Destroy the primary selection source.
-zwp_primary_selection_source_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_primary_selection_source_v1_destroy :: (self: Zwp_Primary_Selection_Source_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_SOURCE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_SOURCE_V1_INTERFACE :: Interface_Descriptor.{

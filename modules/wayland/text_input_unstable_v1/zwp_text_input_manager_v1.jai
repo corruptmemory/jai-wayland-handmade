@@ -33,22 +33,20 @@
 //
 // A factory for text_input objects. This object is a global singleton.
 //
-Zwp_Text_Input_Manager_V1 :: struct {
-    id: u32;
-}
+Zwp_Text_Input_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT :: 0;
 
 // create text input
 // Creates a new text_input object.
-zwp_text_input_manager_v1_create_text_input :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_text_input_manager_v1_create_text_input :: (self: Zwp_Text_Input_Manager_V1, new_id: Zwp_Text_Input_V1 = xx allocate_id()) -> Zwp_Text_Input_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

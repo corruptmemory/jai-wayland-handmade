@@ -34,9 +34,7 @@
 // When the transient seat handle is destroyed, the seat itself will also be
 // destroyed.
 //
-Ext_Transient_Seat_V1 :: struct {
-    id: u32;
-}
+Ext_Transient_Seat_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_TRANSIENT_SEAT_V1_DESTROY :: 0;
@@ -67,12 +65,12 @@ Ext_Transient_Seat_V1_Event :: union kind: Ext_Transient_Seat_V1_Event_Kind {
 // destroy transient seat (destructor)
 // When the transient seat object is destroyed by the client, the
 // associated seat created by the compositor is also destroyed.
-ext_transient_seat_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_transient_seat_v1_destroy :: (self: Ext_Transient_Seat_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_TRANSIENT_SEAT_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_TRANSIENT_SEAT_V1_INTERFACE :: Interface_Descriptor.{

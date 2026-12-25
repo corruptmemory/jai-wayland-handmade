@@ -50,9 +50,7 @@
 // corresponding interface version bump. Backward incompatible changes can
 // only be done by creating a new major version of the extension.
 //
-Wp_Security_Context_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Security_Context_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_SECURITY_CONTEXT_MANAGER_V1_DESTROY :: 0;
@@ -68,12 +66,12 @@ Wp_Security_Context_Manager_V1_Error :: enum u32 {
 // destroy the manager object (destructor)
 // Destroy the manager. This doesn't destroy objects created with the
 // manager.
-wp_security_context_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_security_context_manager_v1_destroy :: (self: Wp_Security_Context_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a new security context
@@ -92,15 +90,15 @@ wp_security_context_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_
 //
 // After sending this request, closing listen_fd and close_fd remains the
 // only valid operation on them.
-wp_security_context_manager_v1_create_listener :: (batch: *MessageBuilder, self: Object_Id, listen_fd: Fd, close_fd: Fd, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_security_context_manager_v1_create_listener :: (self: Wp_Security_Context_Manager_V1, listen_fd: Fd, close_fd: Fd, new_id: Wp_Security_Context_V1 = xx allocate_id()) -> Wp_Security_Context_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_MANAGER_V1_CREATE_LISTENER);
-    write_u32(_buf.data + 8, new_id);
-    message_queue_fd(batch, cast(s32) listen_fd);
-    message_queue_fd(batch, cast(s32) close_fd);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue_fd(*send_builder, cast(s32) listen_fd);
+    message_queue_fd(*send_builder, cast(s32) close_fd);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

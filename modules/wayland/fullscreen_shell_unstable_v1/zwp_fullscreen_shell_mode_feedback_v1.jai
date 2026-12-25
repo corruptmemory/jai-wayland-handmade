@@ -33,9 +33,7 @@
 //
 // zwp_fullscreen_shell_mode_feedback_v1
 //
-Zwp_Fullscreen_Shell_Mode_Feedback_V1 :: struct {
-    id: u32;
-}
+Zwp_Fullscreen_Shell_Mode_Feedback_V1 :: #type,distinct u32;
 
 // Event opcodes
 ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_MODE_SUCCESSFUL :: 0;

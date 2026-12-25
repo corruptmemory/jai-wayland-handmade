@@ -45,9 +45,7 @@
 // For desktop-style user interfaces, use xdg_shell. Compositors and clients
 // should not implement this interface.
 //
-Wl_Shell :: struct {
-    id: u32;
-}
+Wl_Shell :: #type,distinct u32;
 
 // Request opcodes
 WL_SHELL_GET_SHELL_SURFACE :: 0;
@@ -63,14 +61,14 @@ Wl_Shell_Error :: enum u32 {
 // already has another role, it raises a protocol error.
 //
 // Only one shell surface can be associated with a given surface.
-wl_shell_get_shell_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wl_shell_get_shell_surface :: (self: Wl_Shell, surface: Wl_Surface, new_id: Wl_Shell_Surface = xx allocate_id()) -> Wl_Shell_Surface {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_GET_SHELL_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

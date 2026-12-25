@@ -85,9 +85,7 @@
 // has not been destroyed, i.e. the client must perform the initial commit
 // again before attaching a buffer.
 //
-Xdg_Surface :: struct {
-    id: u32;
-}
+Xdg_Surface :: #type,distinct u32;
 
 // Request opcodes
 XDG_SURFACE_DESTROY :: 0;
@@ -131,12 +129,12 @@ Xdg_Surface_Event :: union kind: Xdg_Surface_Event_Kind {
 // Destroy the xdg_surface object. An xdg_surface must only be destroyed
 // after its role object has been destroyed, otherwise
 // a defunct_role_object error is raised.
-xdg_surface_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_surface_destroy :: (self: Xdg_Surface) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // assign the xdg_toplevel surface role
@@ -145,13 +143,13 @@ xdg_surface_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // See the documentation of xdg_toplevel for more details about what an
 // xdg_toplevel is and how it is used.
-xdg_surface_get_toplevel :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+xdg_surface_get_toplevel :: (self: Xdg_Surface, new_id: Xdg_Toplevel = xx allocate_id()) -> Xdg_Toplevel {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_GET_TOPLEVEL);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -164,15 +162,15 @@ xdg_surface_get_toplevel :: (batch: *MessageBuilder, self: Object_Id, new_id: Ob
 //
 // See the documentation of xdg_popup for more details about what an
 // xdg_popup is and how it is used.
-xdg_surface_get_popup :: (batch: *MessageBuilder, self: Object_Id, parent: Object_Id, positioner: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+xdg_surface_get_popup :: (self: Xdg_Surface, parent: Xdg_Surface, positioner: Xdg_Positioner, new_id: Xdg_Popup = xx allocate_id()) -> Xdg_Popup {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_GET_POPUP);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, parent);
     write_u32(_buf.data + 16, positioner);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -217,16 +215,16 @@ xdg_surface_get_popup :: (batch: *MessageBuilder, self: Object_Id, parent: Objec
 // The width and height of the effective window geometry must be
 // greater than zero. Setting an invalid size will raise an
 // invalid_size error.
-xdg_surface_set_window_geometry :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+xdg_surface_set_window_geometry :: (self: Xdg_Surface, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_SET_WINDOW_GEOMETRY);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // ack a configure event
@@ -262,13 +260,13 @@ xdg_surface_set_window_geometry :: (batch: *MessageBuilder, self: Object_Id, x: 
 // request referencing a serial from a configure event issued before the
 // event identified by the last ack_configure request for the same
 // xdg_surface. Doing so will raise an invalid_serial error.
-xdg_surface_ack_configure :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
+xdg_surface_ack_configure :: (self: Xdg_Surface, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_ACK_CONFIGURE);
     write_u32(_buf.data + 8, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 XDG_SURFACE_INTERFACE :: Interface_Descriptor.{

@@ -38,9 +38,7 @@
 // seat. After binding to this interface, the compositor sends a set of
 // zwp_tablet_seat_v2.tablet_added and zwp_tablet_seat_v2.tool_added events.
 //
-Zwp_Tablet_Seat_V2 :: struct {
-    id: u32;
-}
+Zwp_Tablet_Seat_V2 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_TABLET_SEAT_V2_DESTROY :: 0;
@@ -52,17 +50,17 @@ ZWP_TABLET_SEAT_V2_PAD_ADDED :: 2;
 
 // new device notification
 Zwp_Tablet_Seat_V2_Tablet_Added_Event :: struct {
-    id: Object_Id;
+    id: Zwp_Tablet_V2;
 }
 
 // a new tool has been used with a tablet
 Zwp_Tablet_Seat_V2_Tool_Added_Event :: struct {
-    id: Object_Id;
+    id: Zwp_Tablet_Tool_V2;
 }
 
 // new pad notification
 Zwp_Tablet_Seat_V2_Pad_Added_Event :: struct {
-    id: Object_Id;
+    id: Zwp_Tablet_Pad_V2;
 }
 
 Zwp_Tablet_Seat_V2_Event_Kind :: enum u8 {
@@ -80,12 +78,12 @@ Zwp_Tablet_Seat_V2_Event :: union kind: Zwp_Tablet_Seat_V2_Event_Kind {
 // release the memory for the tablet seat object (destructor)
 // Destroy the zwp_tablet_seat_v2 object. Objects created from this
 // object are unaffected and should be destroyed separately.
-zwp_tablet_seat_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_tablet_seat_v2_destroy :: (self: Zwp_Tablet_Seat_V2) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_SEAT_V2_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_TABLET_SEAT_V2_INTERFACE :: Interface_Descriptor.{

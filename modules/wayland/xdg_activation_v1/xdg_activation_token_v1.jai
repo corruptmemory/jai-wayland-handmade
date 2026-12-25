@@ -41,9 +41,7 @@
 // done event with the token. In case the request's parameters are invalid,
 // the compositor will provide an invalid token.
 //
-Xdg_Activation_Token_V1 :: struct {
-    id: u32;
-}
+Xdg_Activation_Token_V1 :: #type,distinct u32;
 
 // Request opcodes
 XDG_ACTIVATION_TOKEN_V1_SET_SERIAL :: 0;
@@ -86,14 +84,14 @@ Xdg_Activation_Token_V1_Event :: union kind: Xdg_Activation_Token_V1_Event_Kind 
 // doesn't have a valid and recent enough event serial.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_serial :: (batch: *MessageBuilder, self: Object_Id, serial: u32, seat: Object_Id) {
+xdg_activation_token_v1_set_serial :: (self: Xdg_Activation_Token_V1, serial: u32, seat: Wl_Seat) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_SERIAL);
     write_u32(_buf.data + 8, serial);
     write_u32(_buf.data + 12, seat);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // specifies the application being activated
@@ -101,7 +99,7 @@ xdg_activation_token_v1_set_serial :: (batch: *MessageBuilder, self: Object_Id, 
 // being created with it.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, self: Object_Id, app_id: string) {
+xdg_activation_token_v1_set_app_id :: (self: Xdg_Activation_Token_V1, app_id: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -111,12 +109,12 @@ xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, self: Object_Id, 
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, app_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_APP_ID);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
@@ -128,35 +126,35 @@ xdg_activation_token_v1_set_app_id :: (batch: *MessageBuilder, self: Object_Id, 
 // doesn't have a requesting surface.
 //
 // Must be sent before commit. This information is optional.
-xdg_activation_token_v1_set_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id) {
+xdg_activation_token_v1_set_surface :: (self: Xdg_Activation_Token_V1, surface: Wl_Surface) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_SET_SURFACE);
     write_u32(_buf.data + 8, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // issues the token request
 // Requests an activation token based on the different parameters that
 // have been offered through set_serial, set_surface and set_app_id.
-xdg_activation_token_v1_commit :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_activation_token_v1_commit :: (self: Xdg_Activation_Token_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_COMMIT);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy the xdg_activation_token_v1 object (destructor)
 // Notify the compositor that the xdg_activation_token_v1 object will no
 // longer be used. The received token stays valid.
-xdg_activation_token_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_activation_token_v1_destroy :: (self: Xdg_Activation_Token_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_TOKEN_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 XDG_ACTIVATION_TOKEN_V1_INTERFACE :: Interface_Descriptor.{

@@ -44,9 +44,7 @@
 // and ending with an up event. Events relating to the same
 // contact point can be identified by the ID of the sequence.
 //
-Wl_Touch :: struct {
-    id: u32;
-}
+Wl_Touch :: #type,distinct u32;
 
 // Request opcodes
 WL_TOUCH_RELEASE :: 0;
@@ -64,7 +62,7 @@ WL_TOUCH_ORIENTATION :: 6;
 Wl_Touch_Down_Event :: struct {
     serial: u32;
     time: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
     id: s32;
     x: Fixed;
     y: Fixed;
@@ -127,12 +125,12 @@ Wl_Touch_Event :: union kind: Wl_Touch_Event_Kind {
 }
 
 // release the touch object (destructor)
-wl_touch_release :: (batch: *MessageBuilder, self: Object_Id) {
+wl_touch_release :: (self: Wl_Touch) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_TOUCH_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_TOUCH_INTERFACE :: Interface_Descriptor.{

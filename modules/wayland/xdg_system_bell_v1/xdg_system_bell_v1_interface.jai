@@ -38,9 +38,7 @@
 // corresponding interface version bump. Backward incompatible changes can
 // only be done by creating a new major version of the extension.
 //
-Xdg_System_Bell_V1 :: struct {
-    id: u32;
-}
+Xdg_System_Bell_V1 :: #type,distinct u32;
 
 // Request opcodes
 XDG_SYSTEM_BELL_V1_DESTROY :: 0;
@@ -48,12 +46,12 @@ XDG_SYSTEM_BELL_V1_RING :: 1;
 
 // destroy the system bell object (destructor)
 // Notify that the object will no longer be used.
-xdg_system_bell_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_system_bell_v1_destroy :: (self: Xdg_System_Bell_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // ring the system bell
@@ -66,13 +64,13 @@ xdg_system_bell_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // or be null, meaning the client doesn't have a particular toplevel it
 // wants to associate the bell ringing with. See the xdg-shell protocol
 // extension for a toplevel like surface role.
-xdg_system_bell_v1_ring :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id) {
+xdg_system_bell_v1_ring :: (self: Xdg_System_Bell_V1, surface: Wl_Surface) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_RING);
     write_u32(_buf.data + 8, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 XDG_SYSTEM_BELL_V1_INTERFACE :: Interface_Descriptor.{

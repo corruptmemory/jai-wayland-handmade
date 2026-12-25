@@ -38,9 +38,7 @@
 // This interface is a manager that allows creating per-seat data device
 // controls.
 //
-Ext_Data_Control_Manager_V1 :: struct {
-    id: u32;
-}
+Ext_Data_Control_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_DATA_CONTROL_MANAGER_V1_CREATE_DATA_SOURCE :: 0;
@@ -49,38 +47,38 @@ EXT_DATA_CONTROL_MANAGER_V1_DESTROY :: 2;
 
 // create a new data source
 // Create a new data source.
-ext_data_control_manager_v1_create_data_source :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+ext_data_control_manager_v1_create_data_source :: (self: Ext_Data_Control_Manager_V1, new_id: Ext_Data_Control_Source_V1 = xx allocate_id()) -> Ext_Data_Control_Source_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_CREATE_DATA_SOURCE);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
 // get a data device for a seat
 // Create a data device that can be used to manage a seat's selection.
-ext_data_control_manager_v1_get_data_device :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+ext_data_control_manager_v1_get_data_device :: (self: Ext_Data_Control_Manager_V1, seat: Wl_Seat, new_id: Ext_Data_Control_Device_V1 = xx allocate_id()) -> Ext_Data_Control_Device_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_GET_DATA_DEVICE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, seat);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
 // destroy the manager (destructor)
 // All objects created by the manager will still remain valid, until their
 // appropriate destroy request has been called.
-ext_data_control_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_data_control_manager_v1_destroy :: (self: Ext_Data_Control_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_DATA_CONTROL_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

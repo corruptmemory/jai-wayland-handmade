@@ -35,9 +35,7 @@
 // A global interface used for getting the relative pointer object for a
 // given pointer.
 //
-Zwp_Relative_Pointer_Manager_V1 :: struct {
-    id: u32;
-}
+Zwp_Relative_Pointer_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY :: 0;
@@ -46,25 +44,25 @@ ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER :: 1;
 // destroy the relative pointer manager object (destructor)
 // Used by the client to notify the server that it will no longer use this
 // relative pointer manager object.
-zwp_relative_pointer_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_relative_pointer_manager_v1_destroy :: (self: Zwp_Relative_Pointer_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // get a relative pointer object
 // Create a relative pointer interface given a wl_pointer object. See the
 // wp_relative_pointer interface for more details.
-zwp_relative_pointer_manager_v1_get_relative_pointer :: (batch: *MessageBuilder, self: Object_Id, pointer: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_relative_pointer_manager_v1_get_relative_pointer :: (self: Zwp_Relative_Pointer_Manager_V1, pointer: Wl_Pointer, new_id: Zwp_Relative_Pointer_V1 = xx allocate_id()) -> Zwp_Relative_Pointer_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, pointer);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

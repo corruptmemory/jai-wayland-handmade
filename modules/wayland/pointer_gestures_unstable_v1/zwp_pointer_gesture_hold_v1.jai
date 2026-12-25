@@ -51,9 +51,7 @@
 // Clients should not consider performing permanent or irreversible
 // actions until the end of a gesture has been received.
 //
-Zwp_Pointer_Gesture_Hold_V1 :: struct {
-    id: u32;
-}
+Zwp_Pointer_Gesture_Hold_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_POINTER_GESTURE_HOLD_V1_DESTROY :: 0;
@@ -66,7 +64,7 @@ ZWP_POINTER_GESTURE_HOLD_V1_END :: 1;
 Zwp_Pointer_Gesture_Hold_V1_Begin_Event :: struct {
     serial: u32;
     time: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
     fingers: u32;
 }
 
@@ -88,12 +86,12 @@ Zwp_Pointer_Gesture_Hold_V1_Event :: union kind: Zwp_Pointer_Gesture_Hold_V1_Eve
 }
 
 // destroy the hold gesture object (destructor)
-zwp_pointer_gesture_hold_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_pointer_gesture_hold_v1_destroy :: (self: Zwp_Pointer_Gesture_Hold_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURE_HOLD_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_POINTER_GESTURE_HOLD_V1_INTERFACE :: Interface_Descriptor.{

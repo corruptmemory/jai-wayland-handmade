@@ -67,9 +67,7 @@
 // version number in the protocol and interface names are removed and the
 // interface version number is reset.
 //
-Zwp_Fullscreen_Shell_V1 :: struct {
-    id: u32;
-}
+Zwp_Fullscreen_Shell_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_FULLSCREEN_SHELL_V1_RELEASE :: 0;
@@ -153,12 +151,12 @@ Zwp_Fullscreen_Shell_V1_Event :: union kind: Zwp_Fullscreen_Shell_V1_Event_Kind 
 // This destroys the server-side object and frees this binding.  If
 // the client binds to wl_fullscreen_shell multiple times, it may wish
 // to free some of those bindings.
-zwp_fullscreen_shell_v1_release :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_fullscreen_shell_v1_release :: (self: Zwp_Fullscreen_Shell_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // present surface for display
@@ -183,15 +181,15 @@ zwp_fullscreen_shell_v1_release :: (batch: *MessageBuilder, self: Object_Id) {
 // This request gives the surface the role of a fullscreen shell surface.
 // If the surface already has another role, it raises a role protocol
 // error.
-zwp_fullscreen_shell_v1_present_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, method: u32, output: Object_Id) {
+zwp_fullscreen_shell_v1_present_surface :: (self: Zwp_Fullscreen_Shell_V1, surface: Wl_Surface, method: u32, output: Wl_Output) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE);
     write_u32(_buf.data + 8, surface);
     write_u32(_buf.data + 12, method);
     write_u32(_buf.data + 16, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // present surface for display at a particular mode
@@ -236,16 +234,16 @@ zwp_fullscreen_shell_v1_present_surface :: (batch: *MessageBuilder, self: Object
 // This request gives the surface the role of a fullscreen shell surface.
 // If the surface already has another role, it raises a role protocol
 // error.
-zwp_fullscreen_shell_v1_present_surface_for_mode :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, output: Object_Id, framerate: s32, feedback: Object_Id = allocate_id()) -> Object_Id {
+zwp_fullscreen_shell_v1_present_surface_for_mode :: (self: Zwp_Fullscreen_Shell_V1, surface: Wl_Surface, output: Wl_Output, framerate: s32, feedback: Zwp_Fullscreen_Shell_Mode_Feedback_V1 = xx allocate_id()) -> Zwp_Fullscreen_Shell_Mode_Feedback_V1 {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE_FOR_MODE);
     write_u32(_buf.data + 8, surface);
     write_u32(_buf.data + 12, output);
     write_s32(_buf.data + 16, framerate);
-    write_u32(_buf.data + 20, feedback);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 20, xx feedback);
+    message_queue(*send_builder, _buf);
     return feedback;
 }
 

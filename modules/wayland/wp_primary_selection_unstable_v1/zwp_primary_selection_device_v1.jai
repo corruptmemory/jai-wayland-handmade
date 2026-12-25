@@ -31,9 +31,7 @@
 //
 // zwp_primary_selection_device_v1
 //
-Zwp_Primary_Selection_Device_V1 :: struct {
-    id: u32;
-}
+Zwp_Primary_Selection_Device_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION :: 0;
@@ -45,12 +43,12 @@ ZWP_PRIMARY_SELECTION_DEVICE_V1_SELECTION :: 1;
 
 // introduce a new wp_primary_selection_offer
 Zwp_Primary_Selection_Device_V1_Data_Offer_Event :: struct {
-    offer: Object_Id;
+    offer: Zwp_Primary_Selection_Offer_V1;
 }
 
 // advertise a new primary selection
 Zwp_Primary_Selection_Device_V1_Selection_Event :: struct {
-    id: Object_Id;
+    id: Zwp_Primary_Selection_Offer_V1;
 }
 
 Zwp_Primary_Selection_Device_V1_Event_Kind :: enum u8 {
@@ -68,24 +66,24 @@ Zwp_Primary_Selection_Device_V1_Event :: union kind: Zwp_Primary_Selection_Devic
 // selection will receive a wp_primary_selection_source.cancelled event.
 //
 // To unset the selection, set the source to NULL.
-zwp_primary_selection_device_v1_set_selection :: (batch: *MessageBuilder, self: Object_Id, source: Object_Id, serial: u32) {
+zwp_primary_selection_device_v1_set_selection :: (self: Zwp_Primary_Selection_Device_V1, source: Zwp_Primary_Selection_Source_V1, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION);
     write_u32(_buf.data + 8, source);
     write_u32(_buf.data + 12, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy the primary selection device (destructor)
 // Destroy the primary selection device.
-zwp_primary_selection_device_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_primary_selection_device_v1_destroy :: (self: Zwp_Primary_Selection_Device_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

@@ -59,9 +59,7 @@
 // Every wp_image_description_info_v1 created from the same
 // wp_image_description_v1 shall always return the exact same data.
 //
-Wp_Image_Description_Info_V1 :: struct {
-    id: u32;
-}
+Wp_Image_Description_Info_V1 :: #type,distinct u32;
 
 // Event opcodes
 WP_IMAGE_DESCRIPTION_INFO_V1_DONE :: 0;

@@ -40,9 +40,7 @@
 // corresponding interface version bump. Backward incompatible changes can
 // only be done by creating a new major version of the extension.
 //
-Wp_Alpha_Modifier_V1 :: struct {
-    id: u32;
-}
+Wp_Alpha_Modifier_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_ALPHA_MODIFIER_V1_DESTROY :: 0;
@@ -56,26 +54,26 @@ Wp_Alpha_Modifier_V1_Error :: enum u32 {
 // destroy the alpha modifier manager object (destructor)
 // Destroy the alpha modifier manager. This doesn't destroy objects
 // created with the manager.
-wp_alpha_modifier_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_alpha_modifier_v1_destroy :: (self: Wp_Alpha_Modifier_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a new alpha modifier surface object
 // Create a new alpha modifier surface object associated with the
 // given wl_surface. If there is already such an object associated with
 // the wl_surface, the already_constructed error will be raised.
-wp_alpha_modifier_v1_get_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_alpha_modifier_v1_get_surface :: (self: Wp_Alpha_Modifier_V1, surface: Wl_Surface, new_id: Wp_Alpha_Modifier_Surface_V1 = xx allocate_id()) -> Wp_Alpha_Modifier_Surface_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

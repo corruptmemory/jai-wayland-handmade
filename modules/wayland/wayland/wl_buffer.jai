@@ -51,9 +51,7 @@
 // Note, because wl_buffer objects are created from multiple independent
 // factory interfaces, the wl_buffer interface is frozen at version 1.
 //
-Wl_Buffer :: struct {
-    id: u32;
-}
+Wl_Buffer :: #type,distinct u32;
 
 // Request opcodes
 WL_BUFFER_DESTROY :: 0;
@@ -78,12 +76,12 @@ Wl_Buffer_Event :: union kind: Wl_Buffer_Event_Kind {
 // storage is defined by the buffer factory interface.
 //
 // For possible side-effects to a surface, see wl_surface.attach.
-wl_buffer_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wl_buffer_destroy :: (self: Wl_Buffer) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_BUFFER_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_BUFFER_INTERFACE :: Interface_Descriptor.{

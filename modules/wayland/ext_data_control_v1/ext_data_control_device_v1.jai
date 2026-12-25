@@ -39,9 +39,7 @@
 //
 // When the seat is destroyed, this object becomes inert.
 //
-Ext_Data_Control_Device_V1 :: struct {
-    id: u32;
-}
+Ext_Data_Control_Device_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_DATA_CONTROL_DEVICE_V1_SET_SELECTION :: 0;
@@ -61,12 +59,12 @@ Ext_Data_Control_Device_V1_Error :: enum u32 {
 
 // introduce a new ext_data_control_offer
 Ext_Data_Control_Device_V1_Data_Offer_Event :: struct {
-    id: Object_Id;
+    id: Ext_Data_Control_Offer_V1;
 }
 
 // advertise new selection
 Ext_Data_Control_Device_V1_Selection_Event :: struct {
-    id: Object_Id;
+    id: Ext_Data_Control_Offer_V1;
 }
 
 // this data control is no longer valid
@@ -75,7 +73,7 @@ Ext_Data_Control_Device_V1_Finished_Event :: struct {
 
 // advertise new primary selection
 Ext_Data_Control_Device_V1_Primary_Selection_Event :: struct {
-    id: Object_Id;
+    id: Ext_Data_Control_Offer_V1;
 }
 
 Ext_Data_Control_Device_V1_Event_Kind :: enum u8 {
@@ -101,23 +99,23 @@ Ext_Data_Control_Device_V1_Event :: union kind: Ext_Data_Control_Device_V1_Event
 // source triggers the used_source protocol error.
 //
 // To unset the selection, set the source to NULL.
-ext_data_control_device_v1_set_selection :: (batch: *MessageBuilder, self: Object_Id, source: Object_Id) {
+ext_data_control_device_v1_set_selection :: (self: Ext_Data_Control_Device_V1, source: Ext_Data_Control_Source_V1) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_SET_SELECTION);
     write_u32(_buf.data + 8, source);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy this data device (destructor)
 // Destroys the data device object.
-ext_data_control_device_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_data_control_device_v1_destroy :: (self: Ext_Data_Control_Device_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // copy data to the primary selection
@@ -132,13 +130,13 @@ ext_data_control_device_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) 
 //
 // The compositor will ignore this request if it does not support primary
 // selection.
-ext_data_control_device_v1_set_primary_selection :: (batch: *MessageBuilder, self: Object_Id, source: Object_Id) {
+ext_data_control_device_v1_set_primary_selection :: (self: Ext_Data_Control_Device_V1, source: Ext_Data_Control_Source_V1) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_SET_PRIMARY_SELECTION);
     write_u32(_buf.data + 8, source);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_DATA_CONTROL_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

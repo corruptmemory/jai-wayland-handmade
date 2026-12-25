@@ -40,9 +40,7 @@
 //
 // Compositors should never remove this global.
 //
-Wp_Color_Representation_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Color_Representation_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY :: 0;
@@ -89,12 +87,12 @@ Wp_Color_Representation_Manager_V1_Event :: union kind: Wp_Color_Representation_
 // destroy the manager (destructor)
 // Destroy the wp_color_representation_manager_v1 object. This does not
 // affect any other objects in any way.
-wp_color_representation_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_color_representation_manager_v1_destroy :: (self: Wp_Color_Representation_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a color representation interface for a wl_surface
@@ -105,14 +103,14 @@ wp_color_representation_manager_v1_destroy :: (batch: *MessageBuilder, self: Obj
 // the given wl_surface.
 //
 // See the wp_color_representation_surface_v1 interface for more details.
-wp_color_representation_manager_v1_get_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_color_representation_manager_v1_get_surface :: (self: Wp_Color_Representation_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Representation_Surface_V1 = xx allocate_id()) -> Wp_Color_Representation_Surface_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

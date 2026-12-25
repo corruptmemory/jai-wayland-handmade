@@ -64,9 +64,7 @@
 // corresponding interface version bump. Backward incompatible changes can
 // only be done by creating a new major version of the extension.
 //
-Wp_Drm_Lease_Device_V1 :: struct {
-    id: u32;
-}
+Wp_Drm_Lease_Device_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST :: 0;
@@ -85,7 +83,7 @@ Wp_Drm_Lease_Device_V1_Drm_Fd_Event :: struct {
 
 // advertise connectors available for leases
 Wp_Drm_Lease_Device_V1_Connector_Event :: struct {
-    id: Object_Id;
+    id: Wp_Drm_Lease_Connector_V1;
 }
 
 // signals grouping of connectors
@@ -114,13 +112,13 @@ Wp_Drm_Lease_Device_V1_Event :: union kind: Wp_Drm_Lease_Device_V1_Event_Kind {
 // Creates a lease request object.
 //
 // See the documentation for wp_drm_lease_request_v1 for details.
-wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_drm_lease_device_v1_create_lease_request :: (self: Wp_Drm_Lease_Device_V1, new_id: Wp_Drm_Lease_Request_V1 = xx allocate_id()) -> Wp_Drm_Lease_Request_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -131,12 +129,12 @@ wp_drm_lease_device_v1_create_lease_request :: (batch: *MessageBuilder, self: Ob
 // connector events before the released event. The client must not send any
 // requests after this one, doing so will raise a wl_display error.
 // Existing connectors, lease request and leases will not be affected.
-wp_drm_lease_device_v1_release :: (batch: *MessageBuilder, self: Object_Id) {
+wp_drm_lease_device_v1_release :: (self: Wp_Drm_Lease_Device_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_DRM_LEASE_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

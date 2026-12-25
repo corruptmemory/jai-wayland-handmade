@@ -42,9 +42,7 @@
 // converted to and provides the mechanism for transferring the
 // data directly from the source client.
 //
-Wl_Data_Offer :: struct {
-    id: u32;
-}
+Wl_Data_Offer :: #type,distinct u32;
 
 // Request opcodes
 WL_DATA_OFFER_ACCEPT :: 0;
@@ -111,7 +109,7 @@ Wl_Data_Offer_Event :: union kind: Wl_Data_Offer_Event_Kind {
 // will be cancelled and the corresponding drag source will receive
 // wl_data_source.cancelled. Clients may still use this event in
 // conjunction with wl_data_source.action for feedback.
-wl_data_offer_accept :: (batch: *MessageBuilder, self: Object_Id, serial: u32, mime_type: string) {
+wl_data_offer_accept :: (self: Wl_Data_Offer, serial: u32, mime_type: string) {
     _msg_size: u32 = 8;
     _msg_size += 4;
     if mime_type.count > 0  _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
@@ -123,13 +121,13 @@ wl_data_offer_accept :: (batch: *MessageBuilder, self: Object_Id, serial: u32, m
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         write_u32(_buf.data + _offset, serial); _offset += 4;
         _offset += write_nullable_string(_buf.data + _offset, mime_type);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_ACCEPT);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
@@ -149,7 +147,7 @@ wl_data_offer_accept :: (batch: *MessageBuilder, self: Object_Id, serial: u32, m
 // both before and after wl_data_device.drop. Drag-and-drop destination
 // clients may preemptively fetch data or examine it more closely to
 // determine acceptance.
-wl_data_offer_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: string, fd: Fd) {
+wl_data_offer_receive :: (self: Wl_Data_Offer, mime_type: string, fd: Fd) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -159,24 +157,24 @@ wl_data_offer_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: st
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
-        message_queue_fd(batch, cast(s32) fd);
+        message_queue_fd(*send_builder, cast(s32) fd);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_RECEIVE);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
 // destroy data offer (destructor)
 // Destroy the data offer.
-wl_data_offer_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wl_data_offer_destroy :: (self: Wl_Data_Offer) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // the offer will no longer be used
@@ -194,12 +192,12 @@ wl_data_offer_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // If wl_data_offer.finish request is received for a non drag and drop
 // operation, the invalid_finish protocol error is raised.
-wl_data_offer_finish :: (batch: *MessageBuilder, self: Object_Id) {
+wl_data_offer_finish :: (self: Wl_Data_Offer) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_FINISH);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // set the available/preferred drag-and-drop actions
@@ -234,14 +232,14 @@ wl_data_offer_finish :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // This request can only be made on drag-and-drop offers, a protocol error
 // will be raised otherwise.
-wl_data_offer_set_actions :: (batch: *MessageBuilder, self: Object_Id, dnd_actions: u32, preferred_action: u32) {
+wl_data_offer_set_actions :: (self: Wl_Data_Offer, dnd_actions: u32, preferred_action: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_SET_ACTIONS);
     write_u32(_buf.data + 8, dnd_actions);
     write_u32(_buf.data + 12, preferred_action);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_DATA_OFFER_INTERFACE :: Interface_Descriptor.{

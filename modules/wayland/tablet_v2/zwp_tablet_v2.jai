@@ -43,9 +43,7 @@
 // zwp_tablet_seat_v2.tablet_added event. This initial event sequence is
 // terminated by a zwp_tablet_v2.done event.
 //
-Zwp_Tablet_V2 :: struct {
-    id: u32;
-}
+Zwp_Tablet_V2 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_TABLET_V2_DESTROY :: 0;
@@ -122,12 +120,12 @@ Zwp_Tablet_V2_Event :: union kind: Zwp_Tablet_V2_Event_Kind {
 
 // destroy the tablet object (destructor)
 // This destroys the client's resource for this tablet object.
-zwp_tablet_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_tablet_v2_destroy :: (self: Zwp_Tablet_V2) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_V2_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_TABLET_V2_INTERFACE :: Interface_Descriptor.{

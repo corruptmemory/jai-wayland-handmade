@@ -34,9 +34,7 @@
 // An additional interface to a wl_surface object which allows the compositor
 // to inform the client of the preferred scale.
 //
-Wp_Fractional_Scale_V1 :: struct {
-    id: u32;
-}
+Wp_Fractional_Scale_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_FRACTIONAL_SCALE_V1_DESTROY :: 0;
@@ -60,12 +58,12 @@ Wp_Fractional_Scale_V1_Event :: union kind: Wp_Fractional_Scale_V1_Event_Kind {
 // remove surface scale information for surface (destructor)
 // Destroy the fractional scale object. When this object is destroyed,
 // preferred_scale events will no longer be sent.
-wp_fractional_scale_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_fractional_scale_v1_destroy :: (self: Wp_Fractional_Scale_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_FRACTIONAL_SCALE_V1_INTERFACE :: Interface_Descriptor.{

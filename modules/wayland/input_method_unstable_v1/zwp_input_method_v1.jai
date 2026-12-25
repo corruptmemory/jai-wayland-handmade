@@ -36,9 +36,7 @@
 // object per seat. On activate there is a new input method context object
 // created which allows the input method to communicate with the text input.
 //
-Zwp_Input_Method_V1 :: struct {
-    id: u32;
-}
+Zwp_Input_Method_V1 :: #type,distinct u32;
 
 // Event opcodes
 ZWP_INPUT_METHOD_V1_ACTIVATE :: 0;
@@ -46,12 +44,12 @@ ZWP_INPUT_METHOD_V1_DEACTIVATE :: 1;
 
 // activate event
 Zwp_Input_Method_V1_Activate_Event :: struct {
-    id: Object_Id;
+    id: Zwp_Input_Method_Context_V1;
 }
 
 // deactivate event
 Zwp_Input_Method_V1_Deactivate_Event :: struct {
-    context_: Object_Id;
+    context_: Zwp_Input_Method_Context_V1;
 }
 
 Zwp_Input_Method_V1_Event_Kind :: enum u8 {

@@ -39,9 +39,7 @@
 //
 // See wp_linux_drm_syncobj_surface_v1 for more information.
 //
-Wp_Linux_Drm_Syncobj_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Linux_Drm_Syncobj_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_DESTROY :: 0;
@@ -58,12 +56,12 @@ Wp_Linux_Drm_Syncobj_Manager_V1_Error :: enum u32 {
 // destroy explicit synchronization factory object (destructor)
 // Destroy this explicit synchronization factory object. Other objects
 // shall not be affected by this request.
-wp_linux_drm_syncobj_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_linux_drm_syncobj_manager_v1_destroy :: (self: Wp_Linux_Drm_Syncobj_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // extend surface interface for explicit synchronization
@@ -78,14 +76,14 @@ wp_linux_drm_syncobj_manager_v1_destroy :: (batch: *MessageBuilder, self: Object
 // extension internally. If a client is using such an API for a
 // wl_surface, it should not directly use this extension on that surface,
 // to avoid raising a surface_exists protocol error.
-wp_linux_drm_syncobj_manager_v1_get_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_linux_drm_syncobj_manager_v1_get_surface :: (self: Wp_Linux_Drm_Syncobj_Manager_V1, surface: Wl_Surface, new_id: Wp_Linux_Drm_Syncobj_Surface_V1 = xx allocate_id()) -> Wp_Linux_Drm_Syncobj_Surface_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -93,14 +91,14 @@ wp_linux_drm_syncobj_manager_v1_get_surface :: (batch: *MessageBuilder, self: Ob
 // Import a DRM synchronization object timeline.
 //
 // If the FD cannot be imported, the invalid_timeline error is raised.
-wp_linux_drm_syncobj_manager_v1_import_timeline :: (batch: *MessageBuilder, self: Object_Id, fd: Fd, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_linux_drm_syncobj_manager_v1_import_timeline :: (self: Wp_Linux_Drm_Syncobj_Manager_V1, fd: Fd, new_id: Wp_Linux_Drm_Syncobj_Timeline_V1 = xx allocate_id()) -> Wp_Linux_Drm_Syncobj_Timeline_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_IMPORT_TIMELINE);
-    write_u32(_buf.data + 8, new_id);
-    message_queue_fd(batch, cast(s32) fd);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue_fd(*send_builder, cast(s32) fd);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

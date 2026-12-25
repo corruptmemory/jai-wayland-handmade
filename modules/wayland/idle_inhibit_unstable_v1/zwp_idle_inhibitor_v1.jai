@@ -44,21 +44,19 @@
 // the time the inhibitor was established, although if the system later
 // de-idles and re-idles the inhibitor will take effect.
 //
-Zwp_Idle_Inhibitor_V1 :: struct {
-    id: u32;
-}
+Zwp_Idle_Inhibitor_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_IDLE_INHIBITOR_V1_DESTROY :: 0;
 
 // destroy the idle inhibitor object (destructor)
 // Remove the inhibitor effect from the associated wl_surface.
-zwp_idle_inhibitor_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_idle_inhibitor_v1_destroy :: (self: Zwp_Idle_Inhibitor_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_IDLE_INHIBITOR_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_IDLE_INHIBITOR_V1_INTERFACE :: Interface_Descriptor.{

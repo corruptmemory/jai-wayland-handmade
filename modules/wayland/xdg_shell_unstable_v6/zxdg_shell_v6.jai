@@ -39,9 +39,7 @@
 // user. Everything about this interface is suited towards traditional
 // desktop environments.
 //
-Zxdg_Shell_V6 :: struct {
-    id: u32;
-}
+Zxdg_Shell_V6 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_SHELL_V6_DESTROY :: 0;
@@ -86,25 +84,25 @@ Zxdg_Shell_V6_Event :: union kind: Zxdg_Shell_V6_Event_Kind {
 // Destroying a bound xdg_shell object while there are surfaces
 // still alive created by this xdg_shell object instance is illegal
 // and will result in a protocol error.
-zxdg_shell_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_shell_v6_destroy :: (self: Zxdg_Shell_V6) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SHELL_V6_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a positioner object
 // Create a positioner object. A positioner object is used to position
 // surfaces relative to some parent surface. See the interface description
 // and xdg_surface.get_popup for details.
-zxdg_shell_v6_create_positioner :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_shell_v6_create_positioner :: (self: Zxdg_Shell_V6, new_id: Zxdg_Positioner_V6 = xx allocate_id()) -> Zxdg_Positioner_V6 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SHELL_V6_CREATE_POSITIONER);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -120,27 +118,27 @@ zxdg_shell_v6_create_positioner :: (batch: *MessageBuilder, self: Object_Id, new
 //
 // See the documentation of xdg_surface for more details about what an
 // xdg_surface is and how it is used.
-zxdg_shell_v6_get_xdg_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_shell_v6_get_xdg_surface :: (self: Zxdg_Shell_V6, surface: Wl_Surface, new_id: Zxdg_Surface_V6 = xx allocate_id()) -> Zxdg_Surface_V6 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SHELL_V6_GET_XDG_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
 // respond to a ping event
 // A client must respond to a ping event with a pong request or
 // the client may be deemed unresponsive. See xdg_shell.ping.
-zxdg_shell_v6_pong :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
+zxdg_shell_v6_pong :: (self: Zxdg_Shell_V6, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SHELL_V6_PONG);
     write_u32(_buf.data + 8, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZXDG_SHELL_V6_INTERFACE :: Interface_Descriptor.{

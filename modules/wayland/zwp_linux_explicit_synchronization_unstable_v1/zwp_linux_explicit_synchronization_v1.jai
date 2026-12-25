@@ -52,9 +52,7 @@
 // version number in the protocol and interface names are removed and the
 // interface version number is reset.
 //
-Zwp_Linux_Explicit_Synchronization_V1 :: struct {
-    id: u32;
-}
+Zwp_Linux_Explicit_Synchronization_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_DESTROY :: 0;
@@ -69,12 +67,12 @@ Zwp_Linux_Explicit_Synchronization_V1_Error :: enum u32 {
 // Destroy this explicit synchronization factory object. Other objects,
 // including zwp_linux_surface_synchronization_v1 objects created by this
 // factory, shall not be affected by this request.
-zwp_linux_explicit_synchronization_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_linux_explicit_synchronization_v1_destroy :: (self: Zwp_Linux_Explicit_Synchronization_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // extend surface interface for explicit synchronization
@@ -89,14 +87,14 @@ zwp_linux_explicit_synchronization_v1_destroy :: (batch: *MessageBuilder, self: 
 // extension internally. If a client is using such an API for a
 // wl_surface, it should not directly use this extension on that surface,
 // to avoid raising a synchronization_exists protocol error.
-zwp_linux_explicit_synchronization_v1_get_synchronization :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_linux_explicit_synchronization_v1_get_synchronization :: (self: Zwp_Linux_Explicit_Synchronization_V1, surface: Wl_Surface, new_id: Zwp_Linux_Surface_Synchronization_V1 = xx allocate_id()) -> Zwp_Linux_Surface_Synchronization_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_GET_SYNCHRONIZATION);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

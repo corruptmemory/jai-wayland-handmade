@@ -35,9 +35,7 @@
 // by some client. A client can use this interface to manipulate
 // relationships between its own surfaces and the imported surface.
 //
-Zxdg_Imported_V1 :: struct {
-    id: u32;
-}
+Zxdg_Imported_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_IMPORTED_V1_DESTROY :: 0;
@@ -62,12 +60,12 @@ Zxdg_Imported_V1_Event :: union kind: Zxdg_Imported_V1_Event_Kind {
 // Notify the compositor that it will no longer use the xdg_imported
 // object. Any relationship that may have been set up will at this point
 // be invalidated.
-zxdg_imported_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_imported_v1_destroy :: (self: Zxdg_Imported_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // set as the parent of some surface
@@ -75,13 +73,13 @@ zxdg_imported_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // The passed surface must be a toplevel xdg_surface. Calling this function
 // sets up a surface to surface relation with the same stacking and positioning
 // semantics as xdg_surface.set_parent.
-zxdg_imported_v1_set_parent_of :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id) {
+zxdg_imported_v1_set_parent_of :: (self: Zxdg_Imported_V1, surface: Wl_Surface) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V1_SET_PARENT_OF);
     write_u32(_buf.data + 8, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZXDG_IMPORTED_V1_INTERFACE :: Interface_Descriptor.{

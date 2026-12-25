@@ -58,9 +58,7 @@
 // wp_image_description_v1 object always refers to one fixed image
 // description. It cannot change after creation.
 //
-Wp_Image_Description_V1 :: struct {
-    id: u32;
-}
+Wp_Image_Description_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_IMAGE_DESCRIPTION_V1_DESTROY :: 0;
@@ -126,12 +124,12 @@ Wp_Image_Description_V1_Event :: union kind: Wp_Image_Description_V1_Event_Kind 
 // Destroying a wp_image_description_v1 object has no side-effects, not
 // even if a wp_color_management_surface_v1.set_image_description has not
 // yet been followed by a wl_surface.commit.
-wp_image_description_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_image_description_v1_destroy :: (self: Wp_Image_Description_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // get information about the image description
@@ -142,13 +140,13 @@ wp_image_description_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // request. Whether it is allowed or not is defined by the request that
 // created the object. If get_information is not allowed, the protocol
 // error no_information is raised.
-wp_image_description_v1_get_information :: (batch: *MessageBuilder, self: Object_Id, information: Object_Id = allocate_id()) -> Object_Id {
+wp_image_description_v1_get_information :: (self: Wp_Image_Description_V1, information: Wp_Image_Description_Info_V1 = xx allocate_id()) -> Wp_Image_Description_Info_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION);
-    write_u32(_buf.data + 8, information);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx information);
+    message_queue(*send_builder, _buf);
     return information;
 }
 

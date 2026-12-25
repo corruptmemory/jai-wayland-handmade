@@ -44,9 +44,7 @@
 //
 // Compositors should never remove this global.
 //
-Wp_Color_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Color_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_COLOR_MANAGER_V1_DESTROY :: 0;
@@ -197,12 +195,12 @@ Wp_Color_Manager_V1_Event :: union kind: Wp_Color_Manager_V1_Event_Kind {
 // destroy the color manager (destructor)
 // Destroy the wp_color_manager_v1 object. This does not affect any other
 // objects in any way.
-wp_color_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_color_manager_v1_destroy :: (self: Wp_Color_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a color management interface for a wl_output
@@ -210,14 +208,14 @@ wp_color_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // given wl_output.
 //
 // See the wp_color_management_output_v1 interface for more details.
-wp_color_manager_v1_get_output :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_get_output :: (self: Wp_Color_Manager_V1, output: Wl_Output, new_id: Wp_Color_Management_Output_V1 = xx allocate_id()) -> Wp_Color_Management_Output_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_OUTPUT);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -229,14 +227,14 @@ wp_color_manager_v1_get_output :: (batch: *MessageBuilder, self: Object_Id, outp
 // given wl_surface.
 //
 // See the wp_color_management_surface_v1 interface for more details.
-wp_color_manager_v1_get_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_get_surface :: (self: Wp_Color_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Management_Surface_V1 = xx allocate_id()) -> Wp_Color_Management_Surface_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -246,14 +244,14 @@ wp_color_manager_v1_get_surface :: (batch: *MessageBuilder, self: Object_Id, sur
 //
 // See the wp_color_management_surface_feedback_v1 interface for more
 // details.
-wp_color_manager_v1_get_surface_feedback :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_get_surface_feedback :: (self: Wp_Color_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Management_Surface_Feedback_V1 = xx allocate_id()) -> Wp_Color_Management_Surface_Feedback_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE_FEEDBACK);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -266,13 +264,13 @@ wp_color_manager_v1_get_surface_feedback :: (batch: *MessageBuilder, self: Objec
 // This request can be used when the compositor advertises
 // wp_color_manager_v1.feature.icc_v2_v4.
 // Otherwise this request raises the protocol error unsupported_feature.
-wp_color_manager_v1_create_icc_creator :: (batch: *MessageBuilder, self: Object_Id, obj: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_create_icc_creator :: (self: Wp_Color_Manager_V1, obj: Wp_Image_Description_Creator_Icc_V1 = xx allocate_id()) -> Wp_Image_Description_Creator_Icc_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_ICC_CREATOR);
-    write_u32(_buf.data + 8, obj);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx obj);
+    message_queue(*send_builder, _buf);
     return obj;
 }
 
@@ -285,13 +283,13 @@ wp_color_manager_v1_create_icc_creator :: (batch: *MessageBuilder, self: Object_
 // This request can be used when the compositor advertises
 // wp_color_manager_v1.feature.parametric.
 // Otherwise this request raises the protocol error unsupported_feature.
-wp_color_manager_v1_create_parametric_creator :: (batch: *MessageBuilder, self: Object_Id, obj: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_create_parametric_creator :: (self: Wp_Color_Manager_V1, obj: Wp_Image_Description_Creator_Params_V1 = xx allocate_id()) -> Wp_Image_Description_Creator_Params_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_PARAMETRIC_CREATOR);
-    write_u32(_buf.data + 8, obj);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx obj);
+    message_queue(*send_builder, _buf);
     return obj;
 }
 
@@ -340,13 +338,13 @@ wp_color_manager_v1_create_parametric_creator :: (batch: *MessageBuilder, self: 
 //
 // The resulting image description object does not allow get_information
 // request. The wp_image_description_v1.ready event shall be sent.
-wp_color_manager_v1_create_windows_scrgb :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_create_windows_scrgb :: (self: Wp_Color_Manager_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_WINDOWS_SCRGB);
-    write_u32(_buf.data + 8, image_description);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx image_description);
+    message_queue(*send_builder, _buf);
     return image_description;
 }
 
@@ -355,14 +353,14 @@ wp_color_manager_v1_create_windows_scrgb :: (batch: *MessageBuilder, self: Objec
 //
 // The get_information request can be used if and only if the request that
 // creates the reference allows it.
-wp_color_manager_v1_get_image_description :: (batch: *MessageBuilder, self: Object_Id, reference: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+wp_color_manager_v1_get_image_description :: (self: Wp_Color_Manager_V1, reference: Wp_Image_Description_Reference_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_IMAGE_DESCRIPTION);
-    write_u32(_buf.data + 8, image_description);
+    write_u32(_buf.data + 8, xx image_description);
     write_u32(_buf.data + 12, reference);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return image_description;
 }
 

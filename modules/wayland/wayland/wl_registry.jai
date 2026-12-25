@@ -56,9 +56,7 @@
 // emit events to the client and lets the client invoke requests on
 // the object.
 //
-Wl_Registry :: struct {
-    id: u32;
-}
+Wl_Registry :: #type,distinct u32;
 
 // Request opcodes
 WL_REGISTRY_BIND :: 0;

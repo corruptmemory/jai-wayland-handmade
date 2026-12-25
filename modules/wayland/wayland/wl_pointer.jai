@@ -44,9 +44,7 @@
 // and button and axis events for button presses, button releases
 // and scrolling.
 //
-Wl_Pointer :: struct {
-    id: u32;
-}
+Wl_Pointer :: #type,distinct u32;
 
 // Request opcodes
 WL_POINTER_SET_CURSOR :: 0;
@@ -130,7 +128,7 @@ Wl_Pointer_Axis_Relative_Direction :: enum u32 {
 // enter event
 Wl_Pointer_Enter_Event :: struct {
     serial: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
     surface_x: Fixed;
     surface_y: Fixed;
 }
@@ -138,7 +136,7 @@ Wl_Pointer_Enter_Event :: struct {
 // leave event
 Wl_Pointer_Leave_Event :: struct {
     serial: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
 }
 
 // pointer motion event
@@ -258,16 +256,16 @@ Wl_Pointer_Event :: union kind: Wl_Pointer_Event_Kind {
 // The serial parameter must match the latest wl_pointer.enter
 // serial number sent to the client. Otherwise the request will be
 // ignored.
-wl_pointer_set_cursor :: (batch: *MessageBuilder, self: Object_Id, serial: u32, surface: Object_Id, hotspot_x: s32, hotspot_y: s32) {
+wl_pointer_set_cursor :: (self: Wl_Pointer, serial: u32, surface: Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_SET_CURSOR);
     write_u32(_buf.data + 8, serial);
     write_u32(_buf.data + 12, surface);
     write_s32(_buf.data + 16, hotspot_x);
     write_s32(_buf.data + 20, hotspot_y);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // release the pointer object (destructor)
@@ -276,12 +274,12 @@ wl_pointer_set_cursor :: (batch: *MessageBuilder, self: Object_Id, serial: u32, 
 //
 // This request destroys the pointer proxy object, so clients must not call
 // wl_pointer_destroy() after using this request.
-wl_pointer_release :: (batch: *MessageBuilder, self: Object_Id) {
+wl_pointer_release :: (self: Wl_Pointer) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_POINTER_INTERFACE :: Interface_Descriptor.{

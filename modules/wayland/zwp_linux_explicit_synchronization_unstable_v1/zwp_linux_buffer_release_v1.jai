@@ -51,9 +51,7 @@
 // Once a buffer release object has delivered a 'fenced_release' or an
 // 'immediate_release' event it is automatically destroyed.
 //
-Zwp_Linux_Buffer_Release_V1 :: struct {
-    id: u32;
-}
+Zwp_Linux_Buffer_Release_V1 :: #type,distinct u32;
 
 // Event opcodes
 ZWP_LINUX_BUFFER_RELEASE_V1_FENCED_RELEASE :: 0;

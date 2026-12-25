@@ -37,9 +37,7 @@
 // be converted to and provides the mechanisms for transferring the data
 // directly to the client.
 //
-Zwp_Primary_Selection_Offer_V1 :: struct {
-    id: u32;
-}
+Zwp_Primary_Selection_Offer_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE :: 0;
@@ -71,7 +69,7 @@ Zwp_Primary_Selection_Offer_V1_Event :: union kind: Zwp_Primary_Selection_Offer_
 //
 // The receiving client reads from the read end of the pipe until EOF and
 // closes its end, at which point the transfer is complete.
-zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, self: Object_Id, mime_type: string, fd: Fd) {
+zwp_primary_selection_offer_v1_receive :: (self: Zwp_Primary_Selection_Offer_V1, mime_type: string, fd: Fd) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -81,24 +79,24 @@ zwp_primary_selection_offer_v1_receive :: (batch: *MessageBuilder, self: Object_
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, mime_type);
-        message_queue_fd(batch, cast(s32) fd);
+        message_queue_fd(*send_builder, cast(s32) fd);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
 // destroy the primary selection offer (destructor)
 // Destroy the primary selection offer.
-zwp_primary_selection_offer_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_primary_selection_offer_v1_destroy :: (self: Zwp_Primary_Selection_Offer_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_PRIMARY_SELECTION_OFFER_V1_INTERFACE :: Interface_Descriptor.{

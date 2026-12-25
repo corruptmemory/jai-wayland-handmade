@@ -34,9 +34,7 @@
 // The wp_single_pixel_buffer_manager_v1 interface is a factory for
 // single-pixel buffers.
 //
-Wp_Single_Pixel_Buffer_Manager_V1 :: struct {
-    id: u32;
-}
+Wp_Single_Pixel_Buffer_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY :: 0;
@@ -46,12 +44,12 @@ WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER :: 1;
 // Destroy the wp_single_pixel_buffer_manager_v1 object.
 //
 // The child objects created via this interface are unaffected.
-wp_single_pixel_buffer_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_single_pixel_buffer_manager_v1_destroy :: (self: Wp_Single_Pixel_Buffer_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a 1×1 buffer from 32-bit RGBA values
@@ -68,17 +66,17 @@ wp_single_pixel_buffer_manager_v1_destroy :: (batch: *MessageBuilder, self: Obje
 // These arguments should be interpreted as a percentage, i.e.
 // - UINT32_MIN = 0% of the given color component
 // - UINT32_MAX = 100% of the given color component
-wp_single_pixel_buffer_manager_v1_create_u32_rgba_buffer :: (batch: *MessageBuilder, self: Object_Id, r: u32, g: u32, b: u32, a: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_single_pixel_buffer_manager_v1_create_u32_rgba_buffer :: (self: Wp_Single_Pixel_Buffer_Manager_V1, r: u32, g: u32, b: u32, a: u32, new_id: Wl_Buffer = xx allocate_id()) -> Wl_Buffer {
     MSG_SIZE :: 28;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, r);
     write_u32(_buf.data + 16, g);
     write_u32(_buf.data + 20, b);
     write_u32(_buf.data + 24, a);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

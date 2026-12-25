@@ -35,9 +35,7 @@
 // With this interface, a client can create a reference to a surface of
 // another client.
 //
-Zxdg_Importer_V2 :: struct {
-    id: u32;
-}
+Zxdg_Importer_V2 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_IMPORTER_V2_DESTROY :: 0;
@@ -46,12 +44,12 @@ ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL :: 1;
 // destroy the xdg_importer object (destructor)
 // Notify the compositor that the xdg_importer object will no longer be
 // used.
-zxdg_importer_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_importer_v2_destroy :: (self: Zxdg_Importer_V2) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTER_V2_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // import a toplevel surface
@@ -60,7 +58,7 @@ zxdg_importer_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // When called, a new xdg_imported object will be created. This new object
 // represents the imported surface, and the importing client can
 // manipulate its relationship using it. See xdg_imported for details.
-zxdg_importer_v2_import_toplevel :: (batch: *MessageBuilder, self: Object_Id, handle: string, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_importer_v2_import_toplevel :: (self: Zxdg_Importer_V2, handle: string, new_id: Zxdg_Imported_V2 = xx allocate_id()) -> Zxdg_Imported_V2 {
     _msg_size: u32 = 12;
     _msg_size += 4;
     _msg_size += 4 + align4(cast(u32)(handle.count + 1));
@@ -71,13 +69,13 @@ zxdg_importer_v2_import_toplevel :: (batch: *MessageBuilder, self: Object_Id, ha
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
-        write_u32(_buf.data + _offset, new_id); _offset += 4;
+        write_u32(_buf.data + _offset, xx new_id); _offset += 4;
         _offset += write_string(_buf.data + _offset, handle);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
     return new_id;
 }

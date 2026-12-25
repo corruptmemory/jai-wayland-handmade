@@ -41,9 +41,7 @@
 // wl_output.done event is sent. This allows changes to the output
 // properties to be seen as atomic, even if they happen via multiple events.
 //
-Zxdg_Output_V1 :: struct {
-    id: u32;
-}
+Zxdg_Output_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_OUTPUT_V1_DESTROY :: 0;
@@ -100,12 +98,12 @@ Zxdg_Output_V1_Event :: union kind: Zxdg_Output_V1_Event_Kind {
 // destroy the xdg_output object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output object anymore.
-zxdg_output_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_output_v1_destroy :: (self: Zxdg_Output_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZXDG_OUTPUT_V1_INTERFACE :: Interface_Descriptor.{

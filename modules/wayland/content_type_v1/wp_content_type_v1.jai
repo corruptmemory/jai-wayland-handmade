@@ -40,9 +40,7 @@
 // When the associated surface gets destroyed, this object becomes inert and
 // the client should destroy it.
 //
-Wp_Content_Type_V1 :: struct {
-    id: u32;
-}
+Wp_Content_Type_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_CONTENT_TYPE_V1_DESTROY :: 0;
@@ -61,12 +59,12 @@ Wp_Content_Type_V1_Type :: enum u32 {
 // Switch back to not specifying the content type of this surface. This is
 // equivalent to setting the content type to none, including double
 // buffering semantics. See set_content_type for details.
-wp_content_type_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_content_type_v1_destroy :: (self: Wp_Content_Type_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // specify the content type
@@ -78,13 +76,13 @@ wp_content_type_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // The content type is double-buffered state, see wl_surface.commit for
 // details.
-wp_content_type_v1_set_content_type :: (batch: *MessageBuilder, self: Object_Id, content_type: u32) {
+wp_content_type_v1_set_content_type :: (self: Wp_Content_Type_V1, content_type: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CONTENT_TYPE_V1_SET_CONTENT_TYPE);
     write_u32(_buf.data + 8, content_type);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_CONTENT_TYPE_V1_INTERFACE :: Interface_Descriptor.{

@@ -50,9 +50,7 @@
 // version number in the protocol and interface names are removed and the
 // interface version number is reset.
 //
-Zwp_Pointer_Gestures_V1 :: struct {
-    id: u32;
-}
+Zwp_Pointer_Gestures_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_POINTER_GESTURES_V1_GET_SWIPE_GESTURE :: 0;
@@ -63,53 +61,53 @@ ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE :: 3;
 // get swipe gesture
 // Create a swipe gesture object. See the
 // wl_pointer_gesture_swipe interface for details.
-zwp_pointer_gestures_v1_get_swipe_gesture :: (batch: *MessageBuilder, self: Object_Id, pointer: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_pointer_gestures_v1_get_swipe_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Swipe_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Swipe_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_SWIPE_GESTURE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, pointer);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
 // get pinch gesture
 // Create a pinch gesture object. See the
 // wl_pointer_gesture_pinch interface for details.
-zwp_pointer_gestures_v1_get_pinch_gesture :: (batch: *MessageBuilder, self: Object_Id, pointer: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_pointer_gestures_v1_get_pinch_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Pinch_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Pinch_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_PINCH_GESTURE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, pointer);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
 // destroy the pointer gesture object (destructor)
 // Destroy the pointer gesture object. Swipe, pinch and hold objects
 // created via this gesture object remain valid.
-zwp_pointer_gestures_v1_release :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_pointer_gestures_v1_release :: (self: Zwp_Pointer_Gestures_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // get hold gesture
 // Create a hold gesture object. See the
 // wl_pointer_gesture_hold interface for details.
-zwp_pointer_gestures_v1_get_hold_gesture :: (batch: *MessageBuilder, self: Object_Id, pointer: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_pointer_gestures_v1_get_hold_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Hold_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Hold_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, pointer);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

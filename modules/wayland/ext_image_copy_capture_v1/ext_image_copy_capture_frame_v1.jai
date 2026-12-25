@@ -43,9 +43,7 @@
 //
 // If the capture fails, the compositor must send the failed event.
 //
-Ext_Image_Copy_Capture_Frame_V1 :: struct {
-    id: u32;
-}
+Ext_Image_Copy_Capture_Frame_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_IMAGE_COPY_CAPTURE_FRAME_V1_DESTROY :: 0;
@@ -123,12 +121,12 @@ Ext_Image_Copy_Capture_Frame_V1_Event :: union kind: Ext_Image_Copy_Capture_Fram
 // destroy this object (destructor)
 // Destroys the frame. This request can be sent at any time by the
 // client.
-ext_image_copy_capture_frame_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_image_copy_capture_frame_v1_destroy :: (self: Ext_Image_Copy_Capture_Frame_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_FRAME_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // attach buffer to session
@@ -140,13 +138,13 @@ ext_image_copy_capture_frame_v1_destroy :: (batch: *MessageBuilder, self: Object
 //
 // This request must not be sent after capture, or else the
 // already_captured protocol error is raised.
-ext_image_copy_capture_frame_v1_attach_buffer :: (batch: *MessageBuilder, self: Object_Id, buffer: Object_Id) {
+ext_image_copy_capture_frame_v1_attach_buffer :: (self: Ext_Image_Copy_Capture_Frame_V1, buffer: Wl_Buffer) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_FRAME_V1_ATTACH_BUFFER);
     write_u32(_buf.data + 8, buffer);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // damage buffer
@@ -171,16 +169,16 @@ ext_image_copy_capture_frame_v1_attach_buffer :: (batch: *MessageBuilder, self: 
 //
 // This request must not be sent after capture, or else the
 // already_captured protocol error is raised.
-ext_image_copy_capture_frame_v1_damage_buffer :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+ext_image_copy_capture_frame_v1_damage_buffer :: (self: Ext_Image_Copy_Capture_Frame_V1, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_FRAME_V1_DAMAGE_BUFFER);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // capture a frame
@@ -193,12 +191,12 @@ ext_image_copy_capture_frame_v1_damage_buffer :: (batch: *MessageBuilder, self: 
 // This request may only be sent once, or else the already_captured
 // protocol error is raised. A buffer must be attached before this request
 // is sent, or else the no_buffer protocol error is raised.
-ext_image_copy_capture_frame_v1_capture :: (batch: *MessageBuilder, self: Object_Id) {
+ext_image_copy_capture_frame_v1_capture :: (self: Ext_Image_Copy_Capture_Frame_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_FRAME_V1_CAPTURE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_IMAGE_COPY_CAPTURE_FRAME_V1_INTERFACE :: Interface_Descriptor.{

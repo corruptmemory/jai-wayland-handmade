@@ -40,9 +40,7 @@
 // If the associated wl_surface is destroyed, this object becomes inert and
 // should be destroyed.
 //
-Wp_Tearing_Control_V1 :: struct {
-    id: u32;
-}
+Wp_Tearing_Control_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_TEARING_CONTROL_V1_SET_PRESENTATION_HINT :: 0;
@@ -63,24 +61,24 @@ Wp_Tearing_Control_V1_Presentation_Hint :: enum u32 {
 // The compositor is free to dynamically respect or ignore this hint based
 // on various conditions like hardware capabilities, surface state and
 // user preferences.
-wp_tearing_control_v1_set_presentation_hint :: (batch: *MessageBuilder, self: Object_Id, hint: u32) {
+wp_tearing_control_v1_set_presentation_hint :: (self: Wp_Tearing_Control_V1, hint: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_TEARING_CONTROL_V1_SET_PRESENTATION_HINT);
     write_u32(_buf.data + 8, hint);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy tearing control object (destructor)
 // Destroy this surface tearing object and revert the presentation hint to
 // vsync. The change will be applied on the next wl_surface.commit.
-wp_tearing_control_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_tearing_control_v1_destroy :: (self: Wp_Tearing_Control_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_TEARING_CONTROL_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_TEARING_CONTROL_V1_INTERFACE :: Interface_Descriptor.{

@@ -79,9 +79,7 @@
 // for unlocking the session, they may even start a new lock client
 // instance automatically.
 //
-Ext_Session_Lock_V1 :: struct {
-    id: u32;
-}
+Ext_Session_Lock_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_SESSION_LOCK_V1_DESTROY :: 0;
@@ -133,12 +131,12 @@ Ext_Session_Lock_V1_Event :: union kind: Ext_Session_Lock_V1_Event_Kind {
 //
 // It is a protocol error to make this request if the locked event was
 // sent, the unlock_and_destroy request must be used instead.
-ext_session_lock_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_session_lock_v1_destroy :: (self: Ext_Session_Lock_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a lock surface for a given output
@@ -153,15 +151,15 @@ ext_session_lock_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // Attempting to create more than one lock surface for a given output
 // is a duplicate_output protocol error.
-ext_session_lock_v1_get_lock_surface :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, output: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+ext_session_lock_v1_get_lock_surface :: (self: Ext_Session_Lock_V1, surface: Wl_Surface, output: Wl_Output, new_id: Ext_Session_Lock_Surface_V1 = xx allocate_id()) -> Ext_Session_Lock_Surface_V1 {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_GET_LOCK_SURFACE);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
     write_u32(_buf.data + 16, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -189,12 +187,12 @@ ext_session_lock_v1_get_lock_surface :: (batch: *MessageBuilder, self: Object_Id
 // to the asynchronous nature of the Wayland protocol. For example,
 // the server might terminate the client with a protocol error before
 // it processes the unlock_and_destroy request.
-ext_session_lock_v1_unlock_and_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_session_lock_v1_unlock_and_destroy :: (self: Ext_Session_Lock_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_UNLOCK_AND_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_SESSION_LOCK_V1_INTERFACE :: Interface_Descriptor.{

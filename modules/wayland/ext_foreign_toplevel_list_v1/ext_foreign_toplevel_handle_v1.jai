@@ -39,9 +39,7 @@
 // A ext_foreign_toplevel_handle_v1 object represents a mapped toplevel
 // window. A single app may have multiple mapped toplevels.
 //
-Ext_Foreign_Toplevel_Handle_V1 :: struct {
-    id: u32;
-}
+Ext_Foreign_Toplevel_Handle_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_FOREIGN_TOPLEVEL_HANDLE_V1_DESTROY :: 0;
@@ -106,12 +104,12 @@ Ext_Foreign_Toplevel_Handle_V1_Event :: union kind: Ext_Foreign_Toplevel_Handle_
 // Other protocols which extend the ext_foreign_toplevel_handle_v1
 // interface should require destructors for extension interfaces be
 // called before allowing the toplevel handle to be destroyed.
-ext_foreign_toplevel_handle_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_foreign_toplevel_handle_v1_destroy :: (self: Ext_Foreign_Toplevel_Handle_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_HANDLE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_FOREIGN_TOPLEVEL_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

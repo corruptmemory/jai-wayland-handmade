@@ -65,9 +65,7 @@
 // the role dependent state to the surface and (3) the client has committed a
 // buffer to the surface.
 //
-Zxdg_Surface_V6 :: struct {
-    id: u32;
-}
+Zxdg_Surface_V6 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_SURFACE_V6_DESTROY :: 0;
@@ -103,12 +101,12 @@ Zxdg_Surface_V6_Event :: union kind: Zxdg_Surface_V6_Event_Kind {
 // after its role object has been destroyed. If the role object still
 // exists when this request is issued, the zxdg_shell_v6.defunct_surfaces
 // is raised.
-zxdg_surface_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_surface_v6_destroy :: (self: Zxdg_Surface_V6) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // assign the xdg_toplevel surface role
@@ -118,13 +116,13 @@ zxdg_surface_v6_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // See the documentation of xdg_toplevel for more details about what an
 // xdg_toplevel is and how it is used.
-zxdg_surface_v6_get_toplevel :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_surface_v6_get_toplevel :: (self: Zxdg_Surface_V6, new_id: Zxdg_Toplevel_V6 = xx allocate_id()) -> Zxdg_Toplevel_V6 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_GET_TOPLEVEL);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -135,15 +133,15 @@ zxdg_surface_v6_get_toplevel :: (batch: *MessageBuilder, self: Object_Id, new_id
 //
 // See the documentation of xdg_popup for more details about what an
 // xdg_popup is and how it is used.
-zxdg_surface_v6_get_popup :: (batch: *MessageBuilder, self: Object_Id, parent: Object_Id, positioner: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_surface_v6_get_popup :: (self: Zxdg_Surface_V6, parent: Zxdg_Surface_V6, positioner: Zxdg_Positioner_V6, new_id: Zxdg_Popup_V6 = xx allocate_id()) -> Zxdg_Popup_V6 {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_GET_POPUP);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, parent);
     write_u32(_buf.data + 16, positioner);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -171,16 +169,16 @@ zxdg_surface_v6_get_popup :: (batch: *MessageBuilder, self: Object_Id, parent: O
 // the set window geometry clamped to the bounding rectangle of the
 // combined geometry of the surface of the xdg_surface and the associated
 // subsurfaces.
-zxdg_surface_v6_set_window_geometry :: (batch: *MessageBuilder, self: Object_Id, x: s32, y: s32, width: s32, height: s32) {
+zxdg_surface_v6_set_window_geometry :: (self: Zxdg_Surface_V6, x: s32, y: s32, width: s32, height: s32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_SET_WINDOW_GEOMETRY);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // ack a configure event
@@ -206,13 +204,13 @@ zxdg_surface_v6_set_window_geometry :: (batch: *MessageBuilder, self: Object_Id,
 //
 // If an invalid serial is used, the zxdg_shell_v6.invalid_surface_state
 // error is raised.
-zxdg_surface_v6_ack_configure :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
+zxdg_surface_v6_ack_configure :: (self: Zxdg_Surface_V6, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_SURFACE_V6_ACK_CONFIGURE);
     write_u32(_buf.data + 8, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZXDG_SURFACE_V6_INTERFACE :: Interface_Descriptor.{

@@ -38,9 +38,7 @@
 // wish to lease, then use wp_drm_lease_request_v1.submit to submit the
 // request.
 //
-Wp_Drm_Lease_Request_V1 :: struct {
-    id: u32;
-}
+Wp_Drm_Lease_Request_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR :: 0;
@@ -66,13 +64,13 @@ Wp_Drm_Lease_Request_V1_Error :: enum u32 {
 // Requesting a connector that was created from a different lease device
 // than this lease request raises the wrong_device error. Requesting a
 // connector twice will raise the duplicate_connector error.
-wp_drm_lease_request_v1_request_connector :: (batch: *MessageBuilder, self: Object_Id, connector: Object_Id) {
+wp_drm_lease_request_v1_request_connector :: (self: Wp_Drm_Lease_Request_V1, connector: Wp_Drm_Lease_Connector_V1) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR);
     write_u32(_buf.data + 8, connector);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // submit the lease request (destructor)
@@ -83,13 +81,13 @@ wp_drm_lease_request_v1_request_connector :: (batch: *MessageBuilder, self: Obje
 // lease object, clients cannot expect an immediate response.
 // Not requesting any connectors before submitting the lease request
 // will raise the empty_lease error.
-wp_drm_lease_request_v1_submit :: (batch: *MessageBuilder, self: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+wp_drm_lease_request_v1_submit :: (self: Wp_Drm_Lease_Request_V1, new_id: Wp_Drm_Lease_V1 = xx allocate_id()) -> Wp_Drm_Lease_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_SUBMIT);
-    write_u32(_buf.data + 8, new_id);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx new_id);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

@@ -34,9 +34,7 @@
 // A global interface used for exporting surfaces that can later be imported
 // using xdg_importer.
 //
-Zxdg_Exporter_V2 :: struct {
-    id: u32;
-}
+Zxdg_Exporter_V2 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_EXPORTER_V2_DESTROY :: 0;
@@ -53,12 +51,12 @@ Zxdg_Exporter_V2_Error :: enum u32 {
 // destroy the xdg_exporter object (destructor)
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.
-zxdg_exporter_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_exporter_v2_destroy :: (self: Zxdg_Exporter_V2) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V2_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // export a toplevel surface
@@ -71,14 +69,14 @@ zxdg_exporter_v2_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // be used to create an xdg_imported multiple times. Only xdg_toplevel
 // equivalent surfaces may be exported, otherwise an invalid_surface
 // protocol error is sent.
-zxdg_exporter_v2_export_toplevel :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_exporter_v2_export_toplevel :: (self: Zxdg_Exporter_V2, surface: Wl_Surface, new_id: Zxdg_Exported_V2 = xx allocate_id()) -> Zxdg_Exported_V2 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V2_EXPORT_TOPLEVEL);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

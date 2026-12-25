@@ -55,9 +55,7 @@
 // user activity starts again, the notification object stops being idle,
 // a resumed event is sent and the timeout is restarted.
 //
-Ext_Idle_Notification_V1 :: struct {
-    id: u32;
-}
+Ext_Idle_Notification_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_IDLE_NOTIFICATION_V1_DESTROY :: 0;
@@ -86,12 +84,12 @@ Ext_Idle_Notification_V1_Event :: union kind: Ext_Idle_Notification_V1_Event_Kin
 
 // destroy the notification object (destructor)
 // Destroy the notification object.
-ext_idle_notification_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_idle_notification_v1_destroy :: (self: Ext_Idle_Notification_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFICATION_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_IDLE_NOTIFICATION_V1_INTERFACE :: Interface_Descriptor.{

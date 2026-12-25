@@ -44,9 +44,7 @@
 // Policies such as cache eviction are declared an implementation detail of
 // the compositor. Clients should account for no longer existing sessions.
 //
-Xdg_Session_Manager_V1 :: struct {
-    id: u32;
-}
+Xdg_Session_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 XDG_SESSION_MANAGER_V1_DESTROY :: 0;
@@ -78,12 +76,12 @@ Xdg_Session_Manager_V1_Reason :: enum u32 {
 // Destroy this object (destructor)
 // Destroy the manager object. The existing session objects will be
 // unaffected.
-xdg_session_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_session_manager_v1_destroy :: (self: Xdg_Session_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SESSION_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create or restore a session
@@ -110,7 +108,7 @@ xdg_session_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // A client is allowed to have any number of in use sessions at the same
 // time.
-xdg_session_manager_v1_get_session :: (batch: *MessageBuilder, self: Object_Id, reason: u32, session_id: string, new_id: Object_Id = allocate_id()) -> Object_Id {
+xdg_session_manager_v1_get_session :: (self: Xdg_Session_Manager_V1, reason: u32, session_id: string, new_id: Xdg_Session_V1 = xx allocate_id()) -> Xdg_Session_V1 {
     _msg_size: u32 = 12;
     _msg_size += 4;
     _msg_size += 4;
@@ -123,14 +121,14 @@ xdg_session_manager_v1_get_session :: (batch: *MessageBuilder, self: Object_Id, 
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
-        write_u32(_buf.data + _offset, new_id); _offset += 4;
+        write_u32(_buf.data + _offset, xx new_id); _offset += 4;
         write_u32(_buf.data + _offset, reason); _offset += 4;
         _offset += write_nullable_string(_buf.data + _offset, session_id);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_SESSION_MANAGER_V1_GET_SESSION);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
     return new_id;
 }

@@ -43,9 +43,7 @@
 // Once a presentation_feedback object has delivered a 'presented'
 // or 'discarded' event it is automatically destroyed.
 //
-Wp_Presentation_Feedback :: struct {
-    id: u32;
-}
+Wp_Presentation_Feedback :: #type,distinct u32;
 
 // Event opcodes
 WP_PRESENTATION_FEEDBACK_SYNC_OUTPUT :: 0;
@@ -66,7 +64,7 @@ Wp_Presentation_Feedback_Kind :: enum_flags u32 {
 
 // presentation synchronized to this output
 Wp_Presentation_Feedback_Sync_Output_Event :: struct {
-    output: Object_Id;
+    output: Wl_Output;
 }
 
 // the content update was displayed

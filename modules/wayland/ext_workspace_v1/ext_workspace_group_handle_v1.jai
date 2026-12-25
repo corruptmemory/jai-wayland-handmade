@@ -47,9 +47,7 @@
 // where a workspace spans all outputs may advertise a single workspace group for all
 // outputs.
 //
-Ext_Workspace_Group_Handle_V1 :: struct {
-    id: u32;
-}
+Ext_Workspace_Group_Handle_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE :: 0;
@@ -75,22 +73,22 @@ Ext_Workspace_Group_Handle_V1_Capabilities_Event :: struct {
 
 // output assigned to workspace group
 Ext_Workspace_Group_Handle_V1_Output_Enter_Event :: struct {
-    output: Object_Id;
+    output: Wl_Output;
 }
 
 // output removed from workspace group
 Ext_Workspace_Group_Handle_V1_Output_Leave_Event :: struct {
-    output: Object_Id;
+    output: Wl_Output;
 }
 
 // workspace added to workspace group
 Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event :: struct {
-    workspace: Object_Id;
+    workspace: Ext_Workspace_Handle_V1;
 }
 
 // workspace removed from workspace group
 Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event :: struct {
-    workspace: Object_Id;
+    workspace: Ext_Workspace_Handle_V1;
 }
 
 // this workspace group has been removed
@@ -121,7 +119,7 @@ Ext_Workspace_Group_Handle_V1_Event :: union kind: Ext_Workspace_Group_Handle_V1
 //
 // There is no guarantee that the compositor will create a new workspace,
 // or that the created workspace will have the provided name.
-ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self: Object_Id, workspace: string) {
+ext_workspace_group_handle_v1_create_workspace :: (self: Ext_Workspace_Group_Handle_V1, workspace: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(workspace.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -131,12 +129,12 @@ ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self:
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, workspace);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
@@ -146,12 +144,12 @@ ext_workspace_group_handle_v1_create_workspace :: (batch: *MessageBuilder, self:
 // This request should be send either when the client does not want to
 // use the workspace group object any more or after the removed event to finalize
 // the destruction of the object.
-ext_workspace_group_handle_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_workspace_group_handle_v1_destroy :: (self: Ext_Workspace_Group_Handle_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_WORKSPACE_GROUP_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

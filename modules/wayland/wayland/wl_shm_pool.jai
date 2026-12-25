@@ -43,9 +43,7 @@
 // setup/teardown overhead and is useful when interactively resizing
 // a surface or for many small buffers.
 //
-Wl_Shm_Pool :: struct {
-    id: u32;
-}
+Wl_Shm_Pool :: #type,distinct u32;
 
 // Request opcodes
 WL_SHM_POOL_CREATE_BUFFER :: 0;
@@ -64,18 +62,18 @@ WL_SHM_POOL_RESIZE :: 2;
 // A buffer will keep a reference to the pool it was created from
 // so it is valid to destroy the pool immediately after creating
 // a buffer from it.
-wl_shm_pool_create_buffer :: (batch: *MessageBuilder, self: Object_Id, offset: s32, width: s32, height: s32, stride: s32, format: u32, new_id: Object_Id = allocate_id()) -> Object_Id {
+wl_shm_pool_create_buffer :: (self: Wl_Shm_Pool, offset: s32, width: s32, height: s32, stride: s32, format: u32, new_id: Wl_Buffer = xx allocate_id()) -> Wl_Buffer {
     MSG_SIZE :: 32;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_POOL_CREATE_BUFFER);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_s32(_buf.data + 12, offset);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
     write_s32(_buf.data + 24, stride);
     write_u32(_buf.data + 28, format);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 
@@ -85,12 +83,12 @@ wl_shm_pool_create_buffer :: (batch: *MessageBuilder, self: Object_Id, offset: s
 // The mmapped memory will be released when all
 // buffers that have been created from this pool
 // are gone.
-wl_shm_pool_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wl_shm_pool_destroy :: (self: Wl_Shm_Pool) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_POOL_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // change the size of the pool mapping
@@ -104,13 +102,13 @@ wl_shm_pool_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // file descriptor passed at creation time. It is the client's
 // responsibility to ensure that the file is at least as big as
 // the new pool size.
-wl_shm_pool_resize :: (batch: *MessageBuilder, self: Object_Id, size: s32) {
+wl_shm_pool_resize :: (self: Wl_Shm_Pool, size: s32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_POOL_RESIZE);
     write_s32(_buf.data + 8, size);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_SHM_POOL_INTERFACE :: Interface_Descriptor.{

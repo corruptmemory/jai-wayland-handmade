@@ -42,9 +42,7 @@
 // displays part of the compositor space.  This object is published
 // as global during start up, or when a monitor is hotplugged.
 //
-Wl_Output :: struct {
-    id: u32;
-}
+Wl_Output :: #type,distinct u32;
 
 // Request opcodes
 WL_OUTPUT_RELEASE :: 0;
@@ -175,12 +173,12 @@ Wl_Output_Event :: union kind: Wl_Output_Event_Kind {
 // release the output object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.
-wl_output_release :: (batch: *MessageBuilder, self: Object_Id) {
+wl_output_release :: (self: Wl_Output) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_OUTPUT_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_OUTPUT_INTERFACE :: Interface_Descriptor.{

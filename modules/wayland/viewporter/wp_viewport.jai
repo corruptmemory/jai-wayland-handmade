@@ -86,9 +86,7 @@
 // state is removed from the wl_surface. The change will be applied
 // on the next wl_surface.commit.
 //
-Wp_Viewport :: struct {
-    id: u32;
-}
+Wp_Viewport :: #type,distinct u32;
 
 // Request opcodes
 WP_VIEWPORT_DESTROY :: 0;
@@ -109,12 +107,12 @@ Wp_Viewport_Error :: enum u32 {
 // remove scaling and cropping from the surface (destructor)
 // The associated wl_surface's crop and scale state is removed.
 // The change is applied on the next wl_surface.commit.
-wp_viewport_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_viewport_destroy :: (self: Wp_Viewport) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // set the source rectangle for cropping
@@ -128,16 +126,16 @@ wp_viewport_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // error.
 //
 // The crop and scale state is double-buffered, see wl_surface.commit.
-wp_viewport_set_source :: (batch: *MessageBuilder, self: Object_Id, x: Fixed, y: Fixed, width: Fixed, height: Fixed) {
+wp_viewport_set_source :: (self: Wp_Viewport, x: Fixed, y: Fixed, width: Fixed, height: Fixed) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_SET_SOURCE);
     write_s32(_buf.data + 8, x);
     write_s32(_buf.data + 12, y);
     write_s32(_buf.data + 16, width);
     write_s32(_buf.data + 20, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // set the surface size for scaling
@@ -151,14 +149,14 @@ wp_viewport_set_source :: (batch: *MessageBuilder, self: Object_Id, x: Fixed, y:
 // error.
 //
 // The crop and scale state is double-buffered, see wl_surface.commit.
-wp_viewport_set_destination :: (batch: *MessageBuilder, self: Object_Id, width: s32, height: s32) {
+wp_viewport_set_destination :: (self: Wp_Viewport, width: s32, height: s32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_SET_DESTINATION);
     write_s32(_buf.data + 8, width);
     write_s32(_buf.data + 12, height);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_VIEWPORT_INTERFACE :: Interface_Descriptor.{

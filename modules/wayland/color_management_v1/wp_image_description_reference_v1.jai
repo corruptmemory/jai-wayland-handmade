@@ -43,9 +43,7 @@
 // The wp_color_manager_v1.get_image_description request can be used to
 // retrieve the underlying image description.
 //
-Wp_Image_Description_Reference_V1 :: struct {
-    id: u32;
-}
+Wp_Image_Description_Reference_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY :: 0;
@@ -53,12 +51,12 @@ WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY :: 0;
 // destroy the reference (destructor)
 // Destroy this object. This has no effect on the referenced image
 // description.
-wp_image_description_reference_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_image_description_reference_v1_destroy :: (self: Wp_Image_Description_Reference_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WP_IMAGE_DESCRIPTION_REFERENCE_V1_INTERFACE :: Interface_Descriptor.{

@@ -35,9 +35,7 @@
 // events. The set of subscribed input events is determined by the
 // zwp_input_timestamps_manager_v1 request used to create this object.
 //
-Zwp_Input_Timestamps_V1 :: struct {
-    id: u32;
-}
+Zwp_Input_Timestamps_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_INPUT_TIMESTAMPS_V1_DESTROY :: 0;
@@ -64,12 +62,12 @@ Zwp_Input_Timestamps_V1_Event :: union kind: Zwp_Input_Timestamps_V1_Event_Kind 
 // Informs the server that the client will no longer be using this
 // protocol object. After the server processes the request, no more
 // timestamp events will be emitted.
-zwp_input_timestamps_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_input_timestamps_v1_destroy :: (self: Zwp_Input_Timestamps_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 ZWP_INPUT_TIMESTAMPS_V1_INTERFACE :: Interface_Descriptor.{

@@ -37,9 +37,7 @@
 // toplevel in the session. It allows for receiving events after a
 // toplevel state was restored, and has the requests to manage them.
 //
-Xdg_Toplevel_Session_V1 :: struct {
-    id: u32;
-}
+Xdg_Toplevel_Session_V1 :: #type,distinct u32;
 
 // Request opcodes
 XDG_TOPLEVEL_SESSION_V1_DESTROY :: 0;
@@ -63,12 +61,12 @@ Xdg_Toplevel_Session_V1_Event :: union kind: Xdg_Toplevel_Session_V1_Event_Kind 
 // Destroy the object (destructor)
 // Destroy the object. This has no effect over window management of the
 // associated toplevel.
-xdg_toplevel_session_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_toplevel_session_v1_destroy :: (self: Xdg_Toplevel_Session_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // change the name of toplevel session
@@ -78,7 +76,7 @@ xdg_toplevel_session_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // If the xdg_session_v1 already contains a toplevel with the specified name,
 // the 'name_in_use' protocol error will be raised.
-xdg_toplevel_session_v1_rename :: (batch: *MessageBuilder, self: Object_Id, name: string) {
+xdg_toplevel_session_v1_rename :: (self: Xdg_Toplevel_Session_V1, name: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(name.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -88,12 +86,12 @@ xdg_toplevel_session_v1_rename :: (batch: *MessageBuilder, self: Object_Id, name
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, name);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_RENAME);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 

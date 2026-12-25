@@ -47,9 +47,7 @@
 // wl_shell_surface_destroy() must be called before destroying
 // the wl_surface object.
 //
-Wl_Shell_Surface :: struct {
-    id: u32;
-}
+Wl_Shell_Surface :: #type,distinct u32;
 
 // Request opcodes
 WL_SHELL_SURFACE_PONG :: 0;
@@ -148,13 +146,13 @@ Wl_Shell_Surface_Event :: union kind: Wl_Shell_Surface_Event_Kind {
 // respond to a ping event
 // A client must respond to a ping event with a pong request or
 // the client may be deemed unresponsive.
-wl_shell_surface_pong :: (batch: *MessageBuilder, self: Object_Id, serial: u32) {
+wl_shell_surface_pong :: (self: Wl_Shell_Surface, serial: u32) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_PONG);
     write_u32(_buf.data + 8, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // start an interactive move
@@ -163,14 +161,14 @@ wl_shell_surface_pong :: (batch: *MessageBuilder, self: Object_Id, serial: u32) 
 // This request must be used in response to a button press event.
 // The server may ignore move requests depending on the state of
 // the surface (e.g. fullscreen or maximized).
-wl_shell_surface_move :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32) {
+wl_shell_surface_move :: (self: Wl_Shell_Surface, seat: Wl_Seat, serial: u32) {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_MOVE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // start an interactive resize
@@ -179,27 +177,27 @@ wl_shell_surface_move :: (batch: *MessageBuilder, self: Object_Id, seat: Object_
 // This request must be used in response to a button press event.
 // The server may ignore resize requests depending on the state of
 // the surface (e.g. fullscreen or maximized).
-wl_shell_surface_resize :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, edges: u32) {
+wl_shell_surface_resize :: (self: Wl_Shell_Surface, seat: Wl_Seat, serial: u32, edges: u32) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_RESIZE);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
     write_u32(_buf.data + 16, edges);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // make the surface a toplevel surface
 // Map the surface as a toplevel surface.
 //
 // A toplevel surface is not fullscreen, maximized or transient.
-wl_shell_surface_set_toplevel :: (batch: *MessageBuilder, self: Object_Id) {
+wl_shell_surface_set_toplevel :: (self: Wl_Shell_Surface) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_SET_TOPLEVEL);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // make the surface a transient surface
@@ -210,16 +208,16 @@ wl_shell_surface_set_toplevel :: (batch: *MessageBuilder, self: Object_Id) {
 // parent surface, in surface-local coordinates.
 //
 // The flags argument controls details of the transient behaviour.
-wl_shell_surface_set_transient :: (batch: *MessageBuilder, self: Object_Id, parent: Object_Id, x: s32, y: s32, flags: u32) {
+wl_shell_surface_set_transient :: (self: Wl_Shell_Surface, parent: Wl_Surface, x: s32, y: s32, flags: u32) {
     MSG_SIZE :: 24;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_SET_TRANSIENT);
     write_u32(_buf.data + 8, parent);
     write_s32(_buf.data + 12, x);
     write_s32(_buf.data + 16, y);
     write_u32(_buf.data + 20, flags);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // make the surface a fullscreen surface
@@ -256,15 +254,15 @@ wl_shell_surface_set_transient :: (batch: *MessageBuilder, self: Object_Id, pare
 // The compositor must reply to this request with a configure event
 // with the dimensions for the output on which the surface will
 // be made fullscreen.
-wl_shell_surface_set_fullscreen :: (batch: *MessageBuilder, self: Object_Id, method: u32, framerate: u32, output: Object_Id) {
+wl_shell_surface_set_fullscreen :: (self: Wl_Shell_Surface, method: u32, framerate: u32, output: Wl_Output) {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_SET_FULLSCREEN);
     write_u32(_buf.data + 8, method);
     write_u32(_buf.data + 12, framerate);
     write_u32(_buf.data + 16, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // make the surface a popup surface
@@ -287,10 +285,10 @@ wl_shell_surface_set_fullscreen :: (batch: *MessageBuilder, self: Object_Id, met
 // The x and y arguments specify the location of the upper left
 // corner of the surface relative to the upper left corner of the
 // parent surface, in surface-local coordinates.
-wl_shell_surface_set_popup :: (batch: *MessageBuilder, self: Object_Id, seat: Object_Id, serial: u32, parent: Object_Id, x: s32, y: s32, flags: u32) {
+wl_shell_surface_set_popup :: (self: Wl_Shell_Surface, seat: Wl_Seat, serial: u32, parent: Wl_Surface, x: s32, y: s32, flags: u32) {
     MSG_SIZE :: 32;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_SET_POPUP);
     write_u32(_buf.data + 8, seat);
     write_u32(_buf.data + 12, serial);
@@ -298,7 +296,7 @@ wl_shell_surface_set_popup :: (batch: *MessageBuilder, self: Object_Id, seat: Ob
     write_s32(_buf.data + 20, x);
     write_s32(_buf.data + 24, y);
     write_u32(_buf.data + 28, flags);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // make the surface a maximized surface
@@ -320,13 +318,13 @@ wl_shell_surface_set_popup :: (batch: *MessageBuilder, self: Object_Id, seat: Ob
 // fullscreen shell surface.
 //
 // The details depend on the compositor implementation.
-wl_shell_surface_set_maximized :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id) {
+wl_shell_surface_set_maximized :: (self: Wl_Shell_Surface, output: Wl_Output) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_SURFACE_SET_MAXIMIZED);
     write_u32(_buf.data + 8, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // set surface title
@@ -337,7 +335,7 @@ wl_shell_surface_set_maximized :: (batch: *MessageBuilder, self: Object_Id, outp
 // compositor.
 //
 // The string must be encoded in UTF-8.
-wl_shell_surface_set_title :: (batch: *MessageBuilder, self: Object_Id, title: string) {
+wl_shell_surface_set_title :: (self: Wl_Shell_Surface, title: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(title.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -347,12 +345,12 @@ wl_shell_surface_set_title :: (batch: *MessageBuilder, self: Object_Id, title: s
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, title);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_SHELL_SURFACE_SET_TITLE);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 
@@ -363,7 +361,7 @@ wl_shell_surface_set_title :: (batch: *MessageBuilder, self: Object_Id, title: s
 // to which the surface belongs. A common convention is to use the
 // file name (or the full path if it is a non-standard location) of
 // the application's .desktop file as the class.
-wl_shell_surface_set_class :: (batch: *MessageBuilder, self: Object_Id, class_: string) {
+wl_shell_surface_set_class :: (self: Wl_Shell_Surface, class_: string) {
     _msg_size: u32 = 8;
     _msg_size += 4 + align4(cast(u32)(class_.count + 1));
     if _msg_size > MAX_MESSAGE_SIZE {
@@ -373,12 +371,12 @@ wl_shell_surface_set_class :: (batch: *MessageBuilder, self: Object_Id, class_: 
         _buf: [MAX_MESSAGE_SIZE] u8;
         buf_view: [] u8;
         buf_view = _buf;
-        write_u32(_buf.data, self);
+        write_u32(_buf.data, xx self);
         _offset: u32 = 8;
         _offset += write_string(_buf.data + _offset, class_);
         write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_SHELL_SURFACE_SET_CLASS);
         buf_view.count = _offset;
-        message_queue(batch, buf_view);
+        message_queue(*send_builder, buf_view);
     }
 }
 

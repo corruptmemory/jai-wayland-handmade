@@ -54,9 +54,7 @@
 // version number in the protocol and interface names are removed and the
 // interface version number is reset.
 //
-Zxdg_Decoration_Manager_V1 :: struct {
-    id: u32;
-}
+Zxdg_Decoration_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZXDG_DECORATION_MANAGER_V1_DESTROY :: 0;
@@ -65,12 +63,12 @@ ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION :: 1;
 // destroy the decoration manager object (destructor)
 // Destroy the decoration manager. This doesn't destroy objects created
 // with the manager.
-zxdg_decoration_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zxdg_decoration_manager_v1_destroy :: (self: Zxdg_Decoration_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a new toplevel decoration object
@@ -96,14 +94,14 @@ zxdg_decoration_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) 
 // this request, or if a surface commit has been performed after a previous
 // xdg_toplevel_decoration object associated with the surface was
 // destroyed, the decoration mode is assumed to be client-side.
-zxdg_decoration_manager_v1_get_toplevel_decoration :: (batch: *MessageBuilder, self: Object_Id, toplevel: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zxdg_decoration_manager_v1_get_toplevel_decoration :: (self: Zxdg_Decoration_Manager_V1, toplevel: Xdg_Toplevel, new_id: Zxdg_Toplevel_Decoration_V1 = xx allocate_id()) -> Zxdg_Toplevel_Decoration_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, toplevel);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

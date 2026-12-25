@@ -42,9 +42,7 @@
 // If the wl_surface associated with this object is destroyed, the
 // wp_color_management_surface_feedback_v1 object becomes inert.
 //
-Wp_Color_Management_Surface_Feedback_V1 :: struct {
-    id: u32;
-}
+Wp_Color_Management_Surface_Feedback_V1 :: #type,distinct u32;
 
 // Request opcodes
 WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_DESTROY :: 0;
@@ -86,12 +84,12 @@ Wp_Color_Management_Surface_Feedback_V1_Event :: union kind: Wp_Color_Management
 
 // destroy the color management interface for a surface (destructor)
 // Destroy the wp_color_management_surface_feedback_v1 object.
-wp_color_management_surface_feedback_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wp_color_management_surface_feedback_v1_destroy :: (self: Wp_Color_Management_Surface_Feedback_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // get the preferred image description
@@ -128,13 +126,13 @@ wp_color_management_surface_feedback_v1_destroy :: (batch: *MessageBuilder, self
 // description object shall immediately deliver the
 // wp_image_description_v1.failed event with the low_version cause,
 // otherwise the object shall immediately deliver the ready event.
-wp_color_management_surface_feedback_v1_get_preferred :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+wp_color_management_surface_feedback_v1_get_preferred :: (self: Wp_Color_Management_Surface_Feedback_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_GET_PREFERRED);
-    write_u32(_buf.data + 8, image_description);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx image_description);
+    message_queue(*send_builder, _buf);
     return image_description;
 }
 
@@ -145,13 +143,13 @@ wp_color_management_surface_feedback_v1_get_preferred :: (batch: *MessageBuilder
 //
 // If the compositor doesn't support parametric image descriptions, the
 // unsupported_feature error is emitted.
-wp_color_management_surface_feedback_v1_get_preferred_parametric :: (batch: *MessageBuilder, self: Object_Id, image_description: Object_Id = allocate_id()) -> Object_Id {
+wp_color_management_surface_feedback_v1_get_preferred_parametric :: (self: Wp_Color_Management_Surface_Feedback_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_GET_PREFERRED_PARAMETRIC);
-    write_u32(_buf.data + 8, image_description);
-    message_queue(batch, _buf);
+    write_u32(_buf.data + 8, xx image_description);
+    message_queue(*send_builder, _buf);
     return image_description;
 }
 

@@ -33,9 +33,7 @@
 //
 // A global interface used for grabbing the keyboard.
 //
-Zwp_Xwayland_Keyboard_Grab_Manager_V1 :: struct {
-    id: u32;
-}
+Zwp_Xwayland_Keyboard_Grab_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_DESTROY :: 0;
@@ -43,12 +41,12 @@ ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_GRAB_KEYBOARD :: 1;
 
 // destroy the keyboard grab manager (destructor)
 // Destroy the keyboard grab manager.
-zwp_xwayland_keyboard_grab_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+zwp_xwayland_keyboard_grab_manager_v1_destroy :: (self: Zwp_Xwayland_Keyboard_Grab_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // grab the keyboard to a surface
@@ -71,15 +69,15 @@ zwp_xwayland_keyboard_grab_manager_v1_destroy :: (batch: *MessageBuilder, self: 
 // * does not guarantee that events sent to this client are continuous,
 // a compositor may change and reroute keyboard events while the grab
 // is nominally active.
-zwp_xwayland_keyboard_grab_manager_v1_grab_keyboard :: (batch: *MessageBuilder, self: Object_Id, surface: Object_Id, seat: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+zwp_xwayland_keyboard_grab_manager_v1_grab_keyboard :: (self: Zwp_Xwayland_Keyboard_Grab_Manager_V1, surface: Wl_Surface, seat: Wl_Seat, new_id: Zwp_Xwayland_Keyboard_Grab_V1 = xx allocate_id()) -> Zwp_Xwayland_Keyboard_Grab_V1 {
     MSG_SIZE :: 20;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_GRAB_KEYBOARD);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, surface);
     write_u32(_buf.data + 16, seat);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

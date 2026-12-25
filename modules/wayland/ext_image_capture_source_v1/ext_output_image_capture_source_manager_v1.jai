@@ -34,9 +34,7 @@
 //
 // A manager for creating image capture source objects for wl_output objects.
 //
-Ext_Output_Image_Capture_Source_Manager_V1 :: struct {
-    id: u32;
-}
+Ext_Output_Image_Capture_Source_Manager_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE :: 0;
@@ -47,14 +45,14 @@ EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 // will show the same content as the output. Some elements may be omitted,
 // such as cursors and overlays that have been marked as transparent to
 // capturing.
-ext_output_image_capture_source_manager_v1_create_source :: (batch: *MessageBuilder, self: Object_Id, output: Object_Id, source: Object_Id = allocate_id()) -> Object_Id {
+ext_output_image_capture_source_manager_v1_create_source :: (self: Ext_Output_Image_Capture_Source_Manager_V1, output: Wl_Output, source: Ext_Image_Capture_Source_V1 = xx allocate_id()) -> Ext_Image_Capture_Source_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE);
-    write_u32(_buf.data + 8, source);
+    write_u32(_buf.data + 8, xx source);
     write_u32(_buf.data + 12, output);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return source;
 }
 
@@ -62,12 +60,12 @@ ext_output_image_capture_source_manager_v1_create_source :: (batch: *MessageBuil
 // Destroys the manager. This request may be sent at any time by the client
 // and objects created by the manager will remain valid after its
 // destruction.
-ext_output_image_capture_source_manager_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_output_image_capture_source_manager_v1_destroy :: (self: Ext_Output_Image_Capture_Source_Manager_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

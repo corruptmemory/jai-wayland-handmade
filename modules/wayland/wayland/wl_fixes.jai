@@ -38,21 +38,19 @@
 // This global fixes problems with other core-protocol interfaces that
 // cannot be fixed in these interfaces themselves.
 //
-Wl_Fixes :: struct {
-    id: u32;
-}
+Wl_Fixes :: #type,distinct u32;
 
 // Request opcodes
 WL_FIXES_DESTROY :: 0;
 WL_FIXES_DESTROY_REGISTRY :: 1;
 
 // destroys this object (destructor)
-wl_fixes_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+wl_fixes_destroy :: (self: Wl_Fixes) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_FIXES_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy a wl_registry
@@ -65,13 +63,13 @@ wl_fixes_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 // of the registry and will no longer emit any events on the registry. The
 // client should re-use the object ID once it receives the
 // wl_display.delete_id event.
-wl_fixes_destroy_registry :: (batch: *MessageBuilder, self: Object_Id, registry: Object_Id) {
+wl_fixes_destroy_registry :: (self: Wl_Fixes, registry: Wl_Registry) {
     MSG_SIZE :: 12;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_FIXES_DESTROY_REGISTRY);
     write_u32(_buf.data + 8, registry);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_FIXES_INTERFACE :: Interface_Descriptor.{

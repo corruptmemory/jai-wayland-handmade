@@ -48,9 +48,7 @@
 // By default, the active surface is null, the keys currently logically down
 // are empty, the active modifiers and the active group are 0.
 //
-Wl_Keyboard :: struct {
-    id: u32;
-}
+Wl_Keyboard :: #type,distinct u32;
 
 // Request opcodes
 WL_KEYBOARD_RELEASE :: 0;
@@ -102,14 +100,14 @@ Wl_Keyboard_Keymap_Event :: struct {
 // enter event
 Wl_Keyboard_Enter_Event :: struct {
     serial: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
     keys: [] u8;
 }
 
 // leave event
 Wl_Keyboard_Leave_Event :: struct {
     serial: u32;
-    surface: Object_Id;
+    surface: Wl_Surface;
 }
 
 // key event
@@ -154,12 +152,12 @@ Wl_Keyboard_Event :: union kind: Wl_Keyboard_Event_Kind {
 }
 
 // release the keyboard object (destructor)
-wl_keyboard_release :: (batch: *MessageBuilder, self: Object_Id) {
+wl_keyboard_release :: (self: Wl_Keyboard) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_KEYBOARD_RELEASE);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 WL_KEYBOARD_INTERFACE :: Interface_Descriptor.{

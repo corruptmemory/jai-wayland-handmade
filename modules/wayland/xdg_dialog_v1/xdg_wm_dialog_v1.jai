@@ -43,9 +43,7 @@
 // corresponding interface version bump. Backward incompatible changes can
 // only be done by creating a new major version of the extension.
 //
-Xdg_Wm_Dialog_V1 :: struct {
-    id: u32;
-}
+Xdg_Wm_Dialog_V1 :: #type,distinct u32;
 
 // Request opcodes
 XDG_WM_DIALOG_V1_DESTROY :: 0;
@@ -59,12 +57,12 @@ Xdg_Wm_Dialog_V1_Error :: enum u32 {
 // destroy the dialog manager object (destructor)
 // Destroys the xdg_wm_dialog_v1 object. This does not affect
 // the xdg_dialog_v1 objects generated through it.
-xdg_wm_dialog_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+xdg_wm_dialog_v1_destroy :: (self: Xdg_Wm_Dialog_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_DIALOG_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // create a dialog object
@@ -73,14 +71,14 @@ xdg_wm_dialog_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
 //
 // Compositors must raise an already_used error if clients attempt to
 // create multiple xdg_dialog_v1 objects for the same xdg_toplevel.
-xdg_wm_dialog_v1_get_xdg_dialog :: (batch: *MessageBuilder, self: Object_Id, toplevel: Object_Id, new_id: Object_Id = allocate_id()) -> Object_Id {
+xdg_wm_dialog_v1_get_xdg_dialog :: (self: Xdg_Wm_Dialog_V1, toplevel: Xdg_Toplevel, new_id: Xdg_Dialog_V1 = xx allocate_id()) -> Xdg_Dialog_V1 {
     MSG_SIZE :: 16;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_DIALOG_V1_GET_XDG_DIALOG);
-    write_u32(_buf.data + 8, new_id);
+    write_u32(_buf.data + 8, xx new_id);
     write_u32(_buf.data + 12, toplevel);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
     return new_id;
 }
 

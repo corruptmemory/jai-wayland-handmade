@@ -53,9 +53,7 @@
 // event after the global is bound, the compositor must not send any
 // ext_foreign_toplevel_list_v1.toplevel events.
 //
-Ext_Foreign_Toplevel_List_V1 :: struct {
-    id: u32;
-}
+Ext_Foreign_Toplevel_List_V1 :: #type,distinct u32;
 
 // Request opcodes
 EXT_FOREIGN_TOPLEVEL_LIST_V1_STOP :: 0;
@@ -67,7 +65,7 @@ EXT_FOREIGN_TOPLEVEL_LIST_V1_FINISHED :: 1;
 
 // a toplevel has been created
 Ext_Foreign_Toplevel_List_V1_Toplevel_Event :: struct {
-    toplevel: Object_Id;
+    toplevel: Ext_Foreign_Toplevel_Handle_V1;
 }
 
 // the compositor has finished with the toplevel manager
@@ -92,12 +90,12 @@ Ext_Foreign_Toplevel_List_V1_Event :: union kind: Ext_Foreign_Toplevel_List_V1_E
 // further toplevel events until the stop request is processed.
 // The client should wait for a ext_foreign_toplevel_list_v1.finished
 // event before destroying this object.
-ext_foreign_toplevel_list_v1_stop :: (batch: *MessageBuilder, self: Object_Id) {
+ext_foreign_toplevel_list_v1_stop :: (self: Ext_Foreign_Toplevel_List_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_LIST_V1_STOP);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 // destroy the ext_foreign_toplevel_list_v1 object (destructor)
@@ -108,12 +106,12 @@ ext_foreign_toplevel_list_v1_stop :: (batch: *MessageBuilder, self: Object_Id) {
 // If a client wishes to destroy this object it should send a
 // ext_foreign_toplevel_list_v1.stop request and wait for a ext_foreign_toplevel_list_v1.finished
 // event, then destroy the handles and then this object.
-ext_foreign_toplevel_list_v1_destroy :: (batch: *MessageBuilder, self: Object_Id) {
+ext_foreign_toplevel_list_v1_destroy :: (self: Ext_Foreign_Toplevel_List_V1) {
     MSG_SIZE :: 8;
     _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, self);
+    write_u32(_buf.data, xx self);
     write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_LIST_V1_DESTROY);
-    message_queue(batch, _buf);
+    message_queue(*send_builder, _buf);
 }
 
 EXT_FOREIGN_TOPLEVEL_LIST_V1_INTERFACE :: Interface_Descriptor.{
