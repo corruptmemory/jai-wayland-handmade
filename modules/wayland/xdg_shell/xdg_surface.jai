@@ -130,11 +130,7 @@ Xdg_Surface_Event :: union kind: Xdg_Surface_Event_Kind {
 // after its role object has been destroyed, otherwise
 // a defunct_role_object error is raised.
 xdg_surface_destroy :: (self: Xdg_Surface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SURFACE_DESTROY, 8);
 }
 
 // assign the xdg_toplevel surface role
@@ -144,12 +140,8 @@ xdg_surface_destroy :: (self: Xdg_Surface) {
 // See the documentation of xdg_toplevel for more details about what an
 // xdg_toplevel is and how it is used.
 xdg_surface_get_toplevel :: (self: Xdg_Surface, new_id: Xdg_Toplevel = xx allocate_id()) -> Xdg_Toplevel {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_GET_TOPLEVEL);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SURFACE_GET_TOPLEVEL, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -163,14 +155,10 @@ xdg_surface_get_toplevel :: (self: Xdg_Surface, new_id: Xdg_Toplevel = xx alloca
 // See the documentation of xdg_popup for more details about what an
 // xdg_popup is and how it is used.
 xdg_surface_get_popup :: (self: Xdg_Surface, parent: Xdg_Surface, positioner: Xdg_Positioner, new_id: Xdg_Popup = xx allocate_id()) -> Xdg_Popup {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_GET_POPUP);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, parent);
-    write_u32(_buf.data + 16, positioner);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SURFACE_GET_POPUP, 20);
+    write_u32(xx new_id);
+    write_u32(xx parent);
+    write_u32(xx positioner);
     return new_id;
 }
 
@@ -216,15 +204,11 @@ xdg_surface_get_popup :: (self: Xdg_Surface, parent: Xdg_Surface, positioner: Xd
 // greater than zero. Setting an invalid size will raise an
 // invalid_size error.
 xdg_surface_set_window_geometry :: (self: Xdg_Surface, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_SET_WINDOW_GEOMETRY);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SURFACE_SET_WINDOW_GEOMETRY, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // ack a configure event
@@ -261,12 +245,8 @@ xdg_surface_set_window_geometry :: (self: Xdg_Surface, x: s32, y: s32, width: s3
 // event identified by the last ack_configure request for the same
 // xdg_surface. Doing so will raise an invalid_serial error.
 xdg_surface_ack_configure :: (self: Xdg_Surface, serial: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SURFACE_ACK_CONFIGURE);
-    write_u32(_buf.data + 8, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SURFACE_ACK_CONFIGURE, 12);
+    write_u32(xx serial);
 }
 
 XDG_SURFACE_INTERFACE :: Interface_Descriptor.{

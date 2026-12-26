@@ -63,11 +63,7 @@ Wp_Security_Context_V1_Error :: enum u32 {
 // destroy the security context object (destructor)
 // Destroy the security context object.
 wp_security_context_v1_destroy :: (self: Wp_Security_Context_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_SECURITY_CONTEXT_V1_DESTROY, 8);
 }
 
 // set the sandbox engine
@@ -80,22 +76,9 @@ wp_security_context_v1_destroy :: (self: Wp_Security_Context_V1) {
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
 wp_security_context_v1_set_sandbox_engine :: (self: Wp_Security_Context_V1, name: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(name.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, name);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_SANDBOX_ENGINE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(name);
+    update_header_with_size_and_opcode(size_and_opcode, WP_SECURITY_CONTEXT_V1_SET_SANDBOX_ENGINE, message_start);
 }
 
 // set the application ID
@@ -113,22 +96,9 @@ wp_security_context_v1_set_sandbox_engine :: (self: Wp_Security_Context_V1, name
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
 wp_security_context_v1_set_app_id :: (self: Wp_Security_Context_V1, app_id: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(app_id.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, app_id);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_APP_ID);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(app_id);
+    update_header_with_size_and_opcode(size_and_opcode, WP_SECURITY_CONTEXT_V1_SET_APP_ID, message_start);
 }
 
 // set the instance ID
@@ -144,22 +114,9 @@ wp_security_context_v1_set_app_id :: (self: Wp_Security_Context_V1, app_id: stri
 // It is a protocol error to call this request twice. The already_set
 // error is sent in this case.
 wp_security_context_v1_set_instance_id :: (self: Wp_Security_Context_V1, instance_id: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(instance_id.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, instance_id);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_SET_INSTANCE_ID);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(instance_id);
+    update_header_with_size_and_opcode(size_and_opcode, WP_SECURITY_CONTEXT_V1_SET_INSTANCE_ID, message_start);
 }
 
 // register the security context
@@ -174,11 +131,7 @@ wp_security_context_v1_set_instance_id :: (self: Wp_Security_Context_V1, instanc
 // It's a protocol error to send any request other than "destroy" after
 // this request. In this case, the already_used error is sent.
 wp_security_context_v1_commit :: (self: Wp_Security_Context_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SECURITY_CONTEXT_V1_COMMIT);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_SECURITY_CONTEXT_V1_COMMIT, 8);
 }
 
 WP_SECURITY_CONTEXT_V1_INTERFACE :: Interface_Descriptor.{

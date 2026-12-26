@@ -132,11 +132,7 @@ Ext_Session_Lock_V1_Event :: union kind: Ext_Session_Lock_V1_Event_Kind {
 // It is a protocol error to make this request if the locked event was
 // sent, the unlock_and_destroy request must be used instead.
 ext_session_lock_v1_destroy :: (self: Ext_Session_Lock_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_V1_DESTROY, 8);
 }
 
 // create a lock surface for a given output
@@ -152,14 +148,10 @@ ext_session_lock_v1_destroy :: (self: Ext_Session_Lock_V1) {
 // Attempting to create more than one lock surface for a given output
 // is a duplicate_output protocol error.
 ext_session_lock_v1_get_lock_surface :: (self: Ext_Session_Lock_V1, surface: Wl_Surface, output: Wl_Output, new_id: Ext_Session_Lock_Surface_V1 = xx allocate_id()) -> Ext_Session_Lock_Surface_V1 {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_GET_LOCK_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    write_u32(_buf.data + 16, output);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_V1_GET_LOCK_SURFACE, 20);
+    write_u32(xx new_id);
+    write_u32(xx surface);
+    write_u32(xx output);
     return new_id;
 }
 
@@ -188,11 +180,7 @@ ext_session_lock_v1_get_lock_surface :: (self: Ext_Session_Lock_V1, surface: Wl_
 // the server might terminate the client with a protocol error before
 // it processes the unlock_and_destroy request.
 ext_session_lock_v1_unlock_and_destroy :: (self: Ext_Session_Lock_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_V1_UNLOCK_AND_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_V1_UNLOCK_AND_DESTROY, 8);
 }
 
 EXT_SESSION_LOCK_V1_INTERFACE :: Interface_Descriptor.{

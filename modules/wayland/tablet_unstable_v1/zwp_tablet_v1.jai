@@ -98,11 +98,7 @@ Zwp_Tablet_V1_Event :: union kind: Zwp_Tablet_V1_Event_Kind {
 // destroy the tablet object (destructor)
 // This destroys the client's resource for this tablet object.
 zwp_tablet_v1_destroy :: (self: Zwp_Tablet_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_V1_DESTROY, 8);
 }
 
 ZWP_TABLET_V1_INTERFACE :: Interface_Descriptor.{

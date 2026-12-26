@@ -132,11 +132,7 @@ Zwp_Linux_Dmabuf_V1_Event :: union kind: Zwp_Linux_Dmabuf_V1_Event_Kind {
 // Objects created through this interface, especially wl_buffers, will
 // remain valid.
 zwp_linux_dmabuf_v1_destroy :: (self: Zwp_Linux_Dmabuf_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_DMABUF_V1_DESTROY, 8);
 }
 
 // create a temporary object for buffer parameters
@@ -145,12 +141,8 @@ zwp_linux_dmabuf_v1_destroy :: (self: Zwp_Linux_Dmabuf_V1) {
 // should be destroyed after a 'created' or 'failed' event has been
 // received.
 zwp_linux_dmabuf_v1_create_params :: (self: Zwp_Linux_Dmabuf_V1, params_id: Zwp_Linux_Buffer_Params_V1 = xx allocate_id()) -> Zwp_Linux_Buffer_Params_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_CREATE_PARAMS);
-    write_u32(_buf.data + 8, xx params_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_DMABUF_V1_CREATE_PARAMS, 12);
+    write_u32(xx params_id);
     return params_id;
 }
 
@@ -160,12 +152,8 @@ zwp_linux_dmabuf_v1_create_params :: (self: Zwp_Linux_Dmabuf_V1, params_id: Zwp_
 // parameters to use if the client doesn't support per-surface feedback
 // (see get_surface_feedback).
 zwp_linux_dmabuf_v1_get_default_feedback :: (self: Zwp_Linux_Dmabuf_V1, new_id: Zwp_Linux_Dmabuf_Feedback_V1 = xx allocate_id()) -> Zwp_Linux_Dmabuf_Feedback_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -177,13 +165,9 @@ zwp_linux_dmabuf_v1_get_default_feedback :: (self: Zwp_Linux_Dmabuf_V1, new_id: 
 // If the surface is destroyed before the wp_linux_dmabuf_feedback object,
 // the feedback object becomes inert.
 zwp_linux_dmabuf_v1_get_surface_feedback :: (self: Zwp_Linux_Dmabuf_V1, surface: Wl_Surface, new_id: Zwp_Linux_Dmabuf_Feedback_V1 = xx allocate_id()) -> Zwp_Linux_Dmabuf_Feedback_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_V1_GET_SURFACE_FEEDBACK);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_DMABUF_V1_GET_SURFACE_FEEDBACK, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

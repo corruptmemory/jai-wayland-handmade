@@ -63,11 +63,7 @@ Wp_Color_Management_Surface_V1_Error :: enum u32 {
 // Destroy the wp_color_management_surface_v1 object and do the same as
 // unset_image_description.
 wp_color_management_surface_v1_destroy :: (self: Wp_Color_Management_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGEMENT_SURFACE_V1_DESTROY, 8);
 }
 
 // set the surface image description
@@ -111,13 +107,9 @@ wp_color_management_surface_v1_destroy :: (self: Wp_Color_Management_Surface_V1)
 // the image description can be immediately destroyed without affecting
 // the pending state of the surface.
 wp_color_management_surface_v1_set_image_description :: (self: Wp_Color_Management_Surface_V1, image_description: Wp_Image_Description_V1, render_intent: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_SET_IMAGE_DESCRIPTION);
-    write_u32(_buf.data + 8, image_description);
-    write_u32(_buf.data + 12, render_intent);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGEMENT_SURFACE_V1_SET_IMAGE_DESCRIPTION, 16);
+    write_u32(xx image_description);
+    write_u32(xx render_intent);
 }
 
 // remove the surface image description
@@ -128,11 +120,7 @@ wp_color_management_surface_v1_set_image_description :: (self: Wp_Color_Manageme
 // an image description. This is double-buffered state, see
 // wl_surface.commit.
 wp_color_management_surface_v1_unset_image_description :: (self: Wp_Color_Management_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_SURFACE_V1_UNSET_IMAGE_DESCRIPTION);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGEMENT_SURFACE_V1_UNSET_IMAGE_DESCRIPTION, 8);
 }
 
 WP_COLOR_MANAGEMENT_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

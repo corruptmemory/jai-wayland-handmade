@@ -335,14 +335,10 @@ Wl_Shm_Event :: union kind: Wl_Shm_Event_Kind {
 // objects.  The server will mmap size bytes of the passed file
 // descriptor, to use as backing memory for the pool.
 wl_shm_create_pool :: (self: Wl_Shm, fd: Fd, size: s32, new_id: Wl_Shm_Pool = xx allocate_id()) -> Wl_Shm_Pool {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_CREATE_POOL);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue_fd(*send_builder, cast(s32) fd);
-    write_s32(_buf.data + 12, size);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SHM_CREATE_POOL, 16);
+    write_u32(xx new_id);
+    write_fd(cast(s32) fd);
+    write_s32(xx size);
     return new_id;
 }
 
@@ -352,11 +348,7 @@ wl_shm_create_pool :: (self: Wl_Shm, fd: Fd, size: s32, new_id: Wl_Shm_Pool = xx
 //
 // Objects created via this interface remain unaffected.
 wl_shm_release :: (self: Wl_Shm) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHM_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SHM_RELEASE, 8);
 }
 
 WL_SHM_INTERFACE :: Interface_Descriptor.{

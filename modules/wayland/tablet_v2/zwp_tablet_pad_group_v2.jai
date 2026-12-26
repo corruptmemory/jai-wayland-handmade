@@ -130,11 +130,7 @@ Zwp_Tablet_Pad_Group_V2_Event :: union kind: Zwp_Tablet_Pad_Group_V2_Event_Kind 
 // Destroy the zwp_tablet_pad_group_v2 object. Objects created from this object
 // are unaffected and should be destroyed separately.
 zwp_tablet_pad_group_v2_destroy :: (self: Zwp_Tablet_Pad_Group_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_GROUP_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_PAD_GROUP_V2_DESTROY, 8);
 }
 
 ZWP_TABLET_PAD_GROUP_V2_INTERFACE :: Interface_Descriptor.{

@@ -62,11 +62,7 @@ Zxdg_Exported_V2_Event :: union kind: Zxdg_Exported_V2_Event_Kind {
 // relationship the importer may have set up using the xdg_imported created
 // given the handle sent via xdg_exported.handle.
 zxdg_exported_v2_destroy :: (self: Zxdg_Exported_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTED_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_EXPORTED_V2_DESTROY, 8);
 }
 
 ZXDG_EXPORTED_V2_INTERFACE :: Interface_Descriptor.{

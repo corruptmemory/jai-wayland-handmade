@@ -124,11 +124,7 @@ Xdg_Positioner_Constraint_Adjustment :: enum_flags u32 {
 // destroy the xdg_positioner object (destructor)
 // Notify the compositor that the xdg_positioner will no longer be used.
 xdg_positioner_destroy :: (self: Xdg_Positioner) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_DESTROY, 8);
 }
 
 // set the size of the to-be positioned rectangle
@@ -138,13 +134,9 @@ xdg_positioner_destroy :: (self: Xdg_Positioner) {
 //
 // If a zero or negative size is set the invalid_input error is raised.
 xdg_positioner_set_size :: (self: Xdg_Positioner, width: s32, height: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_SIZE);
-    write_s32(_buf.data + 8, width);
-    write_s32(_buf.data + 12, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_SIZE, 16);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set the anchor rectangle within the parent surface
@@ -159,15 +151,11 @@ xdg_positioner_set_size :: (self: Xdg_Positioner, width: s32, height: s32) {
 //
 // If a negative size is set the invalid_input error is raised.
 xdg_positioner_set_anchor_rect :: (self: Xdg_Positioner, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_ANCHOR_RECT);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_ANCHOR_RECT, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set anchor rectangle anchor
@@ -178,12 +166,8 @@ xdg_positioner_set_anchor_rect :: (self: Xdg_Positioner, x: s32, y: s32, width: 
 // otherwise, the derived anchor point will be centered on the specified
 // edge, or in the center of the anchor rectangle if no edge is specified.
 xdg_positioner_set_anchor :: (self: Xdg_Positioner, anchor: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_ANCHOR);
-    write_u32(_buf.data + 8, anchor);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_ANCHOR, 12);
+    write_u32(xx anchor);
 }
 
 // set child surface gravity
@@ -195,12 +179,8 @@ xdg_positioner_set_anchor :: (self: Xdg_Positioner, anchor: u32) {
 // gravity specified. If the gravity is not in the ‘gravity’ enum, an
 // invalid_input error is raised.
 xdg_positioner_set_gravity :: (self: Xdg_Positioner, gravity: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_GRAVITY);
-    write_u32(_buf.data + 8, gravity);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_GRAVITY, 12);
+    write_u32(xx gravity);
 }
 
 // set the adjustment to be done when constrained
@@ -218,12 +198,8 @@ xdg_positioner_set_gravity :: (self: Xdg_Positioner, gravity: u32) {
 //
 // The default adjustment is none.
 xdg_positioner_set_constraint_adjustment :: (self: Xdg_Positioner, constraint_adjustment: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_CONSTRAINT_ADJUSTMENT);
-    write_u32(_buf.data + 8, constraint_adjustment);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_CONSTRAINT_ADJUSTMENT, 12);
+    write_u32(xx constraint_adjustment);
 }
 
 // set surface position offset
@@ -239,13 +215,9 @@ xdg_positioner_set_constraint_adjustment :: (self: Xdg_Positioner, constraint_ad
 // element, while aligning the user interface element of the parent surface
 // with some user interface element placed somewhere in the popup surface.
 xdg_positioner_set_offset :: (self: Xdg_Positioner, x: s32, y: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_OFFSET);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_OFFSET, 16);
+    write_s32(xx x);
+    write_s32(xx y);
 }
 
 // continuously reconstrain the surface
@@ -256,11 +228,7 @@ xdg_positioner_set_offset :: (self: Xdg_Positioner, x: s32, y: s32) {
 // xdg_popup.configure event is sent with updated geometry, followed by an
 // xdg_surface.configure event.
 xdg_positioner_set_reactive :: (self: Xdg_Positioner) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_REACTIVE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_REACTIVE, 8);
 }
 
 // Set the parent window geometry the compositor should use when
@@ -271,13 +239,9 @@ xdg_positioner_set_reactive :: (self: Xdg_Positioner) {
 //
 // The arguments are given in the surface-local coordinate space.
 xdg_positioner_set_parent_size :: (self: Xdg_Positioner, parent_width: s32, parent_height: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_PARENT_SIZE);
-    write_s32(_buf.data + 8, parent_width);
-    write_s32(_buf.data + 12, parent_height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_PARENT_SIZE, 16);
+    write_s32(xx parent_width);
+    write_s32(xx parent_height);
 }
 
 // set parent configure this is a response to
@@ -286,12 +250,8 @@ xdg_positioner_set_parent_size :: (self: Xdg_Positioner, parent_width: s32, pare
 // with set_parent_size to determine what future state the popup should be
 // constrained using.
 xdg_positioner_set_parent_configure :: (self: Xdg_Positioner, serial: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POSITIONER_SET_PARENT_CONFIGURE);
-    write_u32(_buf.data + 8, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POSITIONER_SET_PARENT_CONFIGURE, 12);
+    write_u32(xx serial);
 }
 
 XDG_POSITIONER_INTERFACE :: Interface_Descriptor.{

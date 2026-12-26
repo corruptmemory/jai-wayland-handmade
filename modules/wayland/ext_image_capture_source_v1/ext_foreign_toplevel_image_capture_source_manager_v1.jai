@@ -45,13 +45,9 @@ EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 // Creates a source object for a foreign toplevel handle. Images captured
 // from this source will show the same content as the toplevel.
 ext_foreign_toplevel_image_capture_source_manager_v1_create_source :: (self: Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1, toplevel_handle: Ext_Foreign_Toplevel_Handle_V1, source: Ext_Image_Capture_Source_V1 = xx allocate_id()) -> Ext_Image_Capture_Source_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE);
-    write_u32(_buf.data + 8, xx source);
-    write_u32(_buf.data + 12, toplevel_handle);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE, 16);
+    write_u32(xx source);
+    write_u32(xx toplevel_handle);
     return source;
 }
 
@@ -60,11 +56,7 @@ ext_foreign_toplevel_image_capture_source_manager_v1_create_source :: (self: Ext
 // and objects created by the manager will remain valid after its
 // destruction.
 ext_foreign_toplevel_image_capture_source_manager_v1_destroy :: (self: Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY, 8);
 }
 
 EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

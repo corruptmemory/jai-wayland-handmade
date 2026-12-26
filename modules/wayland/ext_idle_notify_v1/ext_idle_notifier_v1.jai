@@ -48,11 +48,7 @@ EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION :: 2;
 // Destroy the manager object. All objects created via this interface
 // remain valid.
 ext_idle_notifier_v1_destroy :: (self: Ext_Idle_Notifier_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_IDLE_NOTIFIER_V1_DESTROY, 8);
 }
 
 // create a notification object
@@ -65,14 +61,10 @@ ext_idle_notifier_v1_destroy :: (self: Ext_Idle_Notifier_V1) {
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
 ext_idle_notifier_v1_get_idle_notification :: (self: Ext_Idle_Notifier_V1, timeout: u32, seat: Wl_Seat, new_id: Ext_Idle_Notification_V1 = xx allocate_id()) -> Ext_Idle_Notification_V1 {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, timeout);
-    write_u32(_buf.data + 16, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION, 20);
+    write_u32(xx new_id);
+    write_u32(xx timeout);
+    write_u32(xx seat);
     return new_id;
 }
 
@@ -88,14 +80,10 @@ ext_idle_notifier_v1_get_idle_notification :: (self: Ext_Idle_Notifier_V1, timeo
 // A zero timeout is valid and means the client wants to be notified as
 // soon as possible when the seat is inactive.
 ext_idle_notifier_v1_get_input_idle_notification :: (self: Ext_Idle_Notifier_V1, timeout: u32, seat: Wl_Seat, new_id: Ext_Idle_Notification_V1 = xx allocate_id()) -> Ext_Idle_Notification_V1 {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, timeout);
-    write_u32(_buf.data + 16, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION, 20);
+    write_u32(xx new_id);
+    write_u32(xx timeout);
+    write_u32(xx seat);
     return new_id;
 }
 

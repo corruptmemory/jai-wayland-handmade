@@ -92,11 +92,7 @@ Ext_Session_Lock_Surface_V1_Event :: union kind: Ext_Session_Lock_Surface_V1_Eve
 // ext_session_lock_v1.unlock_and_destroy event is sent, the compositor
 // must fall back to rendering a solid color.
 ext_session_lock_surface_v1_destroy :: (self: Ext_Session_Lock_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_SURFACE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_SURFACE_V1_DESTROY, 8);
 }
 
 // ack a configure event
@@ -125,12 +121,8 @@ ext_session_lock_surface_v1_destroy :: (self: Ext_Session_Lock_Surface_V1) {
 // request referencing a configure event older than the last configure
 // event acked for a given lock surface.
 ext_session_lock_surface_v1_ack_configure :: (self: Ext_Session_Lock_Surface_V1, serial: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_SURFACE_V1_ACK_CONFIGURE);
-    write_u32(_buf.data + 8, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_SURFACE_V1_ACK_CONFIGURE, 12);
+    write_u32(xx serial);
 }
 
 EXT_SESSION_LOCK_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

@@ -62,11 +62,7 @@ Xdg_Toplevel_Session_V1_Event :: union kind: Xdg_Toplevel_Session_V1_Event_Kind 
 // Destroy the object. This has no effect over window management of the
 // associated toplevel.
 xdg_toplevel_session_v1_destroy :: (self: Xdg_Toplevel_Session_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_SESSION_V1_DESTROY, 8);
 }
 
 // change the name of toplevel session
@@ -77,22 +73,9 @@ xdg_toplevel_session_v1_destroy :: (self: Xdg_Toplevel_Session_V1) {
 // If the xdg_session_v1 already contains a toplevel with the specified name,
 // the 'name_in_use' protocol error will be raised.
 xdg_toplevel_session_v1_rename :: (self: Xdg_Toplevel_Session_V1, name: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(name.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, name);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_SESSION_V1_RENAME);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(name);
+    update_header_with_size_and_opcode(size_and_opcode, XDG_TOPLEVEL_SESSION_V1_RENAME, message_start);
 }
 
 XDG_TOPLEVEL_SESSION_V1_INTERFACE :: Interface_Descriptor.{

@@ -73,11 +73,7 @@ Wl_Subcompositor_Error :: enum u32 {
 // protocol object anymore. This does not affect any other
 // objects, wl_subsurface objects included.
 wl_subcompositor_destroy :: (self: Wl_Subcompositor) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBCOMPOSITOR_DESTROY, 8);
 }
 
 // give a surface the role sub-surface
@@ -101,14 +97,10 @@ wl_subcompositor_destroy :: (self: Wl_Subcompositor) {
 // This request modifies the behaviour of wl_surface.commit request on
 // the sub-surface, see the documentation on wl_subsurface interface.
 wl_subcompositor_get_subsurface :: (self: Wl_Subcompositor, surface: Wl_Surface, parent: Wl_Surface, new_id: Wl_Subsurface = xx allocate_id()) -> Wl_Subsurface {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBCOMPOSITOR_GET_SUBSURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    write_u32(_buf.data + 16, parent);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBCOMPOSITOR_GET_SUBSURFACE, 20);
+    write_u32(xx new_id);
+    write_u32(xx surface);
+    write_u32(xx parent);
     return new_id;
 }
 

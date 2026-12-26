@@ -47,11 +47,7 @@ XDG_SYSTEM_BELL_V1_RING :: 1;
 // destroy the system bell object (destructor)
 // Notify that the object will no longer be used.
 xdg_system_bell_v1_destroy :: (self: Xdg_System_Bell_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SYSTEM_BELL_V1_DESTROY, 8);
 }
 
 // ring the system bell
@@ -65,12 +61,8 @@ xdg_system_bell_v1_destroy :: (self: Xdg_System_Bell_V1) {
 // wants to associate the bell ringing with. See the xdg-shell protocol
 // extension for a toplevel like surface role.
 xdg_system_bell_v1_ring :: (self: Xdg_System_Bell_V1, surface: Wl_Surface) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SYSTEM_BELL_V1_RING);
-    write_u32(_buf.data + 8, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SYSTEM_BELL_V1_RING, 12);
+    write_u32(xx surface);
 }
 
 XDG_SYSTEM_BELL_V1_INTERFACE :: Interface_Descriptor.{

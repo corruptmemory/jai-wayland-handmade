@@ -109,11 +109,7 @@ Ext_Workspace_Manager_V1_Event :: union kind: Ext_Workspace_Manager_V1_Event_Kin
 // multiple ext_workspace_handle_v1 objects, for example, deactivating one
 // workspace and activating another.
 ext_workspace_manager_v1_commit :: (self: Ext_Workspace_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_COMMIT);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_MANAGER_V1_COMMIT, 8);
 }
 
 // stop sending events
@@ -125,11 +121,7 @@ ext_workspace_manager_v1_commit :: (self: Ext_Workspace_Manager_V1) {
 // The client must not send any requests after this one, doing so will raise a wl_display
 // invalid_object error.
 ext_workspace_manager_v1_stop :: (self: Ext_Workspace_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_MANAGER_V1_STOP);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_MANAGER_V1_STOP, 8);
 }
 
 EXT_WORKSPACE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

@@ -45,23 +45,15 @@ ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT :: 1;
 //
 // Any objects already created through this instance are not affected.
 zxdg_output_manager_v1_destroy :: (self: Zxdg_Output_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_OUTPUT_MANAGER_V1_DESTROY, 8);
 }
 
 // create an xdg output from a wl_output
 // This creates a new xdg_output object for the given wl_output.
 zxdg_output_manager_v1_get_xdg_output :: (self: Zxdg_Output_Manager_V1, output: Wl_Output, new_id: Zxdg_Output_V1 = xx allocate_id()) -> Zxdg_Output_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, output);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT, 16);
+    write_u32(xx new_id);
+    write_u32(xx output);
     return new_id;
 }
 

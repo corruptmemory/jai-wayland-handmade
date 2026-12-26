@@ -105,11 +105,7 @@ Ext_Foreign_Toplevel_Handle_V1_Event :: union kind: Ext_Foreign_Toplevel_Handle_
 // interface should require destructors for extension interfaces be
 // called before allowing the toplevel handle to be destroyed.
 ext_foreign_toplevel_handle_v1_destroy :: (self: Ext_Foreign_Toplevel_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_HANDLE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_FOREIGN_TOPLEVEL_HANDLE_V1_DESTROY, 8);
 }
 
 EXT_FOREIGN_TOPLEVEL_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

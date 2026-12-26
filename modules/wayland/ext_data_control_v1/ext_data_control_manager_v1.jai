@@ -48,25 +48,17 @@ EXT_DATA_CONTROL_MANAGER_V1_DESTROY :: 2;
 // create a new data source
 // Create a new data source.
 ext_data_control_manager_v1_create_data_source :: (self: Ext_Data_Control_Manager_V1, new_id: Ext_Data_Control_Source_V1 = xx allocate_id()) -> Ext_Data_Control_Source_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_CREATE_DATA_SOURCE);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_MANAGER_V1_CREATE_DATA_SOURCE, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
 // get a data device for a seat
 // Create a data device that can be used to manage a seat's selection.
 ext_data_control_manager_v1_get_data_device :: (self: Ext_Data_Control_Manager_V1, seat: Wl_Seat, new_id: Ext_Data_Control_Device_V1 = xx allocate_id()) -> Ext_Data_Control_Device_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_GET_DATA_DEVICE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_MANAGER_V1_GET_DATA_DEVICE, 16);
+    write_u32(xx new_id);
+    write_u32(xx seat);
     return new_id;
 }
 
@@ -74,11 +66,7 @@ ext_data_control_manager_v1_get_data_device :: (self: Ext_Data_Control_Manager_V
 // All objects created by the manager will still remain valid, until their
 // appropriate destroy request has been called.
 ext_data_control_manager_v1_destroy :: (self: Ext_Data_Control_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_MANAGER_V1_DESTROY, 8);
 }
 
 EXT_DATA_CONTROL_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

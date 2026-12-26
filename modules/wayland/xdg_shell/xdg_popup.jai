@@ -114,11 +114,7 @@ Xdg_Popup_Event :: union kind: Xdg_Popup_Event_Kind {
 // If this xdg_popup is not the "topmost" popup, the
 // xdg_wm_base.not_the_topmost_popup protocol error will be sent.
 xdg_popup_destroy :: (self: Xdg_Popup) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POPUP_DESTROY, 8);
 }
 
 // make the popup take an explicit grab
@@ -160,13 +156,9 @@ xdg_popup_destroy :: (self: Xdg_Popup) {
 // "owner-events" grab in X11 parlance), while the top most grabbing popup
 // will always have keyboard focus.
 xdg_popup_grab :: (self: Xdg_Popup, seat: Wl_Seat, serial: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_GRAB);
-    write_u32(_buf.data + 8, seat);
-    write_u32(_buf.data + 12, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POPUP_GRAB, 16);
+    write_u32(xx seat);
+    write_u32(xx serial);
 }
 
 // recalculate the popup's location
@@ -194,13 +186,9 @@ xdg_popup_grab :: (self: Xdg_Popup, seat: Wl_Seat, serial: u32) {
 // resized, but not in response to a configure event, the client should
 // send an xdg_positioner.set_parent_size request.
 xdg_popup_reposition :: (self: Xdg_Popup, positioner: Xdg_Positioner, token: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_POPUP_REPOSITION);
-    write_u32(_buf.data + 8, positioner);
-    write_u32(_buf.data + 12, token);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_POPUP_REPOSITION, 16);
+    write_u32(xx positioner);
+    write_u32(xx token);
 }
 
 XDG_POPUP_INTERFACE :: Interface_Descriptor.{

@@ -54,11 +54,7 @@ WP_POINTER_WARP_V1_WARP_POINTER :: 1;
 // destroy the warp manager (destructor)
 // Destroy the pointer warp manager.
 wp_pointer_warp_v1_destroy :: (self: Wp_Pointer_Warp_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_POINTER_WARP_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_POINTER_WARP_V1_DESTROY, 8);
 }
 
 // reposition the pointer
@@ -73,16 +69,12 @@ wp_pointer_warp_v1_destroy :: (self: Wp_Pointer_Warp_V1) {
 // Note that the enter serial is valid for any surface of the client,
 // and does not have to be from the surface the pointer is warped to.
 wp_pointer_warp_v1_warp_pointer :: (self: Wp_Pointer_Warp_V1, surface: Wl_Surface, pointer: Wl_Pointer, x: Fixed, y: Fixed, serial: u32) {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_POINTER_WARP_V1_WARP_POINTER);
-    write_u32(_buf.data + 8, surface);
-    write_u32(_buf.data + 12, pointer);
-    write_s32(_buf.data + 16, x);
-    write_s32(_buf.data + 20, y);
-    write_u32(_buf.data + 24, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_POINTER_WARP_V1_WARP_POINTER, 28);
+    write_u32(xx surface);
+    write_u32(xx pointer);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_u32(xx serial);
 }
 
 WP_POINTER_WARP_V1_INTERFACE :: Interface_Descriptor.{

@@ -134,11 +134,7 @@ Zwp_Linux_Dmabuf_Feedback_V1_Event :: union kind: Zwp_Linux_Dmabuf_Feedback_V1_E
 // Using this request a client can tell the server that it is not going to
 // use the wp_linux_dmabuf_feedback object anymore.
 zwp_linux_dmabuf_feedback_v1_destroy :: (self: Zwp_Linux_Dmabuf_Feedback_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_DMABUF_FEEDBACK_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_DMABUF_FEEDBACK_V1_DESTROY, 8);
 }
 
 ZWP_LINUX_DMABUF_FEEDBACK_V1_INTERFACE :: Interface_Descriptor.{

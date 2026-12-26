@@ -55,11 +55,7 @@ Wp_Alpha_Modifier_V1_Error :: enum u32 {
 // Destroy the alpha modifier manager. This doesn't destroy objects
 // created with the manager.
 wp_alpha_modifier_v1_destroy :: (self: Wp_Alpha_Modifier_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_ALPHA_MODIFIER_V1_DESTROY, 8);
 }
 
 // create a new alpha modifier surface object
@@ -67,13 +63,9 @@ wp_alpha_modifier_v1_destroy :: (self: Wp_Alpha_Modifier_V1) {
 // given wl_surface. If there is already such an object associated with
 // the wl_surface, the already_constructed error will be raised.
 wp_alpha_modifier_v1_get_surface :: (self: Wp_Alpha_Modifier_V1, surface: Wl_Surface, new_id: Wp_Alpha_Modifier_Surface_V1 = xx allocate_id()) -> Wp_Alpha_Modifier_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_ALPHA_MODIFIER_V1_GET_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

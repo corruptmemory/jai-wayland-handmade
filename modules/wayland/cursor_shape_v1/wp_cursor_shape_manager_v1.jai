@@ -49,11 +49,7 @@ WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2 :: 2;
 // destroy the manager (destructor)
 // Destroy the cursor shape manager.
 wp_cursor_shape_manager_v1_destroy :: (self: Wp_Cursor_Shape_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_CURSOR_SHAPE_MANAGER_V1_DESTROY, 8);
 }
 
 // manage the cursor shape of a pointer device
@@ -62,13 +58,9 @@ wp_cursor_shape_manager_v1_destroy :: (self: Wp_Cursor_Shape_Manager_V1) {
 // When the pointer capability is removed from the wl_seat, the
 // wp_cursor_shape_device_v1 object becomes inert.
 wp_cursor_shape_manager_v1_get_pointer :: (self: Wp_Cursor_Shape_Manager_V1, pointer: Wl_Pointer, cursor_shape_device: Wp_Cursor_Shape_Device_V1 = xx allocate_id()) -> Wp_Cursor_Shape_Device_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_GET_POINTER);
-    write_u32(_buf.data + 8, xx cursor_shape_device);
-    write_u32(_buf.data + 12, pointer);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_CURSOR_SHAPE_MANAGER_V1_GET_POINTER, 16);
+    write_u32(xx cursor_shape_device);
+    write_u32(xx pointer);
     return cursor_shape_device;
 }
 
@@ -78,13 +70,9 @@ wp_cursor_shape_manager_v1_get_pointer :: (self: Wp_Cursor_Shape_Manager_V1, poi
 // When the zwp_tablet_tool_v2 is removed, the wp_cursor_shape_device_v1
 // object becomes inert.
 wp_cursor_shape_manager_v1_get_tablet_tool_v2 :: (self: Wp_Cursor_Shape_Manager_V1, tablet_tool: Zwp_Tablet_Tool_V2, cursor_shape_device: Wp_Cursor_Shape_Device_V1 = xx allocate_id()) -> Wp_Cursor_Shape_Device_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2);
-    write_u32(_buf.data + 8, xx cursor_shape_device);
-    write_u32(_buf.data + 12, tablet_tool);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2, 16);
+    write_u32(xx cursor_shape_device);
+    write_u32(xx tablet_tool);
     return cursor_shape_device;
 }
 

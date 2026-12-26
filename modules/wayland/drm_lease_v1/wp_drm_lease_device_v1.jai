@@ -113,12 +113,8 @@ Wp_Drm_Lease_Device_V1_Event :: union kind: Wp_Drm_Lease_Device_V1_Event_Kind {
 //
 // See the documentation for wp_drm_lease_request_v1 for details.
 wp_drm_lease_device_v1_create_lease_request :: (self: Wp_Drm_Lease_Device_V1, new_id: Wp_Drm_Lease_Request_V1 = xx allocate_id()) -> Wp_Drm_Lease_Request_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_DRM_LEASE_DEVICE_V1_CREATE_LEASE_REQUEST, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -130,11 +126,7 @@ wp_drm_lease_device_v1_create_lease_request :: (self: Wp_Drm_Lease_Device_V1, ne
 // requests after this one, doing so will raise a wl_display error.
 // Existing connectors, lease request and leases will not be affected.
 wp_drm_lease_device_v1_release :: (self: Wp_Drm_Lease_Device_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_DEVICE_V1_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_DRM_LEASE_DEVICE_V1_RELEASE, 8);
 }
 
 WP_DRM_LEASE_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

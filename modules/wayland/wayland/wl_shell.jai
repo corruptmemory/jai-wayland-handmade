@@ -62,13 +62,9 @@ Wl_Shell_Error :: enum u32 {
 //
 // Only one shell surface can be associated with a given surface.
 wl_shell_get_shell_surface :: (self: Wl_Shell, surface: Wl_Surface, new_id: Wl_Shell_Surface = xx allocate_id()) -> Wl_Shell_Surface {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SHELL_GET_SHELL_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SHELL_GET_SHELL_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

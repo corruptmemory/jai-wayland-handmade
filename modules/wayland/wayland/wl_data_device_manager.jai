@@ -90,25 +90,17 @@ Wl_Data_Device_Manager_Dnd_Action :: enum_flags u32 {
 // create a new data source
 // Create a new data source.
 wl_data_device_manager_create_data_source :: (self: Wl_Data_Device_Manager, new_id: Wl_Data_Source = xx allocate_id()) -> Wl_Data_Source {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
 // create a new data device
 // Create a new data device for a given seat.
 wl_data_device_manager_get_data_device :: (self: Wl_Data_Device_Manager, seat: Wl_Seat, new_id: Wl_Data_Device = xx allocate_id()) -> Wl_Data_Device {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE, 16);
+    write_u32(xx new_id);
+    write_u32(xx seat);
     return new_id;
 }
 

@@ -112,11 +112,7 @@ Zxdg_Popup_V6_Event :: union kind: Zxdg_Popup_V6_Event_Kind {
 // If this xdg_popup is not the "topmost" popup, a protocol error
 // will be sent.
 zxdg_popup_v6_destroy :: (self: Zxdg_Popup_V6) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POPUP_V6_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POPUP_V6_DESTROY, 8);
 }
 
 // make the popup take an explicit grab
@@ -162,13 +158,9 @@ zxdg_popup_v6_destroy :: (self: Zxdg_Popup_V6) {
 // "owner-events" grab in X11 parlance), while the top most grabbing popup
 // will always have keyboard focus.
 zxdg_popup_v6_grab :: (self: Zxdg_Popup_V6, seat: Wl_Seat, serial: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POPUP_V6_GRAB);
-    write_u32(_buf.data + 8, seat);
-    write_u32(_buf.data + 12, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POPUP_V6_GRAB, 16);
+    write_u32(xx seat);
+    write_u32(xx serial);
 }
 
 ZXDG_POPUP_V6_INTERFACE :: Interface_Descriptor.{

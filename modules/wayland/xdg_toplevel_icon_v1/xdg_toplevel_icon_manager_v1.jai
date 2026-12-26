@@ -69,23 +69,15 @@ Xdg_Toplevel_Icon_Manager_V1_Event :: union kind: Xdg_Toplevel_Icon_Manager_V1_E
 // Destroy the toplevel icon manager.
 // This does not destroy objects created with the manager.
 xdg_toplevel_icon_manager_v1_destroy :: (self: Xdg_Toplevel_Icon_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_ICON_MANAGER_V1_DESTROY, 8);
 }
 
 // create a new icon instance
 // Creates a new icon object. This icon can then be attached to a
 // xdg_toplevel via the 'set_icon' request.
 xdg_toplevel_icon_manager_v1_create_icon :: (self: Xdg_Toplevel_Icon_Manager_V1, new_id: Xdg_Toplevel_Icon_V1 = xx allocate_id()) -> Xdg_Toplevel_Icon_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_CREATE_ICON);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_ICON_MANAGER_V1_CREATE_ICON, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -111,13 +103,9 @@ xdg_toplevel_icon_manager_v1_create_icon :: (self: Xdg_Toplevel_Icon_Manager_V1,
 // If this request is passed an icon with no pixel buffers or icon name
 // assigned, the icon must be reset just like if 'icon' was null.
 xdg_toplevel_icon_manager_v1_set_icon :: (self: Xdg_Toplevel_Icon_Manager_V1, toplevel: Xdg_Toplevel, icon: Xdg_Toplevel_Icon_V1) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_MANAGER_V1_SET_ICON);
-    write_u32(_buf.data + 8, toplevel);
-    write_u32(_buf.data + 12, icon);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_ICON_MANAGER_V1_SET_ICON, 16);
+    write_u32(xx toplevel);
+    write_u32(xx icon);
 }
 
 XDG_TOPLEVEL_ICON_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

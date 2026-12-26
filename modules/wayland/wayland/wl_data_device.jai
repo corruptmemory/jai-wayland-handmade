@@ -146,15 +146,11 @@ Wl_Data_Device_Event :: union kind: Wl_Data_Device_Event_Kind {
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
 wl_data_device_start_drag :: (self: Wl_Data_Device, source: Wl_Data_Source, origin: Wl_Surface, icon: Wl_Surface, serial: u32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_START_DRAG);
-    write_u32(_buf.data + 8, source);
-    write_u32(_buf.data + 12, origin);
-    write_u32(_buf.data + 16, icon);
-    write_u32(_buf.data + 20, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_DEVICE_START_DRAG, 24);
+    write_u32(xx source);
+    write_u32(xx origin);
+    write_u32(xx icon);
+    write_u32(xx serial);
 }
 
 // copy data to the selection
@@ -167,23 +163,15 @@ wl_data_device_start_drag :: (self: Wl_Data_Device, source: Wl_Data_Source, orig
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
 wl_data_device_set_selection :: (self: Wl_Data_Device, source: Wl_Data_Source, serial: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_SET_SELECTION);
-    write_u32(_buf.data + 8, source);
-    write_u32(_buf.data + 12, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_DEVICE_SET_SELECTION, 16);
+    write_u32(xx source);
+    write_u32(xx serial);
 }
 
 // destroy data device (destructor)
 // This request destroys the data device.
 wl_data_device_release :: (self: Wl_Data_Device) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_DEVICE_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_DEVICE_RELEASE, 8);
 }
 
 WL_DATA_DEVICE_INTERFACE :: Interface_Descriptor.{

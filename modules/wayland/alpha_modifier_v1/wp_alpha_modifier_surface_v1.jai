@@ -55,11 +55,7 @@ Wp_Alpha_Modifier_Surface_V1_Error :: enum u32 {
 // a value of UINT32_MAX, with the same double-buffered semantics as
 // set_multiplier.
 wp_alpha_modifier_surface_v1_destroy :: (self: Wp_Alpha_Modifier_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_SURFACE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_ALPHA_MODIFIER_SURFACE_V1_DESTROY, 8);
 }
 
 // specify the alpha multiplier
@@ -77,12 +73,8 @@ wp_alpha_modifier_surface_v1_destroy :: (self: Wp_Alpha_Modifier_Surface_V1) {
 //
 // Zero means completely transparent, UINT32_MAX means completely opaque.
 wp_alpha_modifier_surface_v1_set_multiplier :: (self: Wp_Alpha_Modifier_Surface_V1, factor: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_ALPHA_MODIFIER_SURFACE_V1_SET_MULTIPLIER);
-    write_u32(_buf.data + 8, factor);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_ALPHA_MODIFIER_SURFACE_V1_SET_MULTIPLIER, 12);
+    write_u32(xx factor);
 }
 
 WP_ALPHA_MODIFIER_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

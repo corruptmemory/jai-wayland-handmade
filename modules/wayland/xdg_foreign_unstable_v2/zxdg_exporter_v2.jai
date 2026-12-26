@@ -52,11 +52,7 @@ Zxdg_Exporter_V2_Error :: enum u32 {
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.
 zxdg_exporter_v2_destroy :: (self: Zxdg_Exporter_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_EXPORTER_V2_DESTROY, 8);
 }
 
 // export a toplevel surface
@@ -70,13 +66,9 @@ zxdg_exporter_v2_destroy :: (self: Zxdg_Exporter_V2) {
 // equivalent surfaces may be exported, otherwise an invalid_surface
 // protocol error is sent.
 zxdg_exporter_v2_export_toplevel :: (self: Zxdg_Exporter_V2, surface: Wl_Surface, new_id: Zxdg_Exported_V2 = xx allocate_id()) -> Zxdg_Exported_V2 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V2_EXPORT_TOPLEVEL);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_EXPORTER_V2_EXPORT_TOPLEVEL, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

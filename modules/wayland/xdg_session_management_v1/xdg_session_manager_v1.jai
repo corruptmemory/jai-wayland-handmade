@@ -77,11 +77,7 @@ Xdg_Session_Manager_V1_Reason :: enum u32 {
 // Destroy the manager object. The existing session objects will be
 // unaffected.
 xdg_session_manager_v1_destroy :: (self: Xdg_Session_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_SESSION_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_SESSION_MANAGER_V1_DESTROY, 8);
 }
 
 // create or restore a session
@@ -109,27 +105,11 @@ xdg_session_manager_v1_destroy :: (self: Xdg_Session_Manager_V1) {
 // A client is allowed to have any number of in use sessions at the same
 // time.
 xdg_session_manager_v1_get_session :: (self: Xdg_Session_Manager_V1, reason: u32, session_id: string, new_id: Xdg_Session_V1 = xx allocate_id()) -> Xdg_Session_V1 {
-    _msg_size: u32 = 12;
-    _msg_size += 4;
-    _msg_size += 4;
-    if session_id.count > 0  _msg_size += 4 + align4(cast(u32)(session_id.count + 1));
-    else  _msg_size += 4;
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, xx new_id); _offset += 4;
-        write_u32(_buf.data + _offset, reason); _offset += 4;
-        _offset += write_nullable_string(_buf.data + _offset, session_id);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_SESSION_MANAGER_V1_GET_SESSION);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx new_id);
+    write_u32(xx reason); _offset += 4;
+    write_nullable_string(session_id);
+    update_header_with_size_and_opcode(size_and_opcode, XDG_SESSION_MANAGER_V1_GET_SESSION, message_start);
     return new_id;
 }
 

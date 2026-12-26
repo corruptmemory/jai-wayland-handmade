@@ -109,11 +109,7 @@ Wl_Subsurface_Error :: enum u32 {
 // wl_subcompositor.get_subsurface request. The wl_surface's association
 // to the parent is deleted. The wl_surface is unmapped immediately.
 wl_subsurface_destroy :: (self: Wl_Subsurface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_DESTROY, 8);
 }
 
 // reposition the sub-surface
@@ -132,13 +128,9 @@ wl_subsurface_destroy :: (self: Wl_Subsurface) {
 //
 // The initial position is 0, 0.
 wl_subsurface_set_position :: (self: Wl_Subsurface, x: s32, y: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_SET_POSITION);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_SET_POSITION, 16);
+    write_s32(xx x);
+    write_s32(xx y);
 }
 
 // restack the sub-surface
@@ -156,24 +148,16 @@ wl_subsurface_set_position :: (self: Wl_Subsurface, x: s32, y: s32) {
 // A new sub-surface is initially added as the top-most in the stack
 // of its siblings and parent.
 wl_subsurface_place_above :: (self: Wl_Subsurface, sibling: Wl_Surface) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_PLACE_ABOVE);
-    write_u32(_buf.data + 8, sibling);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_PLACE_ABOVE, 12);
+    write_u32(xx sibling);
 }
 
 // restack the sub-surface
 // The sub-surface is placed just below the reference surface.
 // See wl_subsurface.place_above.
 wl_subsurface_place_below :: (self: Wl_Subsurface, sibling: Wl_Surface) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_PLACE_BELOW);
-    write_u32(_buf.data + 8, sibling);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_PLACE_BELOW, 12);
+    write_u32(xx sibling);
 }
 
 // set sub-surface to synchronized mode
@@ -191,11 +175,7 @@ wl_subsurface_place_below :: (self: Wl_Subsurface, sibling: Wl_Surface) {
 //
 // See wl_subsurface for the recursive effect of this mode.
 wl_subsurface_set_sync :: (self: Wl_Subsurface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_SET_SYNC);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_SET_SYNC, 8);
 }
 
 // set sub-surface to desynchronized mode
@@ -219,11 +199,7 @@ wl_subsurface_set_sync :: (self: Wl_Subsurface) {
 // If a surface's parent surface behaves as desynchronized, then
 // the cached state is applied on set_desync.
 wl_subsurface_set_desync :: (self: Wl_Subsurface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SUBSURFACE_SET_DESYNC);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SUBSURFACE_SET_DESYNC, 8);
 }
 
 WL_SUBSURFACE_INTERFACE :: Interface_Descriptor.{

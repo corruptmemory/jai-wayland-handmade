@@ -126,11 +126,7 @@ Wl_Touch_Event :: union kind: Wl_Touch_Event_Kind {
 
 // release the touch object (destructor)
 wl_touch_release :: (self: Wl_Touch) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_TOUCH_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_TOUCH_RELEASE, 8);
 }
 
 WL_TOUCH_INTERFACE :: Interface_Descriptor.{

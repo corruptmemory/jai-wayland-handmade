@@ -44,11 +44,7 @@ ZXDG_EXPORTER_V1_EXPORT :: 1;
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.
 zxdg_exporter_v1_destroy :: (self: Zxdg_Exporter_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_EXPORTER_V1_DESTROY, 8);
 }
 
 // export a surface
@@ -61,13 +57,9 @@ zxdg_exporter_v1_destroy :: (self: Zxdg_Exporter_V1) {
 // be used to create an xdg_imported multiple times. Only xdg_surface
 // surfaces may be exported.
 zxdg_exporter_v1_export :: (self: Zxdg_Exporter_V1, surface: Wl_Surface, new_id: Zxdg_Exported_V1 = xx allocate_id()) -> Zxdg_Exported_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_EXPORTER_V1_EXPORT);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_EXPORTER_V1_EXPORT, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

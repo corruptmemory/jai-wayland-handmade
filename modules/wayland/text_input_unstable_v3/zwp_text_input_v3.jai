@@ -284,11 +284,7 @@ Zwp_Text_Input_V3_Event :: union kind: Zwp_Text_Input_V3_Event_Kind {
 // Destroy the wp_text_input object. Also disables all surfaces enabled
 // through this wp_text_input object.
 zwp_text_input_v3_destroy :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_DESTROY, 8);
 }
 
 // Request text input to be enabled
@@ -321,11 +317,7 @@ zwp_text_input_v3_destroy :: (self: Zwp_Text_Input_V3) {
 // The changes must be applied by the compositor after issuing a
 // zwp_text_input_v3.commit request.
 zwp_text_input_v3_enable :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_ENABLE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_ENABLE, 8);
 }
 
 // Disable text input on a surface
@@ -335,11 +327,7 @@ zwp_text_input_v3_enable :: (self: Zwp_Text_Input_V3) {
 // State set with this request is double-buffered. It will get applied on
 // the next zwp_text_input_v3.commit request.
 zwp_text_input_v3_disable :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_DISABLE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_DISABLE, 8);
 }
 
 // sets the surrounding text
@@ -375,26 +363,11 @@ zwp_text_input_v3_disable :: (self: Zwp_Text_Input_V3) {
 // input does not support sending surrounding text. If the empty values
 // get applied, subsequent attempts to change them may have no effect.
 zwp_text_input_v3_set_surrounding_text :: (self: Zwp_Text_Input_V3, text: string, cursor: s32, anchor: s32) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(text.count + 1));
-    _msg_size += 4;
-    _msg_size += 4;
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, text);
-        write_s32(_buf.data + _offset, cursor); _offset += 4;
-        write_s32(_buf.data + _offset, anchor); _offset += 4;
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_SURROUNDING_TEXT);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(text);
+    write_s32(xx cursor);
+    write_s32(xx anchor);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_TEXT_INPUT_V3_SET_SURROUNDING_TEXT, message_start);
 }
 
 // indicates the cause of surrounding text change
@@ -413,12 +386,8 @@ zwp_text_input_v3_set_surrounding_text :: (self: Zwp_Text_Input_V3, text: string
 //
 // The initial value of cause is input_method.
 zwp_text_input_v3_set_text_change_cause :: (self: Zwp_Text_Input_V3, cause: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_TEXT_CHANGE_CAUSE);
-    write_u32(_buf.data + 8, cause);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_SET_TEXT_CHANGE_CAUSE, 12);
+    write_u32(xx cause);
 }
 
 // set content purpose and hint
@@ -434,13 +403,9 @@ zwp_text_input_v3_set_text_change_cause :: (self: Zwp_Text_Input_V3, cause: u32)
 // The initial value for hint is none, and the initial value for purpose
 // is normal.
 zwp_text_input_v3_set_content_type :: (self: Zwp_Text_Input_V3, hint: u32, purpose: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_CONTENT_TYPE);
-    write_u32(_buf.data + 8, hint);
-    write_u32(_buf.data + 12, purpose);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_SET_CONTENT_TYPE, 16);
+    write_u32(xx hint);
+    write_u32(xx purpose);
 }
 
 // set cursor position
@@ -475,15 +440,11 @@ zwp_text_input_v3_set_content_type :: (self: Zwp_Text_Input_V3, hint: u32, purpo
 // the input method popup in the same frame as the contents
 // of the text on the surface are updated.
 zwp_text_input_v3_set_cursor_rectangle :: (self: Zwp_Text_Input_V3, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_CURSOR_RECTANGLE);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_SET_CURSOR_RECTANGLE, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // commit state
@@ -511,11 +472,7 @@ zwp_text_input_v3_set_cursor_rectangle :: (self: Zwp_Text_Input_V3, x: s32, y: s
 // each zwp_text_input_v3 object and use the count as the serial in done
 // events.
 zwp_text_input_v3_commit :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_COMMIT);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_COMMIT, 8);
 }
 
 // set the available actions
@@ -530,22 +487,9 @@ zwp_text_input_v3_commit :: (self: Zwp_Text_Input_V3) {
 //
 // Initially, no actions are available.
 zwp_text_input_v3_set_available_actions :: (self: Zwp_Text_Input_V3, available_actions: [] u8) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32) available_actions.count);
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_array(_buf.data + _offset, available_actions);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SET_AVAILABLE_ACTIONS);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_array(available_actions);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_TEXT_INPUT_V3_SET_AVAILABLE_ACTIONS, message_start);
 }
 
 // show input panel
@@ -555,11 +499,7 @@ zwp_text_input_v3_set_available_actions :: (self: Zwp_Text_Input_V3, available_a
 // client side, and its effect may be ignored by compositors given
 // other environmental factors. Repeated calls will be ignored.
 zwp_text_input_v3_show_input_panel :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_SHOW_INPUT_PANEL);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_SHOW_INPUT_PANEL, 8);
 }
 
 // hide input panel
@@ -569,11 +509,7 @@ zwp_text_input_v3_show_input_panel :: (self: Zwp_Text_Input_V3) {
 // client side, and its effect may be ignored by compositors given
 // other environmental factors. Repeated calls will be ignored.
 zwp_text_input_v3_hide_input_panel :: (self: Zwp_Text_Input_V3) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_V3_HIDE_INPUT_PANEL);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_V3_HIDE_INPUT_PANEL, 8);
 }
 
 ZWP_TEXT_INPUT_V3_INTERFACE :: Interface_Descriptor.{

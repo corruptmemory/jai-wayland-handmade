@@ -50,39 +50,27 @@ WL_REGION_SUBTRACT :: 2;
 // destroy region (destructor)
 // Destroy the region.  This will invalidate the object ID.
 wl_region_destroy :: (self: Wl_Region) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_REGION_DESTROY, 8);
 }
 
 // add rectangle to region
 // Add the specified rectangle to the region.
 wl_region_add :: (self: Wl_Region, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_ADD);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_REGION_ADD, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // subtract rectangle from region
 // Subtract the specified rectangle from the region.
 wl_region_subtract :: (self: Wl_Region, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_REGION_SUBTRACT);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_REGION_SUBTRACT, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 WL_REGION_INTERFACE :: Interface_Descriptor.{

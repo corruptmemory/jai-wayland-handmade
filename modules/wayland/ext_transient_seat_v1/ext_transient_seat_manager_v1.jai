@@ -46,12 +46,8 @@ EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY :: 1;
 // The actual seat may be removed sooner, in which case the transient seat
 // object shall become inert.
 ext_transient_seat_manager_v1_create :: (self: Ext_Transient_Seat_Manager_V1, seat: Ext_Transient_Seat_V1 = xx allocate_id()) -> Ext_Transient_Seat_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_TRANSIENT_SEAT_MANAGER_V1_CREATE);
-    write_u32(_buf.data + 8, xx seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_TRANSIENT_SEAT_MANAGER_V1_CREATE, 12);
+    write_u32(xx seat);
     return seat;
 }
 
@@ -61,11 +57,7 @@ ext_transient_seat_manager_v1_create :: (self: Ext_Transient_Seat_Manager_V1, se
 // All objects created by the manager will remain valid until they are
 // destroyed themselves.
 ext_transient_seat_manager_v1_destroy :: (self: Ext_Transient_Seat_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY, 8);
 }
 
 EXT_TRANSIENT_SEAT_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

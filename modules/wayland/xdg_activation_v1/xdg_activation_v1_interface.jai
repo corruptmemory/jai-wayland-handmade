@@ -50,11 +50,7 @@ XDG_ACTIVATION_V1_ACTIVATE :: 2;
 // The child objects created via this interface are unaffected and should
 // be destroyed separately.
 xdg_activation_v1_destroy :: (self: Xdg_Activation_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_ACTIVATION_V1_DESTROY, 8);
 }
 
 // requests a token
@@ -62,12 +58,8 @@ xdg_activation_v1_destroy :: (self: Xdg_Activation_V1) {
 // the initiating client with a unique token for this activation. This
 // token should be offered to the clients to be activated.
 xdg_activation_v1_get_activation_token :: (self: Xdg_Activation_V1, new_id: Xdg_Activation_Token_V1 = xx allocate_id()) -> Xdg_Activation_Token_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_ACTIVATION_V1_GET_ACTIVATION_TOKEN);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_ACTIVATION_V1_GET_ACTIVATION_TOKEN, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -83,24 +75,10 @@ xdg_activation_v1_get_activation_token :: (self: Xdg_Activation_V1, new_id: Xdg_
 // Compositors can ignore unknown activation tokens when an invalid
 // token is passed.
 xdg_activation_v1_activate :: (self: Xdg_Activation_V1, token: string, surface: Wl_Surface) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(token.count + 1));
-    _msg_size += 4;
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, token);
-        write_u32(_buf.data + _offset, surface); _offset += 4;
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_ACTIVATION_V1_ACTIVATE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(token);
+    write_u32(xx surface); _offset += 4;
+    update_header_with_size_and_opcode(size_and_opcode, XDG_ACTIVATION_V1_ACTIVATE, message_start);
 }
 
 XDG_ACTIVATION_V1_INTERFACE :: Interface_Descriptor.{

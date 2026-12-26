@@ -67,23 +67,15 @@ Zwp_Primary_Selection_Device_V1_Event :: union kind: Zwp_Primary_Selection_Devic
 //
 // To unset the selection, set the source to NULL.
 zwp_primary_selection_device_v1_set_selection :: (self: Zwp_Primary_Selection_Device_V1, source: Zwp_Primary_Selection_Source_V1, serial: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION);
-    write_u32(_buf.data + 8, source);
-    write_u32(_buf.data + 12, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_PRIMARY_SELECTION_DEVICE_V1_SET_SELECTION, 16);
+    write_u32(xx source);
+    write_u32(xx serial);
 }
 
 // destroy the primary selection device (destructor)
 // Destroy the primary selection device.
 zwp_primary_selection_device_v1_destroy :: (self: Zwp_Primary_Selection_Device_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_DEVICE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_PRIMARY_SELECTION_DEVICE_V1_DESTROY, 8);
 }
 
 ZWP_PRIMARY_SELECTION_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

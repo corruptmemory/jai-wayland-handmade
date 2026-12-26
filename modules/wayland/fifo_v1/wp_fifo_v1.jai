@@ -65,11 +65,7 @@ Wp_Fifo_V1_Error :: enum u32 {
 // Requesting set_barrier after the fifo object's surface is
 // destroyed will generate a "surface_destroyed" error.
 wp_fifo_v1_set_barrier :: (self: Wp_Fifo_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_SET_BARRIER);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FIFO_V1_SET_BARRIER, 8);
 }
 
 // adds a fifo constraint to a content update
@@ -94,11 +90,7 @@ wp_fifo_v1_set_barrier :: (self: Wp_Fifo_V1) {
 // Requesting "wait_barrier" after the fifo object's surface is
 // destroyed will generate a "surface_destroyed" error.
 wp_fifo_v1_wait_barrier :: (self: Wp_Fifo_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_WAIT_BARRIER);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FIFO_V1_WAIT_BARRIER, 8);
 }
 
 // destroy the fifo interface (destructor)
@@ -108,11 +100,7 @@ wp_fifo_v1_wait_barrier :: (self: Wp_Fifo_V1) {
 // Surface state changes previously made by this protocol are
 // unaffected by this object's destruction.
 wp_fifo_v1_destroy :: (self: Wp_Fifo_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FIFO_V1_DESTROY, 8);
 }
 
 WP_FIFO_V1_INTERFACE :: Interface_Descriptor.{

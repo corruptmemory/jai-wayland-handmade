@@ -120,22 +120,9 @@ Ext_Workspace_Group_Handle_V1_Event :: union kind: Ext_Workspace_Group_Handle_V1
 // There is no guarantee that the compositor will create a new workspace,
 // or that the created workspace will have the provided name.
 ext_workspace_group_handle_v1_create_workspace :: (self: Ext_Workspace_Group_Handle_V1, workspace: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(workspace.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, workspace);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(workspace);
+    update_header_with_size_and_opcode(size_and_opcode, EXT_WORKSPACE_GROUP_HANDLE_V1_CREATE_WORKSPACE, message_start);
 }
 
 // destroy the ext_workspace_group_handle_v1 object (destructor)
@@ -145,11 +132,7 @@ ext_workspace_group_handle_v1_create_workspace :: (self: Ext_Workspace_Group_Han
 // use the workspace group object any more or after the removed event to finalize
 // the destruction of the object.
 ext_workspace_group_handle_v1_destroy :: (self: Ext_Workspace_Group_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_GROUP_HANDLE_V1_DESTROY, 8);
 }
 
 EXT_WORKSPACE_GROUP_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

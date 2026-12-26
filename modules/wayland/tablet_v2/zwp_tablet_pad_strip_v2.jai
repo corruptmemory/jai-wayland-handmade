@@ -116,34 +116,16 @@ Zwp_Tablet_Pad_Strip_V2_Event :: union kind: Zwp_Tablet_Pad_Strip_V2_Event_Kind 
 // strip. Requests providing other serials than the most recent one will be
 // ignored.
 zwp_tablet_pad_strip_v2_set_feedback :: (self: Zwp_Tablet_Pad_Strip_V2, description: string, serial: u32) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(description.count + 1));
-    _msg_size += 4;
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, description);
-        write_u32(_buf.data + _offset, serial); _offset += 4;
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_TABLET_PAD_STRIP_V2_SET_FEEDBACK);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(description);
+    write_u32(xx serial); _offset += 4;
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_TABLET_PAD_STRIP_V2_SET_FEEDBACK, message_start);
 }
 
 // destroy the strip object (destructor)
 // This destroys the client's resource for this strip object.
 zwp_tablet_pad_strip_v2_destroy :: (self: Zwp_Tablet_Pad_Strip_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_PAD_STRIP_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_PAD_STRIP_V2_DESTROY, 8);
 }
 
 ZWP_TABLET_PAD_STRIP_V2_INTERFACE :: Interface_Descriptor.{

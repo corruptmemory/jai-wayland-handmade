@@ -96,12 +96,8 @@ Wp_Image_Description_Creator_Icc_V1_Error :: enum u32 {
 // The resulting image description object does not allow get_information
 // request.
 wp_image_description_creator_icc_v1_create :: (self: Wp_Image_Description_Creator_Icc_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_CREATE);
-    write_u32(_buf.data + 8, xx image_description);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_CREATE, 12);
+    write_u32(xx image_description);
     return image_description;
 }
 
@@ -146,14 +142,10 @@ wp_image_description_creator_icc_v1_create :: (self: Wp_Image_Description_Creato
 // If ICC file has already been set on this object, the protocol error
 // already_set is raised.
 wp_image_description_creator_icc_v1_set_icc_file :: (self: Wp_Image_Description_Creator_Icc_V1, icc_profile: Fd, offset: u32, length: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_SET_ICC_FILE);
-    message_queue_fd(*send_builder, cast(s32) icc_profile);
-    write_u32(_buf.data + 8, offset);
-    write_u32(_buf.data + 12, length);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_SET_ICC_FILE, 16);
+    write_fd(cast(s32) icc_profile);
+    write_u32(xx offset);
+    write_u32(xx length);
 }
 
 WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_INTERFACE :: Interface_Descriptor.{

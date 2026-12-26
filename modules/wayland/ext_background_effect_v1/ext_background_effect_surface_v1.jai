@@ -55,11 +55,7 @@ Ext_Background_Effect_Surface_V1_Error :: enum u32 {
 // Informs the server that the client will no longer be using this protocol
 // object. The effect regions will be removed on the next commit.
 ext_background_effect_surface_v1_destroy :: (self: Ext_Background_Effect_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_SURFACE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_BACKGROUND_EFFECT_SURFACE_V1_DESTROY, 8);
 }
 
 // set blur region
@@ -81,12 +77,8 @@ ext_background_effect_surface_v1_destroy :: (self: Ext_Background_Effect_Surface
 // If the associated surface has been destroyed, the surface_destroyed
 // error will be raised.
 ext_background_effect_surface_v1_set_blur_region :: (self: Ext_Background_Effect_Surface_V1, region: Wl_Region) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_SURFACE_V1_SET_BLUR_REGION);
-    write_u32(_buf.data + 8, region);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_BACKGROUND_EFFECT_SURFACE_V1_SET_BLUR_REGION, 12);
+    write_u32(xx region);
 }
 
 EXT_BACKGROUND_EFFECT_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

@@ -321,25 +321,17 @@ Zwp_Tablet_Tool_V2_Event :: union kind: Zwp_Tablet_Tool_V2_Event_Kind {
 // previously been used as cursor surface for a different tool, a
 // protocol error is raised.
 zwp_tablet_tool_v2_set_cursor :: (self: Zwp_Tablet_Tool_V2, serial: u32, surface: Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V2_SET_CURSOR);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, surface);
-    write_s32(_buf.data + 16, hotspot_x);
-    write_s32(_buf.data + 20, hotspot_y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_TOOL_V2_SET_CURSOR, 24);
+    write_u32(xx serial);
+    write_u32(xx surface);
+    write_s32(xx hotspot_x);
+    write_s32(xx hotspot_y);
 }
 
 // destroy the tool object (destructor)
 // This destroys the client's resource for this tool object.
 zwp_tablet_tool_v2_destroy :: (self: Zwp_Tablet_Tool_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_TOOL_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_TOOL_V2_DESTROY, 8);
 }
 
 ZWP_TABLET_TOOL_V2_INTERFACE :: Interface_Descriptor.{

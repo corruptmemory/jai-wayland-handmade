@@ -99,11 +99,7 @@ Wp_Drm_Lease_Connector_V1_Event :: union kind: Wp_Drm_Lease_Connector_V1_Event_K
 // associated with this connector offer. Neither existing lease requests
 // nor leases will be affected.
 wp_drm_lease_connector_v1_destroy :: (self: Wp_Drm_Lease_Connector_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_CONNECTOR_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_DRM_LEASE_CONNECTOR_V1_DESTROY, 8);
 }
 
 WP_DRM_LEASE_CONNECTOR_V1_INTERFACE :: Interface_Descriptor.{

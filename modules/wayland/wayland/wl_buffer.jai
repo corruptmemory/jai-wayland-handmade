@@ -77,11 +77,7 @@ Wl_Buffer_Event :: union kind: Wl_Buffer_Event_Kind {
 //
 // For possible side-effects to a surface, see wl_surface.attach.
 wl_buffer_destroy :: (self: Wl_Buffer) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_BUFFER_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_BUFFER_DESTROY, 8);
 }
 
 WL_BUFFER_INTERFACE :: Interface_Descriptor.{

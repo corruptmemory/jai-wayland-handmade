@@ -48,13 +48,9 @@ ZWP_TABLET_MANAGER_V2_DESTROY :: 1;
 // Get the zwp_tablet_seat_v2 object for the given seat. This object
 // provides access to all graphics tablets in this seat.
 zwp_tablet_manager_v2_get_tablet_seat :: (self: Zwp_Tablet_Manager_V2, seat: Wl_Seat, tablet_seat: Zwp_Tablet_Seat_V2 = xx allocate_id()) -> Zwp_Tablet_Seat_V2 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_MANAGER_V2_GET_TABLET_SEAT);
-    write_u32(_buf.data + 8, xx tablet_seat);
-    write_u32(_buf.data + 12, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_MANAGER_V2_GET_TABLET_SEAT, 16);
+    write_u32(xx tablet_seat);
+    write_u32(xx seat);
     return tablet_seat;
 }
 
@@ -62,11 +58,7 @@ zwp_tablet_manager_v2_get_tablet_seat :: (self: Zwp_Tablet_Manager_V2, seat: Wl_
 // Destroy the zwp_tablet_manager_v2 object. Objects created from this
 // object are unaffected and should be destroyed separately.
 zwp_tablet_manager_v2_destroy :: (self: Zwp_Tablet_Manager_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TABLET_MANAGER_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TABLET_MANAGER_V2_DESTROY, 8);
 }
 
 ZWP_TABLET_MANAGER_V2_INTERFACE :: Interface_Descriptor.{

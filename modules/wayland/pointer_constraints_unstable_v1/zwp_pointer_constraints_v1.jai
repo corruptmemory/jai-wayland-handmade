@@ -74,11 +74,7 @@ Zwp_Pointer_Constraints_V1_Lifetime :: enum u32 {
 // Used by the client to notify the server that it will no longer use this
 // pointer constraints object.
 zwp_pointer_constraints_v1_destroy :: (self: Zwp_Pointer_Constraints_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_CONSTRAINTS_V1_DESTROY, 8);
 }
 
 // lock pointer to a position
@@ -117,16 +113,12 @@ zwp_pointer_constraints_v1_destroy :: (self: Zwp_Pointer_Constraints_V1) {
 // objects of the same seat. wl_pointer.axis and wl_pointer.button events
 // are unaffected.
 zwp_pointer_constraints_v1_lock_pointer :: (self: Zwp_Pointer_Constraints_V1, surface: Wl_Surface, pointer: Wl_Pointer, region: Wl_Region, lifetime: u32, new_id: Zwp_Locked_Pointer_V1 = xx allocate_id()) -> Zwp_Locked_Pointer_V1 {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_LOCK_POINTER);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    write_u32(_buf.data + 16, pointer);
-    write_u32(_buf.data + 20, region);
-    write_u32(_buf.data + 24, lifetime);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_CONSTRAINTS_V1_LOCK_POINTER, 28);
+    write_u32(xx new_id);
+    write_u32(xx surface);
+    write_u32(xx pointer);
+    write_u32(xx region);
+    write_u32(xx lifetime);
     return new_id;
 }
 
@@ -149,16 +141,12 @@ zwp_pointer_constraints_v1_lock_pointer :: (self: Zwp_Pointer_Constraints_V1, su
 // state. See the the description of wp_confined_pointer for further
 // information.
 zwp_pointer_constraints_v1_confine_pointer :: (self: Zwp_Pointer_Constraints_V1, surface: Wl_Surface, pointer: Wl_Pointer, region: Wl_Region, lifetime: u32, new_id: Zwp_Confined_Pointer_V1 = xx allocate_id()) -> Zwp_Confined_Pointer_V1 {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_CONSTRAINTS_V1_CONFINE_POINTER);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    write_u32(_buf.data + 16, pointer);
-    write_u32(_buf.data + 20, region);
-    write_u32(_buf.data + 24, lifetime);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_CONSTRAINTS_V1_CONFINE_POINTER, 28);
+    write_u32(xx new_id);
+    write_u32(xx surface);
+    write_u32(xx pointer);
+    write_u32(xx region);
+    write_u32(xx lifetime);
     return new_id;
 }
 

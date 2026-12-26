@@ -46,13 +46,9 @@ Zwp_Input_Panel_Surface_V1_Position :: enum u32 {
 //
 // A keyboard surface is only shown when a text input is active.
 zwp_input_panel_surface_v1_set_toplevel :: (self: Zwp_Input_Panel_Surface_V1, output: Wl_Output, position: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_PANEL_SURFACE_V1_SET_TOPLEVEL);
-    write_u32(_buf.data + 8, output);
-    write_u32(_buf.data + 12, position);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_PANEL_SURFACE_V1_SET_TOPLEVEL, 16);
+    write_u32(xx output);
+    write_u32(xx position);
 }
 
 // set the surface type as an overlay panel
@@ -61,11 +57,7 @@ zwp_input_panel_surface_v1_set_toplevel :: (self: Zwp_Input_Panel_Surface_V1, ou
 // This is shown near the input cursor above the application window when
 // a text input is active.
 zwp_input_panel_surface_v1_set_overlay_panel :: (self: Zwp_Input_Panel_Surface_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_PANEL_SURFACE_V1_SET_OVERLAY_PANEL);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_PANEL_SURFACE_V1_SET_OVERLAY_PANEL, 8);
 }
 
 ZWP_INPUT_PANEL_SURFACE_V1_INTERFACE :: Interface_Descriptor.{

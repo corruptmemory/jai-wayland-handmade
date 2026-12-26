@@ -110,25 +110,10 @@ Wl_Data_Offer_Event :: union kind: Wl_Data_Offer_Event_Kind {
 // wl_data_source.cancelled. Clients may still use this event in
 // conjunction with wl_data_source.action for feedback.
 wl_data_offer_accept :: (self: Wl_Data_Offer, serial: u32, mime_type: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4;
-    if mime_type.count > 0  _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
-    else  _msg_size += 4;
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, serial); _offset += 4;
-        _offset += write_nullable_string(_buf.data + _offset, mime_type);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_ACCEPT);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx serial); _offset += 4;
+    write_nullable_string(mime_type);
+    update_header_with_size_and_opcode(size_and_opcode, WL_DATA_OFFER_ACCEPT, message_start);
 }
 
 // request that the data is transferred
@@ -148,33 +133,16 @@ wl_data_offer_accept :: (self: Wl_Data_Offer, serial: u32, mime_type: string) {
 // clients may preemptively fetch data or examine it more closely to
 // determine acceptance.
 wl_data_offer_receive :: (self: Wl_Data_Offer, mime_type: string, fd: Fd) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, mime_type);
-        message_queue_fd(*send_builder, cast(s32) fd);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) WL_DATA_OFFER_RECEIVE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(mime_type);
+    write_fd(cast(s32) fd);
+    update_header_with_size_and_opcode(size_and_opcode, WL_DATA_OFFER_RECEIVE, message_start);
 }
 
 // destroy data offer (destructor)
 // Destroy the data offer.
 wl_data_offer_destroy :: (self: Wl_Data_Offer) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_OFFER_DESTROY, 8);
 }
 
 // the offer will no longer be used
@@ -193,11 +161,7 @@ wl_data_offer_destroy :: (self: Wl_Data_Offer) {
 // If wl_data_offer.finish request is received for a non drag and drop
 // operation, the invalid_finish protocol error is raised.
 wl_data_offer_finish :: (self: Wl_Data_Offer) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_FINISH);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_OFFER_FINISH, 8);
 }
 
 // set the available/preferred drag-and-drop actions
@@ -233,13 +197,9 @@ wl_data_offer_finish :: (self: Wl_Data_Offer) {
 // This request can only be made on drag-and-drop offers, a protocol error
 // will be raised otherwise.
 wl_data_offer_set_actions :: (self: Wl_Data_Offer, dnd_actions: u32, preferred_action: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DATA_OFFER_SET_ACTIONS);
-    write_u32(_buf.data + 8, dnd_actions);
-    write_u32(_buf.data + 12, preferred_action);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DATA_OFFER_SET_ACTIONS, 16);
+    write_u32(xx dnd_actions);
+    write_u32(xx preferred_action);
 }
 
 WL_DATA_OFFER_INTERFACE :: Interface_Descriptor.{

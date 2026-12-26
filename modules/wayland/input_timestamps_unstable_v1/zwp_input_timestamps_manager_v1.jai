@@ -47,11 +47,7 @@ ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_TOUCH_TIMESTAMPS :: 3;
 // protocol object. Existing objects created by this object are not
 // affected.
 zwp_input_timestamps_manager_v1_destroy :: (self: Zwp_Input_Timestamps_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_TIMESTAMPS_MANAGER_V1_DESTROY, 8);
 }
 
 // subscribe to high-resolution keyboard timestamp events
@@ -64,13 +60,9 @@ zwp_input_timestamps_manager_v1_destroy :: (self: Zwp_Input_Timestamps_Manager_V
 // timestamps object becomes inert and the client should destroy it
 // by calling zwp_input_timestamps_v1.destroy.
 zwp_input_timestamps_manager_v1_get_keyboard_timestamps :: (self: Zwp_Input_Timestamps_Manager_V1, keyboard: Wl_Keyboard, new_id: Zwp_Input_Timestamps_V1 = xx allocate_id()) -> Zwp_Input_Timestamps_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_KEYBOARD_TIMESTAMPS);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, keyboard);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_KEYBOARD_TIMESTAMPS, 16);
+    write_u32(xx new_id);
+    write_u32(xx keyboard);
     return new_id;
 }
 
@@ -84,13 +76,9 @@ zwp_input_timestamps_manager_v1_get_keyboard_timestamps :: (self: Zwp_Input_Time
 // timestamps object becomes inert and the client should destroy it
 // by calling zwp_input_timestamps_v1.destroy.
 zwp_input_timestamps_manager_v1_get_pointer_timestamps :: (self: Zwp_Input_Timestamps_Manager_V1, pointer: Wl_Pointer, new_id: Zwp_Input_Timestamps_V1 = xx allocate_id()) -> Zwp_Input_Timestamps_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_POINTER_TIMESTAMPS);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, pointer);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_POINTER_TIMESTAMPS, 16);
+    write_u32(xx new_id);
+    write_u32(xx pointer);
     return new_id;
 }
 
@@ -104,13 +92,9 @@ zwp_input_timestamps_manager_v1_get_pointer_timestamps :: (self: Zwp_Input_Times
 // timestamps object becomes inert and the client should destroy it
 // by calling zwp_input_timestamps_v1.destroy.
 zwp_input_timestamps_manager_v1_get_touch_timestamps :: (self: Zwp_Input_Timestamps_Manager_V1, touch: Wl_Touch, new_id: Zwp_Input_Timestamps_V1 = xx allocate_id()) -> Zwp_Input_Timestamps_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_TOUCH_TIMESTAMPS);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, touch);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_TOUCH_TIMESTAMPS, 16);
+    write_u32(xx new_id);
+    write_u32(xx touch);
     return new_id;
 }
 

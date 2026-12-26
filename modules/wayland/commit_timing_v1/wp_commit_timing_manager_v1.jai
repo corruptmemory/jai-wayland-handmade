@@ -69,11 +69,7 @@ Wp_Commit_Timing_Manager_V1_Error :: enum u32 {
 // this protocol object. Existing objects created by this object
 // are not affected.
 wp_commit_timing_manager_v1_destroy :: (self: Wp_Commit_Timing_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COMMIT_TIMING_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COMMIT_TIMING_MANAGER_V1_DESTROY, 8);
 }
 
 // request commit timer interface for surface
@@ -82,13 +78,9 @@ wp_commit_timing_manager_v1_destroy :: (self: Wp_Commit_Timing_Manager_V1) {
 // Only one commit timer can be created for a surface, or a
 // commit_timer_exists protocol error will be generated.
 wp_commit_timing_manager_v1_get_timer :: (self: Wp_Commit_Timing_Manager_V1, surface: Wl_Surface, new_id: Wp_Commit_Timer_V1 = xx allocate_id()) -> Wp_Commit_Timer_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COMMIT_TIMING_MANAGER_V1_GET_TIMER);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COMMIT_TIMING_MANAGER_V1_GET_TIMER, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

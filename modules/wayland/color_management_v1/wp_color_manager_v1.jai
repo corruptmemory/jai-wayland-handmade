@@ -196,11 +196,7 @@ Wp_Color_Manager_V1_Event :: union kind: Wp_Color_Manager_V1_Event_Kind {
 // Destroy the wp_color_manager_v1 object. This does not affect any other
 // objects in any way.
 wp_color_manager_v1_destroy :: (self: Wp_Color_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_DESTROY, 8);
 }
 
 // create a color management interface for a wl_output
@@ -209,13 +205,9 @@ wp_color_manager_v1_destroy :: (self: Wp_Color_Manager_V1) {
 //
 // See the wp_color_management_output_v1 interface for more details.
 wp_color_manager_v1_get_output :: (self: Wp_Color_Manager_V1, output: Wl_Output, new_id: Wp_Color_Management_Output_V1 = xx allocate_id()) -> Wp_Color_Management_Output_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_OUTPUT);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, output);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_GET_OUTPUT, 16);
+    write_u32(xx new_id);
+    write_u32(xx output);
     return new_id;
 }
 
@@ -228,13 +220,9 @@ wp_color_manager_v1_get_output :: (self: Wp_Color_Manager_V1, output: Wl_Output,
 //
 // See the wp_color_management_surface_v1 interface for more details.
 wp_color_manager_v1_get_surface :: (self: Wp_Color_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Management_Surface_V1 = xx allocate_id()) -> Wp_Color_Management_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_GET_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 
@@ -245,13 +233,9 @@ wp_color_manager_v1_get_surface :: (self: Wp_Color_Manager_V1, surface: Wl_Surfa
 // See the wp_color_management_surface_feedback_v1 interface for more
 // details.
 wp_color_manager_v1_get_surface_feedback :: (self: Wp_Color_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Management_Surface_Feedback_V1 = xx allocate_id()) -> Wp_Color_Management_Surface_Feedback_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_SURFACE_FEEDBACK);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_GET_SURFACE_FEEDBACK, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 
@@ -265,12 +249,8 @@ wp_color_manager_v1_get_surface_feedback :: (self: Wp_Color_Manager_V1, surface:
 // wp_color_manager_v1.feature.icc_v2_v4.
 // Otherwise this request raises the protocol error unsupported_feature.
 wp_color_manager_v1_create_icc_creator :: (self: Wp_Color_Manager_V1, obj: Wp_Image_Description_Creator_Icc_V1 = xx allocate_id()) -> Wp_Image_Description_Creator_Icc_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_ICC_CREATOR);
-    write_u32(_buf.data + 8, xx obj);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_CREATE_ICC_CREATOR, 12);
+    write_u32(xx obj);
     return obj;
 }
 
@@ -284,12 +264,8 @@ wp_color_manager_v1_create_icc_creator :: (self: Wp_Color_Manager_V1, obj: Wp_Im
 // wp_color_manager_v1.feature.parametric.
 // Otherwise this request raises the protocol error unsupported_feature.
 wp_color_manager_v1_create_parametric_creator :: (self: Wp_Color_Manager_V1, obj: Wp_Image_Description_Creator_Params_V1 = xx allocate_id()) -> Wp_Image_Description_Creator_Params_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_PARAMETRIC_CREATOR);
-    write_u32(_buf.data + 8, xx obj);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_CREATE_PARAMETRIC_CREATOR, 12);
+    write_u32(xx obj);
     return obj;
 }
 
@@ -339,12 +315,8 @@ wp_color_manager_v1_create_parametric_creator :: (self: Wp_Color_Manager_V1, obj
 // The resulting image description object does not allow get_information
 // request. The wp_image_description_v1.ready event shall be sent.
 wp_color_manager_v1_create_windows_scrgb :: (self: Wp_Color_Manager_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_CREATE_WINDOWS_SCRGB);
-    write_u32(_buf.data + 8, xx image_description);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_CREATE_WINDOWS_SCRGB, 12);
+    write_u32(xx image_description);
     return image_description;
 }
 
@@ -354,13 +326,9 @@ wp_color_manager_v1_create_windows_scrgb :: (self: Wp_Color_Manager_V1, image_de
 // The get_information request can be used if and only if the request that
 // creates the reference allows it.
 wp_color_manager_v1_get_image_description :: (self: Wp_Color_Manager_V1, reference: Wp_Image_Description_Reference_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGER_V1_GET_IMAGE_DESCRIPTION);
-    write_u32(_buf.data + 8, xx image_description);
-    write_u32(_buf.data + 12, reference);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGER_V1_GET_IMAGE_DESCRIPTION, 16);
+    write_u32(xx image_description);
+    write_u32(xx reference);
     return image_description;
 }
 

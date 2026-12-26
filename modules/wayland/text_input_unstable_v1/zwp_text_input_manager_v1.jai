@@ -41,12 +41,8 @@ ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT :: 0;
 // create text input
 // Creates a new text_input object.
 zwp_text_input_manager_v1_create_text_input :: (self: Zwp_Text_Input_Manager_V1, new_id: Zwp_Text_Input_V1 = xx allocate_id()) -> Zwp_Text_Input_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 

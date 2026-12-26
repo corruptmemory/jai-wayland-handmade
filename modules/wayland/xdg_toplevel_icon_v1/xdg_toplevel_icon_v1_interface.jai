@@ -62,11 +62,7 @@ Xdg_Toplevel_Icon_V1_Error :: enum u32 {
 // The icon must still remain set on every toplevel it was assigned to,
 // until the toplevel icon is reset explicitly.
 xdg_toplevel_icon_v1_destroy :: (self: Xdg_Toplevel_Icon_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_ICON_V1_DESTROY, 8);
 }
 
 // set an icon name
@@ -86,22 +82,9 @@ xdg_toplevel_icon_v1_destroy :: (self: Xdg_Toplevel_Icon_V1) {
 //
 // [1]: https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html
 xdg_toplevel_icon_v1_set_name :: (self: Xdg_Toplevel_Icon_V1, icon_name: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(icon_name.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, icon_name);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_SET_NAME);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(icon_name);
+    update_header_with_size_and_opcode(size_and_opcode, XDG_TOPLEVEL_ICON_V1_SET_NAME, message_start);
 }
 
 // add icon data from a pixel buffer
@@ -130,13 +113,9 @@ xdg_toplevel_icon_v1_set_name :: (self: Xdg_Toplevel_Icon_V1, icon_name: string)
 // If this request is made after the icon has been assigned to a toplevel
 // via 'set_icon', an 'immutable' error must be raised.
 xdg_toplevel_icon_v1_add_buffer :: (self: Xdg_Toplevel_Icon_V1, buffer: Wl_Buffer, scale: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_ICON_V1_ADD_BUFFER);
-    write_u32(_buf.data + 8, buffer);
-    write_s32(_buf.data + 12, scale);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_ICON_V1_ADD_BUFFER, 16);
+    write_u32(xx buffer);
+    write_s32(xx scale);
 }
 
 XDG_TOPLEVEL_ICON_V1_INTERFACE :: Interface_Descriptor.{

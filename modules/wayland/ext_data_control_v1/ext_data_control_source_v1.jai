@@ -82,32 +82,15 @@ Ext_Data_Control_Source_V1_Event :: union kind: Ext_Data_Control_Source_V1_Event
 // Calling this after ext_data_control_device.set_selection is a protocol
 // error.
 ext_data_control_source_v1_offer :: (self: Ext_Data_Control_Source_V1, mime_type: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, mime_type);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_OFFER);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(mime_type);
+    update_header_with_size_and_opcode(size_and_opcode, EXT_DATA_CONTROL_SOURCE_V1_OFFER, message_start);
 }
 
 // destroy this source (destructor)
 // Destroys the data source object.
 ext_data_control_source_v1_destroy :: (self: Ext_Data_Control_Source_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_SOURCE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_SOURCE_V1_DESTROY, 8);
 }
 
 EXT_DATA_CONTROL_SOURCE_V1_INTERFACE :: Interface_Descriptor.{

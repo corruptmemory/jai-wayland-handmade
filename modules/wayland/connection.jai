@@ -21,14 +21,11 @@ Connection :: struct {
 }
 
 // Outgoing message batch buffer.
-MessageBuilder :: struct ($MMS: u32 = MAX_MESSAGE_SIZE * 2, $MFDS: u32 = MAX_FDS_OUT) {
+SendBuffer :: struct ($MMS: u32 = MAX_MESSAGE_SIZE * 2, $MFDS: u32 = MAX_FDS_OUT) {
     out_buf: [MMS] u8;
     out_used: u32;
     out_fds: [MFDS] s32;
     out_fds_count: u32;
-    // Set when a message_queue or message_queue_fd did not fit. The batch then
-    // holds an incomplete request stream, so wayland_send refuses to send it.
-    overflowed: bool;
 }
 
 // Incoming message receive buffer.

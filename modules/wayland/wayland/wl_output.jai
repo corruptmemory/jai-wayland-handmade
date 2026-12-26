@@ -174,11 +174,7 @@ Wl_Output_Event :: union kind: Wl_Output_Event_Kind {
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.
 wl_output_release :: (self: Wl_Output) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_OUTPUT_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_OUTPUT_RELEASE, 8);
 }
 
 WL_OUTPUT_INTERFACE :: Interface_Descriptor.{

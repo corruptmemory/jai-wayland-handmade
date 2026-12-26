@@ -63,11 +63,7 @@ Xwayland_Shell_V1_Error :: enum u32 {
 //
 // The child objects created via this interface are unaffected.
 xwayland_shell_v1_destroy :: (self: Xwayland_Shell_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SHELL_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XWAYLAND_SHELL_V1_DESTROY, 8);
 }
 
 // assign the xwayland_surface surface role
@@ -81,13 +77,9 @@ xwayland_shell_v1_destroy :: (self: Xwayland_Shell_V1) {
 // See the documentation of xwayland_surface_v1 for more details
 // about what an xwayland_surface_v1 is and how it is used.
 xwayland_shell_v1_get_xwayland_surface :: (self: Xwayland_Shell_V1, surface: Wl_Surface, new_id: Xwayland_Surface_V1 = xx allocate_id()) -> Xwayland_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XWAYLAND_SHELL_V1_GET_XWAYLAND_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XWAYLAND_SHELL_V1_GET_XWAYLAND_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

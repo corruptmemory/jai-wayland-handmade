@@ -45,11 +45,7 @@ ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL :: 1;
 // Notify the compositor that the xdg_importer object will no longer be
 // used.
 zxdg_importer_v2_destroy :: (self: Zxdg_Importer_V2) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTER_V2_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_IMPORTER_V2_DESTROY, 8);
 }
 
 // import a toplevel surface
@@ -59,24 +55,10 @@ zxdg_importer_v2_destroy :: (self: Zxdg_Importer_V2) {
 // represents the imported surface, and the importing client can
 // manipulate its relationship using it. See xdg_imported for details.
 zxdg_importer_v2_import_toplevel :: (self: Zxdg_Importer_V2, handle: string, new_id: Zxdg_Imported_V2 = xx allocate_id()) -> Zxdg_Imported_V2 {
-    _msg_size: u32 = 12;
-    _msg_size += 4;
-    _msg_size += 4 + align4(cast(u32)(handle.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, xx new_id); _offset += 4;
-        _offset += write_string(_buf.data + _offset, handle);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx new_id);
+    write_string(handle);
+    update_header_with_size_and_opcode(size_and_opcode, ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL, message_start);
     return new_id;
 }
 

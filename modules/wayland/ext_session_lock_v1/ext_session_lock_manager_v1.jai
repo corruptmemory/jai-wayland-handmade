@@ -43,11 +43,7 @@ EXT_SESSION_LOCK_MANAGER_V1_LOCK :: 1;
 // no longer be used. Existing objects created through this interface
 // remain valid.
 ext_session_lock_manager_v1_destroy :: (self: Ext_Session_Lock_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_MANAGER_V1_DESTROY, 8);
 }
 
 // attempt to lock the session
@@ -56,12 +52,8 @@ ext_session_lock_manager_v1_destroy :: (self: Ext_Session_Lock_Manager_V1) {
 // or ext_session_lock_v1.finished event on the created object in
 // response to this request.
 ext_session_lock_manager_v1_lock :: (self: Ext_Session_Lock_Manager_V1, new_id: Ext_Session_Lock_V1 = xx allocate_id()) -> Ext_Session_Lock_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_SESSION_LOCK_MANAGER_V1_LOCK);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_SESSION_LOCK_MANAGER_V1_LOCK, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 

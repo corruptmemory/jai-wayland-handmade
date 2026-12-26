@@ -151,11 +151,7 @@ Wl_Surface_Event :: union kind: Wl_Surface_Event_Kind {
 // delete surface (destructor)
 // Deletes the surface and invalidates its object ID.
 wl_surface_destroy :: (self: Wl_Surface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_DESTROY, 8);
 }
 
 // set the surface contents
@@ -225,14 +221,10 @@ wl_surface_destroy :: (self: Wl_Surface) {
 // ensure that they explicitly remove content from surfaces, even after
 // destroying buffers.
 wl_surface_attach :: (self: Wl_Surface, buffer: Wl_Buffer, x: s32, y: s32) {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_ATTACH);
-    write_u32(_buf.data + 8, buffer);
-    write_s32(_buf.data + 12, x);
-    write_s32(_buf.data + 16, y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_ATTACH, 20);
+    write_u32(xx buffer);
+    write_s32(xx x);
+    write_s32(xx y);
 }
 
 // mark part of the surface damaged
@@ -258,15 +250,11 @@ wl_surface_attach :: (self: Wl_Surface, buffer: Wl_Buffer, x: s32, y: s32) {
 // posted with wl_surface.damage_buffer which uses buffer coordinates
 // instead of surface coordinates.
 wl_surface_damage :: (self: Wl_Surface, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DAMAGE);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_DAMAGE, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // request a frame throttling hint
@@ -303,12 +291,8 @@ wl_surface_damage :: (self: Wl_Surface, x: s32, y: s32, width: s32, height: s32)
 // The callback_data passed in the callback is the current time, in
 // milliseconds, with an undefined base.
 wl_surface_frame :: (self: Wl_Surface, callback: Wl_Callback = xx allocate_id()) -> Wl_Callback {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_FRAME);
-    write_u32(_buf.data + 8, xx callback);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_FRAME, 12);
+    write_u32(xx callback);
     return callback;
 }
 
@@ -338,12 +322,8 @@ wl_surface_frame :: (self: Wl_Surface, callback: Wl_Callback = xx allocate_id())
 // destroyed immediately. A NULL wl_region causes the pending opaque
 // region to be set to empty.
 wl_surface_set_opaque_region :: (self: Wl_Surface, region: Wl_Region) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_OPAQUE_REGION);
-    write_u32(_buf.data + 8, region);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_SET_OPAQUE_REGION, 12);
+    write_u32(xx region);
 }
 
 // set input region
@@ -370,12 +350,8 @@ wl_surface_set_opaque_region :: (self: Wl_Surface, region: Wl_Region) {
 // immediately. A NULL wl_region causes the input region to be set
 // to infinite.
 wl_surface_set_input_region :: (self: Wl_Surface, region: Wl_Region) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_INPUT_REGION);
-    write_u32(_buf.data + 8, region);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_SET_INPUT_REGION, 12);
+    write_u32(xx region);
 }
 
 // commit pending surface state
@@ -399,11 +375,7 @@ wl_surface_set_input_region :: (self: Wl_Surface, region: Wl_Region) {
 //
 // Other interfaces may add further double-buffered surface state.
 wl_surface_commit :: (self: Wl_Surface) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_COMMIT);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_COMMIT, 8);
 }
 
 // sets the buffer transformation
@@ -439,12 +411,8 @@ wl_surface_commit :: (self: Wl_Surface) {
 // wl_output.transform enum the invalid_transform protocol error
 // is raised.
 wl_surface_set_buffer_transform :: (self: Wl_Surface, transform: s32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_BUFFER_TRANSFORM);
-    write_s32(_buf.data + 8, transform);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_SET_BUFFER_TRANSFORM, 12);
+    write_s32(xx transform);
 }
 
 // sets the buffer scaling factor
@@ -472,12 +440,8 @@ wl_surface_set_buffer_transform :: (self: Wl_Surface, transform: s32) {
 // If scale is not greater than 0 the invalid_scale protocol error is
 // raised.
 wl_surface_set_buffer_scale :: (self: Wl_Surface, scale: s32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_SET_BUFFER_SCALE);
-    write_s32(_buf.data + 8, scale);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_SET_BUFFER_SCALE, 12);
+    write_s32(xx scale);
 }
 
 // mark part of the surface damaged using buffer coordinates
@@ -514,15 +478,11 @@ wl_surface_set_buffer_scale :: (self: Wl_Surface, scale: s32) {
 // two requests separately and only transform from one to the other
 // after receiving the wl_surface.commit.
 wl_surface_damage_buffer :: (self: Wl_Surface, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_DAMAGE_BUFFER);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_DAMAGE_BUFFER, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set the surface contents offset
@@ -542,13 +502,9 @@ wl_surface_damage_buffer :: (self: Wl_Surface, x: s32, y: s32, width: s32, heigh
 // arguments in the wl_surface.attach request in wl_surface versions prior
 // to 5. See wl_surface.attach for details.
 wl_surface_offset :: (self: Wl_Surface, x: s32, y: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SURFACE_OFFSET);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SURFACE_OFFSET, 16);
+    write_s32(xx x);
+    write_s32(xx y);
 }
 
 WL_SURFACE_INTERFACE :: Interface_Descriptor.{

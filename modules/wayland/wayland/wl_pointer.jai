@@ -257,15 +257,11 @@ Wl_Pointer_Event :: union kind: Wl_Pointer_Event_Kind {
 // serial number sent to the client. Otherwise the request will be
 // ignored.
 wl_pointer_set_cursor :: (self: Wl_Pointer, serial: u32, surface: Wl_Surface, hotspot_x: s32, hotspot_y: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_SET_CURSOR);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, surface);
-    write_s32(_buf.data + 16, hotspot_x);
-    write_s32(_buf.data + 20, hotspot_y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_POINTER_SET_CURSOR, 24);
+    write_u32(xx serial);
+    write_u32(xx surface);
+    write_s32(xx hotspot_x);
+    write_s32(xx hotspot_y);
 }
 
 // release the pointer object (destructor)
@@ -275,11 +271,7 @@ wl_pointer_set_cursor :: (self: Wl_Pointer, serial: u32, surface: Wl_Surface, ho
 // This request destroys the pointer proxy object, so clients must not call
 // wl_pointer_destroy() after using this request.
 wl_pointer_release :: (self: Wl_Pointer) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_POINTER_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_POINTER_RELEASE, 8);
 }
 
 WL_POINTER_INTERFACE :: Interface_Descriptor.{

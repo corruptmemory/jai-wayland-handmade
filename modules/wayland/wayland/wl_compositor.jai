@@ -48,24 +48,16 @@ WL_COMPOSITOR_CREATE_REGION :: 1;
 // create new surface
 // Ask the compositor to create a new surface.
 wl_compositor_create_surface :: (self: Wl_Compositor, new_id: Wl_Surface = xx allocate_id()) -> Wl_Surface {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_COMPOSITOR_CREATE_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_COMPOSITOR_CREATE_SURFACE, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
 // create new region
 // Ask the compositor to create a new region.
 wl_compositor_create_region :: (self: Wl_Compositor, new_id: Wl_Region = xx allocate_id()) -> Wl_Region {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_COMPOSITOR_CREATE_REGION);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_COMPOSITOR_CREATE_REGION, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 

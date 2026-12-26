@@ -39,13 +39,9 @@ Zwp_Input_Panel_V1 :: #type,distinct u32;
 ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE :: 0;
 
 zwp_input_panel_v1_get_input_panel_surface :: (self: Zwp_Input_Panel_V1, surface: Wl_Surface, new_id: Zwp_Input_Panel_Surface_V1 = xx allocate_id()) -> Zwp_Input_Panel_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

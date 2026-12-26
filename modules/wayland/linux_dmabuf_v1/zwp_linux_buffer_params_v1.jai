@@ -111,11 +111,7 @@ Zwp_Linux_Buffer_Params_V1_Event :: union kind: Zwp_Linux_Buffer_Params_V1_Event
 // Cleans up the temporary data sent to the server for dmabuf-based
 // wl_buffer creation.
 zwp_linux_buffer_params_v1_destroy :: (self: Zwp_Linux_Buffer_Params_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_BUFFER_PARAMS_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_BUFFER_PARAMS_V1_DESTROY, 8);
 }
 
 // add a dmabuf to the temporary set
@@ -139,17 +135,13 @@ zwp_linux_buffer_params_v1_destroy :: (self: Zwp_Linux_Buffer_Params_V1) {
 // The error PLANE_SET is raised if attempting to set a plane that
 // was already set.
 zwp_linux_buffer_params_v1_add :: (self: Zwp_Linux_Buffer_Params_V1, fd: Fd, plane_idx: u32, offset: u32, stride: u32, modifier_hi: u32, modifier_lo: u32) {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_BUFFER_PARAMS_V1_ADD);
-    message_queue_fd(*send_builder, cast(s32) fd);
-    write_u32(_buf.data + 8, plane_idx);
-    write_u32(_buf.data + 12, offset);
-    write_u32(_buf.data + 16, stride);
-    write_u32(_buf.data + 20, modifier_hi);
-    write_u32(_buf.data + 24, modifier_lo);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_BUFFER_PARAMS_V1_ADD, 28);
+    write_fd(cast(s32) fd);
+    write_u32(xx plane_idx);
+    write_u32(xx offset);
+    write_u32(xx stride);
+    write_u32(xx modifier_hi);
+    write_u32(xx modifier_lo);
 }
 
 // create a wl_buffer from the given dmabufs
@@ -213,15 +205,11 @@ zwp_linux_buffer_params_v1_add :: (self: Zwp_Linux_Buffer_Params_V1, fd: Fd, pla
 // It is not mandatory to issue 'create'. If a client wants to
 // cancel the buffer creation, it can just destroy this object.
 zwp_linux_buffer_params_v1_create :: (self: Zwp_Linux_Buffer_Params_V1, width: s32, height: s32, format: u32, flags: u32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_BUFFER_PARAMS_V1_CREATE);
-    write_s32(_buf.data + 8, width);
-    write_s32(_buf.data + 12, height);
-    write_u32(_buf.data + 16, format);
-    write_u32(_buf.data + 20, flags);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_BUFFER_PARAMS_V1_CREATE, 24);
+    write_s32(xx width);
+    write_s32(xx height);
+    write_u32(xx format);
+    write_u32(xx flags);
 }
 
 // immediately create a wl_buffer from the given dmabufs
@@ -249,16 +237,12 @@ zwp_linux_buffer_params_v1_create :: (self: Zwp_Linux_Buffer_Params_V1, width: s
 // This takes the same arguments as a 'create' request, and obeys the
 // same restrictions.
 zwp_linux_buffer_params_v1_create_immed :: (self: Zwp_Linux_Buffer_Params_V1, width: s32, height: s32, format: u32, flags: u32, buffer_id: Wl_Buffer = xx allocate_id()) -> Wl_Buffer {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_BUFFER_PARAMS_V1_CREATE_IMMED);
-    write_u32(_buf.data + 8, xx buffer_id);
-    write_s32(_buf.data + 12, width);
-    write_s32(_buf.data + 16, height);
-    write_u32(_buf.data + 20, format);
-    write_u32(_buf.data + 24, flags);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_BUFFER_PARAMS_V1_CREATE_IMMED, 28);
+    write_u32(xx buffer_id);
+    write_s32(xx width);
+    write_s32(xx height);
+    write_u32(xx format);
+    write_u32(xx flags);
     return buffer_id;
 }
 

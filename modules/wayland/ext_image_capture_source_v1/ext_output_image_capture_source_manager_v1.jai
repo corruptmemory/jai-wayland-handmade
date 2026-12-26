@@ -46,13 +46,9 @@ EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 // such as cursors and overlays that have been marked as transparent to
 // capturing.
 ext_output_image_capture_source_manager_v1_create_source :: (self: Ext_Output_Image_Capture_Source_Manager_V1, output: Wl_Output, source: Ext_Image_Capture_Source_V1 = xx allocate_id()) -> Ext_Image_Capture_Source_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE);
-    write_u32(_buf.data + 8, xx source);
-    write_u32(_buf.data + 12, output);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE, 16);
+    write_u32(xx source);
+    write_u32(xx output);
     return source;
 }
 
@@ -61,11 +57,7 @@ ext_output_image_capture_source_manager_v1_create_source :: (self: Ext_Output_Im
 // and objects created by the manager will remain valid after its
 // destruction.
 ext_output_image_capture_source_manager_v1_destroy :: (self: Ext_Output_Image_Capture_Source_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY, 8);
 }
 
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_INTERFACE :: Interface_Descriptor.{

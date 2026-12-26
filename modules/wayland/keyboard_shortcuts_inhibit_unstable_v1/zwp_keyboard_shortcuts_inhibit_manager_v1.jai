@@ -47,11 +47,7 @@ Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1_Error :: enum u32 {
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Destroy the keyboard shortcuts inhibitor manager.
 zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (self: Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_DESTROY, 8);
 }
 
 // create a new keyboard shortcuts inhibitor object
@@ -61,14 +57,10 @@ zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (self: Zwp_Keyboard_Shortcu
 // If shortcuts are already inhibited for the specified seat and surface,
 // a protocol error "already_inhibited" is raised by the compositor.
 zwp_keyboard_shortcuts_inhibit_manager_v1_inhibit_shortcuts :: (self: Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1, surface: Wl_Surface, seat: Wl_Seat, new_id: Zwp_Keyboard_Shortcuts_Inhibitor_V1 = xx allocate_id()) -> Zwp_Keyboard_Shortcuts_Inhibitor_V1 {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_INHIBIT_SHORTCUTS);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    write_u32(_buf.data + 16, seat);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_INHIBIT_SHORTCUTS, 20);
+    write_u32(xx new_id);
+    write_u32(xx surface);
+    write_u32(xx seat);
     return new_id;
 }
 

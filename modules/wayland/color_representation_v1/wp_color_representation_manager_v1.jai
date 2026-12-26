@@ -88,11 +88,7 @@ Wp_Color_Representation_Manager_V1_Event :: union kind: Wp_Color_Representation_
 // Destroy the wp_color_representation_manager_v1 object. This does not
 // affect any other objects in any way.
 wp_color_representation_manager_v1_destroy :: (self: Wp_Color_Representation_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_REPRESENTATION_MANAGER_V1_DESTROY, 8);
 }
 
 // create a color representation interface for a wl_surface
@@ -104,13 +100,9 @@ wp_color_representation_manager_v1_destroy :: (self: Wp_Color_Representation_Man
 //
 // See the wp_color_representation_surface_v1 interface for more details.
 wp_color_representation_manager_v1_get_surface :: (self: Wp_Color_Representation_Manager_V1, surface: Wl_Surface, new_id: Wp_Color_Representation_Surface_V1 = xx allocate_id()) -> Wp_Color_Representation_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_REPRESENTATION_MANAGER_V1_GET_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_REPRESENTATION_MANAGER_V1_GET_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

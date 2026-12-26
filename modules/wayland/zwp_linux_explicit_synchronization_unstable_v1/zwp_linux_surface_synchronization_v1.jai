@@ -96,11 +96,7 @@ Zwp_Linux_Surface_Synchronization_V1_Error :: enum u32 {
 // zwp_linux_buffer_release_v1 objects created by this object are not
 // affected by this request.
 zwp_linux_surface_synchronization_v1_destroy :: (self: Zwp_Linux_Surface_Synchronization_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_DESTROY, 8);
 }
 
 // set the acquire fence
@@ -128,12 +124,8 @@ zwp_linux_surface_synchronization_v1_destroy :: (self: Zwp_Linux_Surface_Synchro
 // If at surface commit time there is no buffer attached, a NO_BUFFER
 // error is raised.
 zwp_linux_surface_synchronization_v1_set_acquire_fence :: (self: Zwp_Linux_Surface_Synchronization_V1, fd: Fd) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_SET_ACQUIRE_FENCE);
-    message_queue_fd(*send_builder, cast(s32) fd);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_SET_ACQUIRE_FENCE, 8);
+    write_fd(cast(s32) fd);
 }
 
 // release fence for last-attached buffer
@@ -155,12 +147,8 @@ zwp_linux_surface_synchronization_v1_set_acquire_fence :: (self: Zwp_Linux_Surfa
 // If at surface commit time there is no buffer attached, a NO_BUFFER
 // error is raised.
 zwp_linux_surface_synchronization_v1_get_release :: (self: Zwp_Linux_Surface_Synchronization_V1, release: Zwp_Linux_Buffer_Release_V1 = xx allocate_id()) -> Zwp_Linux_Buffer_Release_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_GET_RELEASE);
-    write_u32(_buf.data + 8, xx release);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_GET_RELEASE, 12);
+    write_u32(xx release);
     return release;
 }
 

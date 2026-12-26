@@ -75,11 +75,7 @@ Wp_Presentation_Event :: union kind: Wp_Presentation_Event_Kind {
 // this protocol object. Existing objects created by this object
 // are not affected.
 wp_presentation_destroy :: (self: Wp_Presentation) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_PRESENTATION_DESTROY, 8);
 }
 
 // request presentation feedback information
@@ -92,13 +88,9 @@ wp_presentation_destroy :: (self: Wp_Presentation) {
 // For details on what information is returned, see the
 // presentation_feedback interface.
 wp_presentation_feedback :: (self: Wp_Presentation, surface: Wl_Surface, callback: Wp_Presentation_Feedback = xx allocate_id()) -> Wp_Presentation_Feedback {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_PRESENTATION_FEEDBACK);
-    write_u32(_buf.data + 8, surface);
-    write_u32(_buf.data + 12, xx callback);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_PRESENTATION_FEEDBACK, 16);
+    write_u32(xx surface);
+    write_u32(xx callback);
     return callback;
 }
 

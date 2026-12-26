@@ -53,11 +53,7 @@ XDG_DIALOG_V1_UNSET_MODAL :: 2;
 // before the related xdg_toplevel, the compositor should unapply its
 // effects.
 xdg_dialog_v1_destroy :: (self: Xdg_Dialog_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_DIALOG_V1_DESTROY, 8);
 }
 
 // mark dialog as modal
@@ -73,22 +69,14 @@ xdg_dialog_v1_destroy :: (self: Xdg_Dialog_V1) {
 // toplevel, from delivering all events unfiltered to using them for
 // internal consumption.
 xdg_dialog_v1_set_modal :: (self: Xdg_Dialog_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_SET_MODAL);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_DIALOG_V1_SET_MODAL, 8);
 }
 
 // mark dialog as not modal
 // Drops the hint that this dialog has "modal" behavior. See
 // xdg_dialog_v1.set_modal for more details.
 xdg_dialog_v1_unset_modal :: (self: Xdg_Dialog_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_DIALOG_V1_UNSET_MODAL);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_DIALOG_V1_UNSET_MODAL, 8);
 }
 
 XDG_DIALOG_V1_INTERFACE :: Interface_Descriptor.{

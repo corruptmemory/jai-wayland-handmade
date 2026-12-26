@@ -108,11 +108,7 @@ Wp_Viewport_Error :: enum u32 {
 // The associated wl_surface's crop and scale state is removed.
 // The change is applied on the next wl_surface.commit.
 wp_viewport_destroy :: (self: Wp_Viewport) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_VIEWPORT_DESTROY, 8);
 }
 
 // set the source rectangle for cropping
@@ -127,15 +123,11 @@ wp_viewport_destroy :: (self: Wp_Viewport) {
 //
 // The crop and scale state is double-buffered, see wl_surface.commit.
 wp_viewport_set_source :: (self: Wp_Viewport, x: Fixed, y: Fixed, width: Fixed, height: Fixed) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_SET_SOURCE);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_VIEWPORT_SET_SOURCE, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set the surface size for scaling
@@ -150,13 +142,9 @@ wp_viewport_set_source :: (self: Wp_Viewport, x: Fixed, y: Fixed, width: Fixed, 
 //
 // The crop and scale state is double-buffered, see wl_surface.commit.
 wp_viewport_set_destination :: (self: Wp_Viewport, width: s32, height: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_VIEWPORT_SET_DESTINATION);
-    write_s32(_buf.data + 8, width);
-    write_s32(_buf.data + 12, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_VIEWPORT_SET_DESTINATION, 16);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 WP_VIEWPORT_INTERFACE :: Interface_Descriptor.{

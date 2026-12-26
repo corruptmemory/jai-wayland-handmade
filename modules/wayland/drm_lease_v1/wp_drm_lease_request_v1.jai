@@ -65,12 +65,8 @@ Wp_Drm_Lease_Request_V1_Error :: enum u32 {
 // than this lease request raises the wrong_device error. Requesting a
 // connector twice will raise the duplicate_connector error.
 wp_drm_lease_request_v1_request_connector :: (self: Wp_Drm_Lease_Request_V1, connector: Wp_Drm_Lease_Connector_V1) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR);
-    write_u32(_buf.data + 8, connector);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_DRM_LEASE_REQUEST_V1_REQUEST_CONNECTOR, 12);
+    write_u32(xx connector);
 }
 
 // submit the lease request (destructor)
@@ -82,12 +78,8 @@ wp_drm_lease_request_v1_request_connector :: (self: Wp_Drm_Lease_Request_V1, con
 // Not requesting any connectors before submitting the lease request
 // will raise the empty_lease error.
 wp_drm_lease_request_v1_submit :: (self: Wp_Drm_Lease_Request_V1, new_id: Wp_Drm_Lease_V1 = xx allocate_id()) -> Wp_Drm_Lease_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_DRM_LEASE_REQUEST_V1_SUBMIT);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_DRM_LEASE_REQUEST_V1_SUBMIT, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 

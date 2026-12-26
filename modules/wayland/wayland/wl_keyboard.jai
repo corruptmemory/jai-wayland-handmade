@@ -153,11 +153,7 @@ Wl_Keyboard_Event :: union kind: Wl_Keyboard_Event_Kind {
 
 // release the keyboard object (destructor)
 wl_keyboard_release :: (self: Wl_Keyboard) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_KEYBOARD_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_KEYBOARD_RELEASE, 8);
 }
 
 WL_KEYBOARD_INTERFACE :: Interface_Descriptor.{

@@ -129,11 +129,7 @@ Zwp_Input_Method_Context_V1_Event :: union kind: Zwp_Input_Method_Context_V1_Eve
 
 // (destructor)
 zwp_input_method_context_v1_destroy :: (self: Zwp_Input_Method_Context_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_DESTROY, 8);
 }
 
 // commit string
@@ -147,24 +143,10 @@ zwp_input_method_context_v1_destroy :: (self: Zwp_Input_Method_Context_V1) {
 //
 // Any previously set composing text will be removed.
 zwp_input_method_context_v1_commit_string :: (self: Zwp_Input_Method_Context_V1, serial: u32, text: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4;
-    _msg_size += 4 + align4(cast(u32)(text.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, serial); _offset += 4;
-        _offset += write_string(_buf.data + _offset, text);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_COMMIT_STRING);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx serial); _offset += 4;
+    write_string(text);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_INPUT_METHOD_CONTEXT_V1_COMMIT_STRING, message_start);
 }
 
 // pre-edit string
@@ -176,26 +158,11 @@ zwp_input_method_context_v1_commit_string :: (self: Zwp_Input_Method_Context_V1,
 // Previously sent preedit_style and preedit_cursor requests are also
 // processed by the text_input.
 zwp_input_method_context_v1_preedit_string :: (self: Zwp_Input_Method_Context_V1, serial: u32, text: string, commit: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4;
-    _msg_size += 4 + align4(cast(u32)(text.count + 1));
-    _msg_size += 4 + align4(cast(u32)(commit.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, serial); _offset += 4;
-        _offset += write_string(_buf.data + _offset, text);
-        _offset += write_string(_buf.data + _offset, commit);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STRING);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx serial); _offset += 4;
+    write_string(text);
+    write_string(commit);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STRING, message_start);
 }
 
 // pre-edit styling
@@ -206,14 +173,10 @@ zwp_input_method_context_v1_preedit_string :: (self: Zwp_Input_Method_Context_V1
 //
 // This request should be sent before sending a preedit_string request.
 zwp_input_method_context_v1_preedit_styling :: (self: Zwp_Input_Method_Context_V1, index: u32, length: u32, style: u32) {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STYLING);
-    write_u32(_buf.data + 8, index);
-    write_u32(_buf.data + 12, length);
-    write_u32(_buf.data + 16, style);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_STYLING, 20);
+    write_u32(xx index);
+    write_u32(xx length);
+    write_u32(xx style);
 }
 
 // pre-edit cursor
@@ -224,12 +187,8 @@ zwp_input_method_context_v1_preedit_styling :: (self: Zwp_Input_Method_Context_V
 //
 // This request should be sent before sending a preedit_string request.
 zwp_input_method_context_v1_preedit_cursor :: (self: Zwp_Input_Method_Context_V1, index: s32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_CURSOR);
-    write_s32(_buf.data + 8, index);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_PREEDIT_CURSOR, 12);
+    write_s32(xx index);
 }
 
 // delete text
@@ -238,13 +197,9 @@ zwp_input_method_context_v1_preedit_cursor :: (self: Zwp_Input_Method_Context_V1
 // This request will be handled on the text_input side directly following
 // a commit_string request.
 zwp_input_method_context_v1_delete_surrounding_text :: (self: Zwp_Input_Method_Context_V1, index: s32, length: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_DELETE_SURROUNDING_TEXT);
-    write_s32(_buf.data + 8, index);
-    write_u32(_buf.data + 12, length);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_DELETE_SURROUNDING_TEXT, 16);
+    write_s32(xx index);
+    write_u32(xx length);
 }
 
 // set cursor to a new position
@@ -259,32 +214,15 @@ zwp_input_method_context_v1_delete_surrounding_text :: (self: Zwp_Input_Method_C
 // This request will be handled on the text_input side directly following
 // a commit_string request.
 zwp_input_method_context_v1_cursor_position :: (self: Zwp_Input_Method_Context_V1, index: s32, anchor: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_CURSOR_POSITION);
-    write_s32(_buf.data + 8, index);
-    write_s32(_buf.data + 12, anchor);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_CURSOR_POSITION, 16);
+    write_s32(xx index);
+    write_s32(xx anchor);
 }
 
 zwp_input_method_context_v1_modifiers_map :: (self: Zwp_Input_Method_Context_V1, map: [] u8) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32) map.count);
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_array(_buf.data + _offset, map);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS_MAP);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_array(map);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS_MAP, message_start);
 }
 
 // keysym
@@ -293,16 +231,12 @@ zwp_input_method_context_v1_modifiers_map :: (self: Zwp_Input_Method_Context_V1,
 // delete_surrounding_text, etc. The key event follows the wl_keyboard key
 // event convention. Sym is an XKB keysym, state is a wl_keyboard key_state.
 zwp_input_method_context_v1_keysym :: (self: Zwp_Input_Method_Context_V1, serial: u32, time: u32, sym: u32, state: u32, modifiers: u32) {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_KEYSYM);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, time);
-    write_u32(_buf.data + 16, sym);
-    write_u32(_buf.data + 20, state);
-    write_u32(_buf.data + 24, modifiers);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_KEYSYM, 28);
+    write_u32(xx serial);
+    write_u32(xx time);
+    write_u32(xx sym);
+    write_u32(xx state);
+    write_u32(xx modifiers);
 }
 
 // grab hardware keyboard
@@ -311,12 +245,8 @@ zwp_input_method_context_v1_keysym :: (self: Zwp_Input_Method_Context_V1, serial
 // allows input methods which compose multiple key events for inputting
 // text like it is done for CJK languages.
 zwp_input_method_context_v1_grab_keyboard :: (self: Zwp_Input_Method_Context_V1, keyboard: Wl_Keyboard = xx allocate_id()) -> Wl_Keyboard {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_GRAB_KEYBOARD);
-    write_u32(_buf.data + 8, xx keyboard);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_GRAB_KEYBOARD, 12);
+    write_u32(xx keyboard);
     return keyboard;
 }
 
@@ -328,15 +258,11 @@ zwp_input_method_context_v1_grab_keyboard :: (self: Zwp_Input_Method_Context_V1,
 //
 // For generating custom key events use the keysym request instead.
 zwp_input_method_context_v1_key :: (self: Zwp_Input_Method_Context_V1, serial: u32, time: u32, key: u32, state: u32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_KEY);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, time);
-    write_u32(_buf.data + 16, key);
-    write_u32(_buf.data + 20, state);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_KEY, 24);
+    write_u32(xx serial);
+    write_u32(xx time);
+    write_u32(xx key);
+    write_u32(xx state);
 }
 
 // forward modifiers event
@@ -345,47 +271,25 @@ zwp_input_method_context_v1_key :: (self: Zwp_Input_Method_Context_V1, serial: u
 // key events with grab_keyboard. The arguments should be the ones
 // from the wl_keyboard::modifiers event.
 zwp_input_method_context_v1_modifiers :: (self: Zwp_Input_Method_Context_V1, serial: u32, mods_depressed: u32, mods_latched: u32, mods_locked: u32, group: u32) {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, mods_depressed);
-    write_u32(_buf.data + 16, mods_latched);
-    write_u32(_buf.data + 20, mods_locked);
-    write_u32(_buf.data + 24, group);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_MODIFIERS, 28);
+    write_u32(xx serial);
+    write_u32(xx mods_depressed);
+    write_u32(xx mods_latched);
+    write_u32(xx mods_locked);
+    write_u32(xx group);
 }
 
 zwp_input_method_context_v1_language :: (self: Zwp_Input_Method_Context_V1, serial: u32, language: string) {
-    _msg_size: u32 = 8;
-    _msg_size += 4;
-    _msg_size += 4 + align4(cast(u32)(language.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        write_u32(_buf.data + _offset, serial); _offset += 4;
-        _offset += write_string(_buf.data + _offset, language);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_LANGUAGE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_u32(xx serial); _offset += 4;
+    write_string(language);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_INPUT_METHOD_CONTEXT_V1_LANGUAGE, message_start);
 }
 
 zwp_input_method_context_v1_text_direction :: (self: Zwp_Input_Method_Context_V1, serial: u32, direction: u32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_INPUT_METHOD_CONTEXT_V1_TEXT_DIRECTION);
-    write_u32(_buf.data + 8, serial);
-    write_u32(_buf.data + 12, direction);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_TEXT_DIRECTION, 16);
+    write_u32(xx serial);
+    write_u32(xx direction);
 }
 
 ZWP_INPUT_METHOD_CONTEXT_V1_INTERFACE :: Interface_Descriptor.{

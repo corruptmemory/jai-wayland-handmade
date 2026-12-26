@@ -97,12 +97,8 @@ Wl_Display_Event :: union kind: Wl_Display_Event_Kind {
 //
 // The callback_data passed in the callback is undefined and should be ignored.
 wl_display_sync :: (self: Wl_Display, callback: Wl_Callback = xx allocate_id()) -> Wl_Callback {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_SYNC);
-    write_u32(_buf.data + 8, xx callback);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DISPLAY_SYNC, 12);
+    write_u32(xx callback);
     return callback;
 }
 
@@ -117,12 +113,8 @@ wl_display_sync :: (self: Wl_Display, callback: Wl_Callback = xx allocate_id()) 
 // Therefore, clients should invoke get_registry as infrequently as
 // possible to avoid wasting memory.
 wl_display_get_registry :: (self: Wl_Display, registry: Wl_Registry = xx allocate_id()) -> Wl_Registry {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_DISPLAY_GET_REGISTRY);
-    write_u32(_buf.data + 8, xx registry);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_DISPLAY_GET_REGISTRY, 12);
+    write_u32(xx registry);
     return registry;
 }
 

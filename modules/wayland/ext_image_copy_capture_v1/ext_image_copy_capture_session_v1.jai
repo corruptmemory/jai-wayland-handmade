@@ -123,12 +123,8 @@ Ext_Image_Copy_Capture_Session_V1_Event :: union kind: Ext_Image_Copy_Capture_Se
 // a client sends a create_frame request before a previous frame object
 // has been destroyed, the duplicate_frame protocol error is raised.
 ext_image_copy_capture_session_v1_create_frame :: (self: Ext_Image_Copy_Capture_Session_V1, frame: Ext_Image_Copy_Capture_Frame_V1 = xx allocate_id()) -> Ext_Image_Copy_Capture_Frame_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_SESSION_V1_CREATE_FRAME);
-    write_u32(_buf.data + 8, xx frame);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_IMAGE_COPY_CAPTURE_SESSION_V1_CREATE_FRAME, 12);
+    write_u32(xx frame);
     return frame;
 }
 
@@ -139,11 +135,7 @@ ext_image_copy_capture_session_v1_create_frame :: (self: Ext_Image_Copy_Capture_
 // This request doesn't affect ext_image_copy_capture_frame_v1 objects created by
 // this object.
 ext_image_copy_capture_session_v1_destroy :: (self: Ext_Image_Copy_Capture_Session_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_IMAGE_COPY_CAPTURE_SESSION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_IMAGE_COPY_CAPTURE_SESSION_V1_DESTROY, 8);
 }
 
 EXT_IMAGE_COPY_CAPTURE_SESSION_V1_INTERFACE :: Interface_Descriptor.{

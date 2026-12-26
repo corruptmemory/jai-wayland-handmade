@@ -121,11 +121,7 @@ Zxdg_Positioner_V6_Constraint_Adjustment :: enum_flags u32 {
 // destroy the xdg_positioner object (destructor)
 // Notify the compositor that the xdg_positioner will no longer be used.
 zxdg_positioner_v6_destroy :: (self: Zxdg_Positioner_V6) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_DESTROY, 8);
 }
 
 // set the size of the to-be positioned rectangle
@@ -135,13 +131,9 @@ zxdg_positioner_v6_destroy :: (self: Zxdg_Positioner_V6) {
 //
 // If a zero or negative size is set the invalid_input error is raised.
 zxdg_positioner_v6_set_size :: (self: Zxdg_Positioner_V6, width: s32, height: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_SIZE);
-    write_s32(_buf.data + 8, width);
-    write_s32(_buf.data + 12, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_SIZE, 16);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set the anchor rectangle within the parent surface
@@ -156,15 +148,11 @@ zxdg_positioner_v6_set_size :: (self: Zxdg_Positioner_V6, width: s32, height: s3
 //
 // If a zero or negative size is set the invalid_input error is raised.
 zxdg_positioner_v6_set_anchor_rect :: (self: Zxdg_Positioner_V6, x: s32, y: s32, width: s32, height: s32) {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_ANCHOR_RECT);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    write_s32(_buf.data + 16, width);
-    write_s32(_buf.data + 20, height);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_ANCHOR_RECT, 24);
+    write_s32(xx x);
+    write_s32(xx y);
+    write_s32(xx width);
+    write_s32(xx height);
 }
 
 // set anchor rectangle anchor edges
@@ -179,12 +167,8 @@ zxdg_positioner_v6_set_anchor_rect :: (self: Zxdg_Positioner_V6, x: s32, y: s32,
 // If two parallel anchor edges are specified (e.g. 'left' and 'right'),
 // the invalid_input error is raised.
 zxdg_positioner_v6_set_anchor :: (self: Zxdg_Positioner_V6, anchor: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_ANCHOR);
-    write_u32(_buf.data + 8, anchor);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_ANCHOR, 12);
+    write_u32(xx anchor);
 }
 
 // set child surface gravity
@@ -198,12 +182,8 @@ zxdg_positioner_v6_set_anchor :: (self: Zxdg_Positioner_V6, anchor: u32) {
 // If two parallel gravities are specified (e.g. 'left' and 'right'), the
 // invalid_input error is raised.
 zxdg_positioner_v6_set_gravity :: (self: Zxdg_Positioner_V6, gravity: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_GRAVITY);
-    write_u32(_buf.data + 8, gravity);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_GRAVITY, 12);
+    write_u32(xx gravity);
 }
 
 // set the adjustment to be done when constrained
@@ -221,12 +201,8 @@ zxdg_positioner_v6_set_gravity :: (self: Zxdg_Positioner_V6, gravity: u32) {
 //
 // The default adjustment is none.
 zxdg_positioner_v6_set_constraint_adjustment :: (self: Zxdg_Positioner_V6, constraint_adjustment: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_CONSTRAINT_ADJUSTMENT);
-    write_u32(_buf.data + 8, constraint_adjustment);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_CONSTRAINT_ADJUSTMENT, 12);
+    write_u32(xx constraint_adjustment);
 }
 
 // set surface position offset
@@ -242,13 +218,9 @@ zxdg_positioner_v6_set_constraint_adjustment :: (self: Zxdg_Positioner_V6, const
 // element, while aligning the user interface element of the parent surface
 // with some user interface element placed somewhere in the popup surface.
 zxdg_positioner_v6_set_offset :: (self: Zxdg_Positioner_V6, x: s32, y: s32) {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_POSITIONER_V6_SET_OFFSET);
-    write_s32(_buf.data + 8, x);
-    write_s32(_buf.data + 12, y);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_POSITIONER_V6_SET_OFFSET, 16);
+    write_s32(xx x);
+    write_s32(xx y);
 }
 
 ZXDG_POSITIONER_V6_INTERFACE :: Interface_Descriptor.{

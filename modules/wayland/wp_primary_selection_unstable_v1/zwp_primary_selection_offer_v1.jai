@@ -70,33 +70,16 @@ Zwp_Primary_Selection_Offer_V1_Event :: union kind: Zwp_Primary_Selection_Offer_
 // The receiving client reads from the read end of the pipe until EOF and
 // closes its end, at which point the transfer is complete.
 zwp_primary_selection_offer_v1_receive :: (self: Zwp_Primary_Selection_Offer_V1, mime_type: string, fd: Fd) {
-    _msg_size: u32 = 8;
-    _msg_size += 4 + align4(cast(u32)(mime_type.count + 1));
-    if _msg_size > MAX_MESSAGE_SIZE {
-        log_error("Wayland request too large: object % opcode % needs % bytes, more than MAX_MESSAGE_SIZE (%); nothing written, batch marked overflowed", object_id, opcode, _msg_size, MAX_MESSAGE_SIZE);
-        batch.overflowed = true;
-    } else {
-        _buf: [MAX_MESSAGE_SIZE] u8;
-        buf_view: [] u8;
-        buf_view = _buf;
-        write_u32(_buf.data, xx self);
-        _offset: u32 = 8;
-        _offset += write_string(_buf.data + _offset, mime_type);
-        message_queue_fd(*send_builder, cast(s32) fd);
-        write_u32(_buf.data + 4, cast(u32)(cast(u32) _offset << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE);
-        buf_view.count = _offset;
-        message_queue(*send_builder, buf_view);
-    }
+    size_and_opcode, message_start := pack_header_defer_size_and_opcode(xx self);
+    write_string(mime_type);
+    write_fd(cast(s32) fd);
+    update_header_with_size_and_opcode(size_and_opcode, ZWP_PRIMARY_SELECTION_OFFER_V1_RECEIVE, message_start);
 }
 
 // destroy the primary selection offer (destructor)
 // Destroy the primary selection offer.
 zwp_primary_selection_offer_v1_destroy :: (self: Zwp_Primary_Selection_Offer_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_PRIMARY_SELECTION_OFFER_V1_DESTROY, 8);
 }
 
 ZWP_PRIMARY_SELECTION_OFFER_V1_INTERFACE :: Interface_Descriptor.{

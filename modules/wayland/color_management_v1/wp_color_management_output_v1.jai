@@ -69,11 +69,7 @@ Wp_Color_Management_Output_V1_Event :: union kind: Wp_Color_Management_Output_V1
 // Destroy the color wp_color_management_output_v1 object. This does not
 // affect any remaining protocol objects.
 wp_color_management_output_v1_destroy :: (self: Wp_Color_Management_Output_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_OUTPUT_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGEMENT_OUTPUT_V1_DESTROY, 8);
 }
 
 // get the image description of the output
@@ -109,12 +105,8 @@ wp_color_management_output_v1_destroy :: (self: Wp_Color_Management_Output_V1) {
 //
 // Otherwise the object shall immediately deliver the ready event.
 wp_color_management_output_v1_get_image_description :: (self: Wp_Color_Management_Output_V1, image_description: Wp_Image_Description_V1 = xx allocate_id()) -> Wp_Image_Description_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_COLOR_MANAGEMENT_OUTPUT_V1_GET_IMAGE_DESCRIPTION);
-    write_u32(_buf.data + 8, xx image_description);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_COLOR_MANAGEMENT_OUTPUT_V1_GET_IMAGE_DESCRIPTION, 12);
+    write_u32(xx image_description);
     return image_description;
 }
 

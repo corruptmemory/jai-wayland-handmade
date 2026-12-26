@@ -100,22 +100,14 @@ Ext_Data_Control_Device_V1_Event :: union kind: Ext_Data_Control_Device_V1_Event
 //
 // To unset the selection, set the source to NULL.
 ext_data_control_device_v1_set_selection :: (self: Ext_Data_Control_Device_V1, source: Ext_Data_Control_Source_V1) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_SET_SELECTION);
-    write_u32(_buf.data + 8, source);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_DEVICE_V1_SET_SELECTION, 12);
+    write_u32(xx source);
 }
 
 // destroy this data device (destructor)
 // Destroys the data device object.
 ext_data_control_device_v1_destroy :: (self: Ext_Data_Control_Device_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_DEVICE_V1_DESTROY, 8);
 }
 
 // copy data to the primary selection
@@ -131,12 +123,8 @@ ext_data_control_device_v1_destroy :: (self: Ext_Data_Control_Device_V1) {
 // The compositor will ignore this request if it does not support primary
 // selection.
 ext_data_control_device_v1_set_primary_selection :: (self: Ext_Data_Control_Device_V1, source: Ext_Data_Control_Source_V1) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_DATA_CONTROL_DEVICE_V1_SET_PRIMARY_SELECTION);
-    write_u32(_buf.data + 8, source);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_DATA_CONTROL_DEVICE_V1_SET_PRIMARY_SELECTION, 12);
+    write_u32(xx source);
 }
 
 EXT_DATA_CONTROL_DEVICE_V1_INTERFACE :: Interface_Descriptor.{

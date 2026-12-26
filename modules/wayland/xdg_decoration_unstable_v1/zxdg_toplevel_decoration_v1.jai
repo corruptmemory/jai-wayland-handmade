@@ -86,11 +86,7 @@ Zxdg_Toplevel_Decoration_V1_Event :: union kind: Zxdg_Toplevel_Decoration_V1_Eve
 // commit, unless a new xdg_toplevel_decoration is created for the surface
 // first.
 zxdg_toplevel_decoration_v1_destroy :: (self: Zxdg_Toplevel_Decoration_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_TOPLEVEL_DECORATION_V1_DESTROY, 8);
 }
 
 // set the decoration mode
@@ -116,12 +112,8 @@ zxdg_toplevel_decoration_v1_destroy :: (self: Zxdg_Toplevel_Decoration_V1) {
 // If an invalid mode is supplied by the client, the invalid_mode protocol
 // error is raised by the compositor.
 zxdg_toplevel_decoration_v1_set_mode :: (self: Zxdg_Toplevel_Decoration_V1, mode: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_SET_MODE);
-    write_u32(_buf.data + 8, mode);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_TOPLEVEL_DECORATION_V1_SET_MODE, 12);
+    write_u32(xx mode);
 }
 
 // unset the decoration mode
@@ -130,11 +122,7 @@ zxdg_toplevel_decoration_v1_set_mode :: (self: Zxdg_Toplevel_Decoration_V1, mode
 //
 // This request has the same semantics as set_mode.
 zxdg_toplevel_decoration_v1_unset_mode :: (self: Zxdg_Toplevel_Decoration_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_TOPLEVEL_DECORATION_V1_UNSET_MODE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_TOPLEVEL_DECORATION_V1_UNSET_MODE, 8);
 }
 
 ZXDG_TOPLEVEL_DECORATION_V1_INTERFACE :: Interface_Descriptor.{

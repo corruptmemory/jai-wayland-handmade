@@ -152,11 +152,7 @@ Zwp_Fullscreen_Shell_V1_Event :: union kind: Zwp_Fullscreen_Shell_V1_Event_Kind 
 // the client binds to wl_fullscreen_shell multiple times, it may wish
 // to free some of those bindings.
 zwp_fullscreen_shell_v1_release :: (self: Zwp_Fullscreen_Shell_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_FULLSCREEN_SHELL_V1_RELEASE, 8);
 }
 
 // present surface for display
@@ -182,14 +178,10 @@ zwp_fullscreen_shell_v1_release :: (self: Zwp_Fullscreen_Shell_V1) {
 // If the surface already has another role, it raises a role protocol
 // error.
 zwp_fullscreen_shell_v1_present_surface :: (self: Zwp_Fullscreen_Shell_V1, surface: Wl_Surface, method: u32, output: Wl_Output) {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE);
-    write_u32(_buf.data + 8, surface);
-    write_u32(_buf.data + 12, method);
-    write_u32(_buf.data + 16, output);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE, 20);
+    write_u32(xx surface);
+    write_u32(xx method);
+    write_u32(xx output);
 }
 
 // present surface for display at a particular mode
@@ -235,15 +227,11 @@ zwp_fullscreen_shell_v1_present_surface :: (self: Zwp_Fullscreen_Shell_V1, surfa
 // If the surface already has another role, it raises a role protocol
 // error.
 zwp_fullscreen_shell_v1_present_surface_for_mode :: (self: Zwp_Fullscreen_Shell_V1, surface: Wl_Surface, output: Wl_Output, framerate: s32, feedback: Zwp_Fullscreen_Shell_Mode_Feedback_V1 = xx allocate_id()) -> Zwp_Fullscreen_Shell_Mode_Feedback_V1 {
-    MSG_SIZE :: 24;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE_FOR_MODE);
-    write_u32(_buf.data + 8, surface);
-    write_u32(_buf.data + 12, output);
-    write_s32(_buf.data + 16, framerate);
-    write_u32(_buf.data + 20, xx feedback);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_FULLSCREEN_SHELL_V1_PRESENT_SURFACE_FOR_MODE, 24);
+    write_u32(xx surface);
+    write_u32(xx output);
+    write_s32(xx framerate);
+    write_u32(xx feedback);
     return feedback;
 }
 

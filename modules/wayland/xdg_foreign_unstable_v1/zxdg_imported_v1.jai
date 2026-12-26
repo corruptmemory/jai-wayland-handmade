@@ -61,11 +61,7 @@ Zxdg_Imported_V1_Event :: union kind: Zxdg_Imported_V1_Event_Kind {
 // object. Any relationship that may have been set up will at this point
 // be invalidated.
 zxdg_imported_v1_destroy :: (self: Zxdg_Imported_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_IMPORTED_V1_DESTROY, 8);
 }
 
 // set as the parent of some surface
@@ -74,12 +70,8 @@ zxdg_imported_v1_destroy :: (self: Zxdg_Imported_V1) {
 // sets up a surface to surface relation with the same stacking and positioning
 // semantics as xdg_surface.set_parent.
 zxdg_imported_v1_set_parent_of :: (self: Zxdg_Imported_V1, surface: Wl_Surface) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_IMPORTED_V1_SET_PARENT_OF);
-    write_u32(_buf.data + 8, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_IMPORTED_V1_SET_PARENT_OF, 12);
+    write_u32(xx surface);
 }
 
 ZXDG_IMPORTED_V1_INTERFACE :: Interface_Descriptor.{

@@ -53,23 +53,15 @@ ZWP_IDLE_INHIBIT_MANAGER_V1_CREATE_INHIBITOR :: 1;
 // destroy the idle inhibitor object (destructor)
 // Destroy the inhibit manager.
 zwp_idle_inhibit_manager_v1_destroy :: (self: Zwp_Idle_Inhibit_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_IDLE_INHIBIT_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_IDLE_INHIBIT_MANAGER_V1_DESTROY, 8);
 }
 
 // create a new inhibitor object
 // Create a new inhibitor object associated with the given surface.
 zwp_idle_inhibit_manager_v1_create_inhibitor :: (self: Zwp_Idle_Inhibit_Manager_V1, surface: Wl_Surface, new_id: Zwp_Idle_Inhibitor_V1 = xx allocate_id()) -> Zwp_Idle_Inhibitor_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_IDLE_INHIBIT_MANAGER_V1_CREATE_INHIBITOR);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_IDLE_INHIBIT_MANAGER_V1_CREATE_INHIBITOR, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

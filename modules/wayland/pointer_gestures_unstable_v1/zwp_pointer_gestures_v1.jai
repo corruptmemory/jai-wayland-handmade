@@ -62,13 +62,9 @@ ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE :: 3;
 // Create a swipe gesture object. See the
 // wl_pointer_gesture_swipe interface for details.
 zwp_pointer_gestures_v1_get_swipe_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Swipe_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Swipe_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_SWIPE_GESTURE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, pointer);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_GESTURES_V1_GET_SWIPE_GESTURE, 16);
+    write_u32(xx new_id);
+    write_u32(xx pointer);
     return new_id;
 }
 
@@ -76,13 +72,9 @@ zwp_pointer_gestures_v1_get_swipe_gesture :: (self: Zwp_Pointer_Gestures_V1, poi
 // Create a pinch gesture object. See the
 // wl_pointer_gesture_pinch interface for details.
 zwp_pointer_gestures_v1_get_pinch_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Pinch_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Pinch_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_PINCH_GESTURE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, pointer);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_GESTURES_V1_GET_PINCH_GESTURE, 16);
+    write_u32(xx new_id);
+    write_u32(xx pointer);
     return new_id;
 }
 
@@ -90,24 +82,16 @@ zwp_pointer_gestures_v1_get_pinch_gesture :: (self: Zwp_Pointer_Gestures_V1, poi
 // Destroy the pointer gesture object. Swipe, pinch and hold objects
 // created via this gesture object remain valid.
 zwp_pointer_gestures_v1_release :: (self: Zwp_Pointer_Gestures_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_GESTURES_V1_RELEASE, 8);
 }
 
 // get hold gesture
 // Create a hold gesture object. See the
 // wl_pointer_gesture_hold interface for details.
 zwp_pointer_gestures_v1_get_hold_gesture :: (self: Zwp_Pointer_Gestures_V1, pointer: Wl_Pointer, new_id: Zwp_Pointer_Gesture_Hold_V1 = xx allocate_id()) -> Zwp_Pointer_Gesture_Hold_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, pointer);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE, 16);
+    write_u32(xx new_id);
+    write_u32(xx pointer);
     return new_id;
 }
 

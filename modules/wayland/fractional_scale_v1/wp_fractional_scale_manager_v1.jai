@@ -49,11 +49,7 @@ Wp_Fractional_Scale_Manager_V1_Error :: enum u32 {
 // object anymore. This does not affect any other objects,
 // wp_fractional_scale_v1 objects included.
 wp_fractional_scale_manager_v1_destroy :: (self: Wp_Fractional_Scale_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FRACTIONAL_SCALE_MANAGER_V1_DESTROY, 8);
 }
 
 // extend surface interface for scale information
@@ -62,13 +58,9 @@ wp_fractional_scale_manager_v1_destroy :: (self: Wp_Fractional_Scale_Manager_V1)
 // wp_fractional_scale_v1 object associated, the fractional_scale_exists
 // protocol error is raised.
 wp_fractional_scale_manager_v1_get_fractional_scale :: (self: Wp_Fractional_Scale_Manager_V1, surface: Wl_Surface, new_id: Wp_Fractional_Scale_V1 = xx allocate_id()) -> Wp_Fractional_Scale_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FRACTIONAL_SCALE_MANAGER_V1_GET_FRACTIONAL_SCALE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FRACTIONAL_SCALE_MANAGER_V1_GET_FRACTIONAL_SCALE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

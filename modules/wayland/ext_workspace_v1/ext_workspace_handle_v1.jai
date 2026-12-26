@@ -144,11 +144,7 @@ Ext_Workspace_Handle_V1_Event :: union kind: Ext_Workspace_Handle_V1_Event_Kind 
 // use the workspace object any more or after the remove event to finalize
 // the destruction of the object.
 ext_workspace_handle_v1_destroy :: (self: Ext_Workspace_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_HANDLE_V1_DESTROY, 8);
 }
 
 // activate the workspace
@@ -159,11 +155,7 @@ ext_workspace_handle_v1_destroy :: (self: Ext_Workspace_Handle_V1) {
 // workspace may or may not deactivate all other workspaces in the same
 // group.
 ext_workspace_handle_v1_activate :: (self: Ext_Workspace_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_ACTIVATE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_HANDLE_V1_ACTIVATE, 8);
 }
 
 // deactivate the workspace
@@ -171,11 +163,7 @@ ext_workspace_handle_v1_activate :: (self: Ext_Workspace_Handle_V1) {
 //
 // There is no guarantee the workspace will be actually deactivated.
 ext_workspace_handle_v1_deactivate :: (self: Ext_Workspace_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_DEACTIVATE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_HANDLE_V1_DEACTIVATE, 8);
 }
 
 // assign workspace to group
@@ -183,12 +171,8 @@ ext_workspace_handle_v1_deactivate :: (self: Ext_Workspace_Handle_V1) {
 //
 // There is no guarantee the workspace will be assigned.
 ext_workspace_handle_v1_assign :: (self: Ext_Workspace_Handle_V1, workspace_group: Ext_Workspace_Group_Handle_V1) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_ASSIGN);
-    write_u32(_buf.data + 8, workspace_group);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_HANDLE_V1_ASSIGN, 12);
+    write_u32(xx workspace_group);
 }
 
 // remove the workspace
@@ -196,11 +180,7 @@ ext_workspace_handle_v1_assign :: (self: Ext_Workspace_Handle_V1, workspace_grou
 //
 // There is no guarantee the workspace will be actually removed.
 ext_workspace_handle_v1_remove :: (self: Ext_Workspace_Handle_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_WORKSPACE_HANDLE_V1_REMOVE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_WORKSPACE_HANDLE_V1_REMOVE, 8);
 }
 
 EXT_WORKSPACE_HANDLE_V1_INTERFACE :: Interface_Descriptor.{

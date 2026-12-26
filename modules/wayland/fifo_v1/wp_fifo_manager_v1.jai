@@ -62,11 +62,7 @@ Wp_Fifo_Manager_V1_Error :: enum u32 {
 // this protocol object. Existing objects created by this object
 // are not affected.
 wp_fifo_manager_v1_destroy :: (self: Wp_Fifo_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FIFO_MANAGER_V1_DESTROY, 8);
 }
 
 // request fifo interface for surface
@@ -79,13 +75,9 @@ wp_fifo_manager_v1_destroy :: (self: Wp_Fifo_Manager_V1) {
 // components, general best practice is that only the component
 // performing wl_surface.attach operations should use this protocol.
 wp_fifo_manager_v1_get_fifo :: (self: Wp_Fifo_Manager_V1, surface: Wl_Surface, new_id: Wp_Fifo_V1 = xx allocate_id()) -> Wp_Fifo_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_FIFO_MANAGER_V1_GET_FIFO);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_FIFO_MANAGER_V1_GET_FIFO, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

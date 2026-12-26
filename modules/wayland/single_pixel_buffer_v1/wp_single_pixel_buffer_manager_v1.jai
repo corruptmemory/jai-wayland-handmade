@@ -45,11 +45,7 @@ WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER :: 1;
 //
 // The child objects created via this interface are unaffected.
 wp_single_pixel_buffer_manager_v1_destroy :: (self: Wp_Single_Pixel_Buffer_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY, 8);
 }
 
 // create a 1×1 buffer from 32-bit RGBA values
@@ -67,16 +63,12 @@ wp_single_pixel_buffer_manager_v1_destroy :: (self: Wp_Single_Pixel_Buffer_Manag
 // - UINT32_MIN = 0% of the given color component
 // - UINT32_MAX = 100% of the given color component
 wp_single_pixel_buffer_manager_v1_create_u32_rgba_buffer :: (self: Wp_Single_Pixel_Buffer_Manager_V1, r: u32, g: u32, b: u32, a: u32, new_id: Wl_Buffer = xx allocate_id()) -> Wl_Buffer {
-    MSG_SIZE :: 28;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, r);
-    write_u32(_buf.data + 16, g);
-    write_u32(_buf.data + 20, b);
-    write_u32(_buf.data + 24, a);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER, 28);
+    write_u32(xx new_id);
+    write_u32(xx r);
+    write_u32(xx g);
+    write_u32(xx b);
+    write_u32(xx a);
     return new_id;
 }
 

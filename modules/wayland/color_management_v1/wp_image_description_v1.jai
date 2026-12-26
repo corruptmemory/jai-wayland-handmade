@@ -125,11 +125,7 @@ Wp_Image_Description_V1_Event :: union kind: Wp_Image_Description_V1_Event_Kind 
 // even if a wp_color_management_surface_v1.set_image_description has not
 // yet been followed by a wl_surface.commit.
 wp_image_description_v1_destroy :: (self: Wp_Image_Description_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_IMAGE_DESCRIPTION_V1_DESTROY, 8);
 }
 
 // get information about the image description
@@ -141,12 +137,8 @@ wp_image_description_v1_destroy :: (self: Wp_Image_Description_V1) {
 // created the object. If get_information is not allowed, the protocol
 // error no_information is raised.
 wp_image_description_v1_get_information :: (self: Wp_Image_Description_V1, information: Wp_Image_Description_Info_V1 = xx allocate_id()) -> Wp_Image_Description_Info_V1 {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION);
-    write_u32(_buf.data + 8, xx information);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_IMAGE_DESCRIPTION_V1_GET_INFORMATION, 12);
+    write_u32(xx information);
     return information;
 }
 

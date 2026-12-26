@@ -50,11 +50,7 @@ Xdg_Toplevel_Drag_V1_Error :: enum u32 {
 // by the dnd_drop_performed or cancelled events. In any other case an
 // ongoing_drag error is raised.
 xdg_toplevel_drag_v1_destroy :: (self: Xdg_Toplevel_Drag_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_DRAG_V1_DESTROY, 8);
 }
 
 // Move a toplevel with the drag operation
@@ -74,14 +70,10 @@ xdg_toplevel_drag_v1_destroy :: (self: Xdg_Toplevel_Drag_V1) {
 // toplevel with an active role is attached raises a toplevel_attached
 // error.
 xdg_toplevel_drag_v1_attach :: (self: Xdg_Toplevel_Drag_V1, toplevel: Xdg_Toplevel, x_offset: s32, y_offset: s32) {
-    MSG_SIZE :: 20;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_TOPLEVEL_DRAG_V1_ATTACH);
-    write_u32(_buf.data + 8, toplevel);
-    write_s32(_buf.data + 12, x_offset);
-    write_s32(_buf.data + 16, y_offset);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_TOPLEVEL_DRAG_V1_ATTACH, 20);
+    write_u32(xx toplevel);
+    write_s32(xx x_offset);
+    write_s32(xx y_offset);
 }
 
 XDG_TOPLEVEL_DRAG_V1_INTERFACE :: Interface_Descriptor.{

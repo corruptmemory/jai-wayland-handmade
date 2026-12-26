@@ -90,11 +90,7 @@ Xdg_Wm_Base_Event :: union kind: Xdg_Wm_Base_Event_Kind {
 // still alive created by this xdg_wm_base object instance is illegal
 // and will result in a defunct_surfaces error.
 xdg_wm_base_destroy :: (self: Xdg_Wm_Base) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_WM_BASE_DESTROY, 8);
 }
 
 // create a positioner object
@@ -102,12 +98,8 @@ xdg_wm_base_destroy :: (self: Xdg_Wm_Base) {
 // surfaces relative to some parent surface. See the interface description
 // and xdg_surface.get_popup for details.
 xdg_wm_base_create_positioner :: (self: Xdg_Wm_Base, new_id: Xdg_Positioner = xx allocate_id()) -> Xdg_Positioner {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_CREATE_POSITIONER);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_WM_BASE_CREATE_POSITIONER, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -126,13 +118,9 @@ xdg_wm_base_create_positioner :: (self: Xdg_Wm_Base, new_id: Xdg_Positioner = xx
 // See the documentation of xdg_surface for more details about what an
 // xdg_surface is and how it is used.
 xdg_wm_base_get_xdg_surface :: (self: Xdg_Wm_Base, surface: Wl_Surface, new_id: Xdg_Surface = xx allocate_id()) -> Xdg_Surface {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_GET_XDG_SURFACE);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_WM_BASE_GET_XDG_SURFACE, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 
@@ -141,12 +129,8 @@ xdg_wm_base_get_xdg_surface :: (self: Xdg_Wm_Base, surface: Wl_Surface, new_id: 
 // the client may be deemed unresponsive. See xdg_wm_base.ping
 // and xdg_wm_base.error.unresponsive.
 xdg_wm_base_pong :: (self: Xdg_Wm_Base, serial: u32) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) XDG_WM_BASE_PONG);
-    write_u32(_buf.data + 8, serial);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, XDG_WM_BASE_PONG, 12);
+    write_u32(xx serial);
 }
 
 XDG_WM_BASE_INTERFACE :: Interface_Descriptor.{

@@ -95,11 +95,7 @@ Zwp_Pointer_Gesture_Swipe_V1_Event :: union kind: Zwp_Pointer_Gesture_Swipe_V1_E
 
 // destroy the pointer swipe gesture object (destructor)
 zwp_pointer_gesture_swipe_v1_destroy :: (self: Zwp_Pointer_Gesture_Swipe_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_POINTER_GESTURE_SWIPE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_POINTER_GESTURE_SWIPE_V1_DESTROY, 8);
 }
 
 ZWP_POINTER_GESTURE_SWIPE_V1_INTERFACE :: Interface_Descriptor.{

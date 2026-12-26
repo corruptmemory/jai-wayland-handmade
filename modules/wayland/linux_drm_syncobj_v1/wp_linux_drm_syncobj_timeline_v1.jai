@@ -47,11 +47,7 @@ WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY :: 0;
 // affected by this request, in particular timeline points set by
 // set_acquire_point and set_release_point are not unset.
 wp_linux_drm_syncobj_timeline_v1_destroy :: (self: Wp_Linux_Drm_Syncobj_Timeline_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY, 8);
 }
 
 WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_INTERFACE :: Interface_Descriptor.{

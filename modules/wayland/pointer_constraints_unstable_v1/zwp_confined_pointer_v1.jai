@@ -81,11 +81,7 @@ Zwp_Confined_Pointer_V1_Event :: union kind: Zwp_Confined_Pointer_V1_Event_Kind 
 // Destroy the confined pointer object. If applicable, the compositor will
 // unconfine the pointer.
 zwp_confined_pointer_v1_destroy :: (self: Zwp_Confined_Pointer_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_CONFINED_POINTER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_CONFINED_POINTER_V1_DESTROY, 8);
 }
 
 // set a new confine region
@@ -104,12 +100,8 @@ zwp_confined_pointer_v1_destroy :: (self: Zwp_Confined_Pointer_V1) {
 //
 // For details about the confine region, see wp_confined_pointer.
 zwp_confined_pointer_v1_set_region :: (self: Zwp_Confined_Pointer_V1, region: Wl_Region) {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_CONFINED_POINTER_V1_SET_REGION);
-    write_u32(_buf.data + 8, region);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_CONFINED_POINTER_V1_SET_REGION, 12);
+    write_u32(xx region);
 }
 
 ZWP_CONFINED_POINTER_V1_INTERFACE :: Interface_Descriptor.{

@@ -64,11 +64,7 @@ ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION :: 1;
 // Destroy the decoration manager. This doesn't destroy objects created
 // with the manager.
 zxdg_decoration_manager_v1_destroy :: (self: Zxdg_Decoration_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_DECORATION_MANAGER_V1_DESTROY, 8);
 }
 
 // create a new toplevel decoration object
@@ -95,13 +91,9 @@ zxdg_decoration_manager_v1_destroy :: (self: Zxdg_Decoration_Manager_V1) {
 // xdg_toplevel_decoration object associated with the surface was
 // destroyed, the decoration mode is assumed to be client-side.
 zxdg_decoration_manager_v1_get_toplevel_decoration :: (self: Zxdg_Decoration_Manager_V1, toplevel: Xdg_Toplevel, new_id: Zxdg_Toplevel_Decoration_V1 = xx allocate_id()) -> Zxdg_Toplevel_Decoration_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, toplevel);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION, 16);
+    write_u32(xx new_id);
+    write_u32(xx toplevel);
     return new_id;
 }
 

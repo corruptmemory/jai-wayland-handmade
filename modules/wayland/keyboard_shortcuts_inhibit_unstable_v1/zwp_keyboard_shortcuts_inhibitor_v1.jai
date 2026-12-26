@@ -95,11 +95,7 @@ Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event :: union kind: Zwp_Keyboard_Shortcuts_
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Remove the keyboard shortcuts inhibitor from the associated wl_surface.
 zwp_keyboard_shortcuts_inhibitor_v1_destroy :: (self: Zwp_Keyboard_Shortcuts_Inhibitor_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_DESTROY, 8);
 }
 
 ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_INTERFACE :: Interface_Descriptor.{

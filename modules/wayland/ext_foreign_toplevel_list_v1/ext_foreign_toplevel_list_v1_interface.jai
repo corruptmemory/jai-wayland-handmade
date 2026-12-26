@@ -91,11 +91,7 @@ Ext_Foreign_Toplevel_List_V1_Event :: union kind: Ext_Foreign_Toplevel_List_V1_E
 // The client should wait for a ext_foreign_toplevel_list_v1.finished
 // event before destroying this object.
 ext_foreign_toplevel_list_v1_stop :: (self: Ext_Foreign_Toplevel_List_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_LIST_V1_STOP);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_FOREIGN_TOPLEVEL_LIST_V1_STOP, 8);
 }
 
 // destroy the ext_foreign_toplevel_list_v1 object (destructor)
@@ -107,11 +103,7 @@ ext_foreign_toplevel_list_v1_stop :: (self: Ext_Foreign_Toplevel_List_V1) {
 // ext_foreign_toplevel_list_v1.stop request and wait for a ext_foreign_toplevel_list_v1.finished
 // event, then destroy the handles and then this object.
 ext_foreign_toplevel_list_v1_destroy :: (self: Ext_Foreign_Toplevel_List_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_FOREIGN_TOPLEVEL_LIST_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_FOREIGN_TOPLEVEL_LIST_V1_DESTROY, 8);
 }
 
 EXT_FOREIGN_TOPLEVEL_LIST_V1_INTERFACE :: Interface_Descriptor.{

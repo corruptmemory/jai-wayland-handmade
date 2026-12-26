@@ -83,11 +83,7 @@ Ext_Background_Effect_Manager_V1_Event :: union kind: Ext_Background_Effect_Mana
 // protocol object. Existing objects created by this object are not
 // affected.
 ext_background_effect_manager_v1_destroy :: (self: Ext_Background_Effect_Manager_V1) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_MANAGER_V1_DESTROY);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_BACKGROUND_EFFECT_MANAGER_V1_DESTROY, 8);
 }
 
 // get a background effects object
@@ -98,13 +94,9 @@ ext_background_effect_manager_v1_destroy :: (self: Ext_Background_Effect_Manager
 // object associated, the background_effect_exists protocol error will be
 // raised.
 ext_background_effect_manager_v1_get_background_effect :: (self: Ext_Background_Effect_Manager_V1, surface: Wl_Surface, new_id: Ext_Background_Effect_Surface_V1 = xx allocate_id()) -> Ext_Background_Effect_Surface_V1 {
-    MSG_SIZE :: 16;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) EXT_BACKGROUND_EFFECT_MANAGER_V1_GET_BACKGROUND_EFFECT);
-    write_u32(_buf.data + 8, xx new_id);
-    write_u32(_buf.data + 12, surface);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, EXT_BACKGROUND_EFFECT_MANAGER_V1_GET_BACKGROUND_EFFECT, 16);
+    write_u32(xx new_id);
+    write_u32(xx surface);
     return new_id;
 }
 

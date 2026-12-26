@@ -101,12 +101,8 @@ Wl_Seat_Event :: union kind: Wl_Seat_Event_Kind {
 // never had the pointer capability. The missing_capability error will
 // be sent in this case.
 wl_seat_get_pointer :: (self: Wl_Seat, new_id: Wl_Pointer = xx allocate_id()) -> Wl_Pointer {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_POINTER);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SEAT_GET_POINTER, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -120,12 +116,8 @@ wl_seat_get_pointer :: (self: Wl_Seat, new_id: Wl_Pointer = xx allocate_id()) ->
 // never had the keyboard capability. The missing_capability error will
 // be sent in this case.
 wl_seat_get_keyboard :: (self: Wl_Seat, new_id: Wl_Keyboard = xx allocate_id()) -> Wl_Keyboard {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_KEYBOARD);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SEAT_GET_KEYBOARD, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -139,12 +131,8 @@ wl_seat_get_keyboard :: (self: Wl_Seat, new_id: Wl_Keyboard = xx allocate_id()) 
 // never had the touch capability. The missing_capability error will
 // be sent in this case.
 wl_seat_get_touch :: (self: Wl_Seat, new_id: Wl_Touch = xx allocate_id()) -> Wl_Touch {
-    MSG_SIZE :: 12;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_GET_TOUCH);
-    write_u32(_buf.data + 8, xx new_id);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SEAT_GET_TOUCH, 12);
+    write_u32(xx new_id);
     return new_id;
 }
 
@@ -152,11 +140,7 @@ wl_seat_get_touch :: (self: Wl_Seat, new_id: Wl_Touch = xx allocate_id()) -> Wl_
 // Using this request a client can tell the server that it is not going to
 // use the seat object anymore.
 wl_seat_release :: (self: Wl_Seat) {
-    MSG_SIZE :: 8;
-    _buf: [MSG_SIZE] u8;
-    write_u32(_buf.data, xx self);
-    write_u32(_buf.data + 4, cast(u32)(cast(u32) MSG_SIZE << 16) | cast(u32) WL_SEAT_RELEASE);
-    message_queue(*send_builder, _buf);
+    pack_header(xx self, WL_SEAT_RELEASE, 8);
 }
 
 WL_SEAT_INTERFACE :: Interface_Descriptor.{
