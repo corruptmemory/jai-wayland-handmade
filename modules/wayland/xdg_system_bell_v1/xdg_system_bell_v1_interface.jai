@@ -44,6 +44,12 @@ Xdg_System_Bell_V1 :: #type,distinct u32;
 XDG_SYSTEM_BELL_V1_DESTROY :: 0;
 XDG_SYSTEM_BELL_V1_RING :: 1;
 
+decode_xdg_system_bell_v1_event :: (header: Payload_Header) -> Xdg_System_Bell_V1_Event, bool {
+    }
+    return Xdg_System_Bell_V1_Event.{}, false;
+}
+
+
 // destroy the system bell object (destructor)
 // Notify that the object will no longer be used.
 xdg_system_bell_v1_destroy :: (self: Xdg_System_Bell_V1) {

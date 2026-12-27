@@ -38,6 +38,12 @@ Zwp_Xwayland_Keyboard_Grab_V1 :: #type,distinct u32;
 // Request opcodes
 ZWP_XWAYLAND_KEYBOARD_GRAB_V1_DESTROY :: 0;
 
+decode_zwp_xwayland_keyboard_grab_v1_event :: (header: Payload_Header) -> Zwp_Xwayland_Keyboard_Grab_V1_Event, bool {
+    }
+    return Zwp_Xwayland_Keyboard_Grab_V1_Event.{}, false;
+}
+
+
 // destroy the grabbed keyboard object (destructor)
 // Destroy the grabbed keyboard object. If applicable, the compositor
 // will ungrab the keyboard.

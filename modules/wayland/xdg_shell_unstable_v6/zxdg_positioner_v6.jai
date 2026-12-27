@@ -118,6 +118,12 @@ Zxdg_Positioner_V6_Constraint_Adjustment :: enum_flags u32 {
     RESIZE_Y :: 32;
 }
 
+decode_zxdg_positioner_v6_event :: (header: Payload_Header) -> Zxdg_Positioner_V6_Event, bool {
+    }
+    return Zxdg_Positioner_V6_Event.{}, false;
+}
+
+
 // destroy the xdg_positioner object (destructor)
 // Notify the compositor that the xdg_positioner will no longer be used.
 zxdg_positioner_v6_destroy :: (self: Zxdg_Positioner_V6) {

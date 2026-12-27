@@ -41,6 +41,12 @@ Zwp_Input_Panel_Surface_V1_Position :: enum u32 {
     CENTER_BOTTOM :: 0;
 }
 
+decode_zwp_input_panel_surface_v1_event :: (header: Payload_Header) -> Zwp_Input_Panel_Surface_V1_Event, bool {
+    }
+    return Zwp_Input_Panel_Surface_V1_Event.{}, false;
+}
+
+
 // set the surface type as a keyboard
 // Set the input_panel_surface type to keyboard.
 //

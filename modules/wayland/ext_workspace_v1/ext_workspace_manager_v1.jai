@@ -99,6 +99,44 @@ Ext_Workspace_Manager_V1_Event :: union kind: Ext_Workspace_Manager_V1_Event_Kin
     .FINISHED ,, finished: Ext_Workspace_Manager_V1_Finished_Event;
 }
 
+decode_ext_workspace_manager_v1_workspace_group_event :: () -> Ext_Workspace_Manager_V1_Workspace_Group_Event {
+    return Ext_Workspace_Manager_V1_Workspace_Group_Event.{
+        workspace_group = xx read_u32()
+    };
+}
+
+decode_ext_workspace_manager_v1_workspace_event :: () -> Ext_Workspace_Manager_V1_Workspace_Event {
+    return Ext_Workspace_Manager_V1_Workspace_Event.{
+        workspace = xx read_u32()
+    };
+}
+
+decode_ext_workspace_manager_v1_done_event :: () -> Ext_Workspace_Manager_V1_Done_Event {
+    return Ext_Workspace_Manager_V1_Done_Event.{
+
+    };
+}
+
+decode_ext_workspace_manager_v1_finished_event :: () -> Ext_Workspace_Manager_V1_Finished_Event {
+    return Ext_Workspace_Manager_V1_Finished_Event.{
+
+    };
+}
+
+decode_ext_workspace_manager_v1_event :: (header: Payload_Header) -> Ext_Workspace_Manager_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Workspace_Manager_V1_Event_Kind.WORKSPACE_GROUP {
+        return Ext_Workspace_Manager_V1_Event.{ kind = .WORKSPACE_GROUP, workspace_group = decode_ext_workspace_manager_v1_workspace_group_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Manager_V1_Event_Kind.WORKSPACE {
+        return Ext_Workspace_Manager_V1_Event.{ kind = .WORKSPACE, workspace = decode_ext_workspace_manager_v1_workspace_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Manager_V1_Event_Kind.DONE {
+        return Ext_Workspace_Manager_V1_Event.{ kind = .DONE, done = decode_ext_workspace_manager_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Manager_V1_Event_Kind.FINISHED {
+        return Ext_Workspace_Manager_V1_Event.{ kind = .FINISHED, finished = decode_ext_workspace_manager_v1_finished_event() }, true;
+    }
+    return Ext_Workspace_Manager_V1_Event.{}, false;
+}
+
+
 // all requests about the workspaces have been sent
 // The client must send this request after it has finished sending other
 // requests. The compositor must process a series of requests preceding a

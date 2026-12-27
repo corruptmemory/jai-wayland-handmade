@@ -75,6 +75,29 @@ Ext_Data_Control_Source_V1_Event :: union kind: Ext_Data_Control_Source_V1_Event
     .CANCELLED ,, cancelled: Ext_Data_Control_Source_V1_Cancelled_Event;
 }
 
+decode_ext_data_control_source_v1_send_event :: () -> Ext_Data_Control_Source_V1_Send_Event {
+    return Ext_Data_Control_Source_V1_Send_Event.{
+        mime_type = read_string(),
+        fd = xx read_fd()
+    };
+}
+
+decode_ext_data_control_source_v1_cancelled_event :: () -> Ext_Data_Control_Source_V1_Cancelled_Event {
+    return Ext_Data_Control_Source_V1_Cancelled_Event.{
+
+    };
+}
+
+decode_ext_data_control_source_v1_event :: (header: Payload_Header) -> Ext_Data_Control_Source_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Data_Control_Source_V1_Event_Kind.SEND {
+        return Ext_Data_Control_Source_V1_Event.{ kind = .SEND, send = decode_ext_data_control_source_v1_send_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Data_Control_Source_V1_Event_Kind.CANCELLED {
+        return Ext_Data_Control_Source_V1_Event.{ kind = .CANCELLED, cancelled = decode_ext_data_control_source_v1_cancelled_event() }, true;
+    }
+    return Ext_Data_Control_Source_V1_Event.{}, false;
+}
+
+
 // add an offered MIME type
 // This request adds a MIME type to the set of MIME types advertised to
 // targets. Can be called several times to offer multiple types.

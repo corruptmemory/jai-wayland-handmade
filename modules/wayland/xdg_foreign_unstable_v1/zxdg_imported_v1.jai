@@ -56,6 +56,20 @@ Zxdg_Imported_V1_Event :: union kind: Zxdg_Imported_V1_Event_Kind {
     .DESTROYED ,, destroyed: Zxdg_Imported_V1_Destroyed_Event;
 }
 
+decode_zxdg_imported_v1_destroyed_event :: () -> Zxdg_Imported_V1_Destroyed_Event {
+    return Zxdg_Imported_V1_Destroyed_Event.{
+
+    };
+}
+
+decode_zxdg_imported_v1_event :: (header: Payload_Header) -> Zxdg_Imported_V1_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Imported_V1_Event_Kind.DESTROYED {
+        return Zxdg_Imported_V1_Event.{ kind = .DESTROYED, destroyed = decode_zxdg_imported_v1_destroyed_event() }, true;
+    }
+    return Zxdg_Imported_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_imported object (destructor)
 // Notify the compositor that it will no longer use the xdg_imported
 // object. Any relationship that may have been set up will at this point

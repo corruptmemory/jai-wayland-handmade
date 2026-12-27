@@ -53,6 +53,12 @@ Xwayland_Surface_V1_Error :: enum u32 {
     INVALID_SERIAL :: 1;
 }
 
+decode_xwayland_surface_v1_event :: (header: Payload_Header) -> Xwayland_Surface_V1_Event, bool {
+    }
+    return Xwayland_Surface_V1_Event.{}, false;
+}
+
+
 // associates a Xwayland window to a wl_surface
 // Associates an Xwayland window to a wl_surface.
 // The association state is double-buffered, see wl_surface.commit.

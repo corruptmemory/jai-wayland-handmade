@@ -118,6 +118,38 @@ Wp_Image_Description_V1_Event :: union kind: Wp_Image_Description_V1_Event_Kind 
     .READY2 ,, ready2: Wp_Image_Description_V1_Ready2_Event;
 }
 
+decode_wp_image_description_v1_failed_event :: () -> Wp_Image_Description_V1_Failed_Event {
+    return Wp_Image_Description_V1_Failed_Event.{
+        cause = xx read_u32(),
+        msg = read_string()
+    };
+}
+
+decode_wp_image_description_v1_ready_event :: () -> Wp_Image_Description_V1_Ready_Event {
+    return Wp_Image_Description_V1_Ready_Event.{
+        identity = xx read_u32()
+    };
+}
+
+decode_wp_image_description_v1_ready2_event :: () -> Wp_Image_Description_V1_Ready2_Event {
+    return Wp_Image_Description_V1_Ready2_Event.{
+        identity_hi = xx read_u32(),
+        identity_lo = xx read_u32()
+    };
+}
+
+decode_wp_image_description_v1_event :: (header: Payload_Header) -> Wp_Image_Description_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Image_Description_V1_Event_Kind.FAILED {
+        return Wp_Image_Description_V1_Event.{ kind = .FAILED, failed = decode_wp_image_description_v1_failed_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_V1_Event_Kind.READY {
+        return Wp_Image_Description_V1_Event.{ kind = .READY, ready = decode_wp_image_description_v1_ready_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_V1_Event_Kind.READY2 {
+        return Wp_Image_Description_V1_Event.{ kind = .READY2, ready2 = decode_wp_image_description_v1_ready2_event() }, true;
+    }
+    return Wp_Image_Description_V1_Event.{}, false;
+}
+
+
 // destroy the image description (destructor)
 // Destroy this object. It is safe to destroy an object which is not ready.
 //

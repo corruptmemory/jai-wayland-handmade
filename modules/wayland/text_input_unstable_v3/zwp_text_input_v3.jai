@@ -280,6 +280,90 @@ Zwp_Text_Input_V3_Event :: union kind: Zwp_Text_Input_V3_Event_Kind {
     .PREEDIT_HINT ,, preedit_hint: Zwp_Text_Input_V3_Preedit_Hint_Event;
 }
 
+decode_zwp_text_input_v3_enter_event :: () -> Zwp_Text_Input_V3_Enter_Event {
+    return Zwp_Text_Input_V3_Enter_Event.{
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_leave_event :: () -> Zwp_Text_Input_V3_Leave_Event {
+    return Zwp_Text_Input_V3_Leave_Event.{
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_preedit_string_event :: () -> Zwp_Text_Input_V3_Preedit_String_Event {
+    return Zwp_Text_Input_V3_Preedit_String_Event.{
+        text = read_string(),
+        cursor_begin = xx read_s32(),
+        cursor_end = xx read_s32()
+    };
+}
+
+decode_zwp_text_input_v3_commit_string_event :: () -> Zwp_Text_Input_V3_Commit_String_Event {
+    return Zwp_Text_Input_V3_Commit_String_Event.{
+        text = read_string()
+    };
+}
+
+decode_zwp_text_input_v3_delete_surrounding_text_event :: () -> Zwp_Text_Input_V3_Delete_Surrounding_Text_Event {
+    return Zwp_Text_Input_V3_Delete_Surrounding_Text_Event.{
+        before_length = xx read_u32(),
+        after_length = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_done_event :: () -> Zwp_Text_Input_V3_Done_Event {
+    return Zwp_Text_Input_V3_Done_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_action_event :: () -> Zwp_Text_Input_V3_Action_Event {
+    return Zwp_Text_Input_V3_Action_Event.{
+        action = xx read_u32(),
+        serial = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_language_event :: () -> Zwp_Text_Input_V3_Language_Event {
+    return Zwp_Text_Input_V3_Language_Event.{
+        language = read_string()
+    };
+}
+
+decode_zwp_text_input_v3_preedit_hint_event :: () -> Zwp_Text_Input_V3_Preedit_Hint_Event {
+    return Zwp_Text_Input_V3_Preedit_Hint_Event.{
+        start = xx read_u32(),
+        end = xx read_u32(),
+        hint = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v3_event :: (header: Payload_Header) -> Zwp_Text_Input_V3_Event, bool {
+    if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.ENTER {
+        return Zwp_Text_Input_V3_Event.{ kind = .ENTER, enter = decode_zwp_text_input_v3_enter_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.LEAVE {
+        return Zwp_Text_Input_V3_Event.{ kind = .LEAVE, leave = decode_zwp_text_input_v3_leave_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.PREEDIT_STRING {
+        return Zwp_Text_Input_V3_Event.{ kind = .PREEDIT_STRING, preedit_string = decode_zwp_text_input_v3_preedit_string_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.COMMIT_STRING {
+        return Zwp_Text_Input_V3_Event.{ kind = .COMMIT_STRING, commit_string = decode_zwp_text_input_v3_commit_string_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.DELETE_SURROUNDING_TEXT {
+        return Zwp_Text_Input_V3_Event.{ kind = .DELETE_SURROUNDING_TEXT, delete_surrounding_text = decode_zwp_text_input_v3_delete_surrounding_text_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.DONE {
+        return Zwp_Text_Input_V3_Event.{ kind = .DONE, done = decode_zwp_text_input_v3_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.ACTION {
+        return Zwp_Text_Input_V3_Event.{ kind = .ACTION, action = decode_zwp_text_input_v3_action_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.LANGUAGE {
+        return Zwp_Text_Input_V3_Event.{ kind = .LANGUAGE, language = decode_zwp_text_input_v3_language_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V3_Event_Kind.PREEDIT_HINT {
+        return Zwp_Text_Input_V3_Event.{ kind = .PREEDIT_HINT, preedit_hint = decode_zwp_text_input_v3_preedit_hint_event() }, true;
+    }
+    return Zwp_Text_Input_V3_Event.{}, false;
+}
+
+
 // Destroy the wp_text_input (destructor)
 // Destroy the wp_text_input object. Also disables all surfaces enabled
 // through this wp_text_input object.

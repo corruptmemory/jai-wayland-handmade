@@ -58,6 +58,20 @@ Xdg_Toplevel_Session_V1_Event :: union kind: Xdg_Toplevel_Session_V1_Event_Kind 
     .RESTORED ,, restored: Xdg_Toplevel_Session_V1_Restored_Event;
 }
 
+decode_xdg_toplevel_session_v1_restored_event :: () -> Xdg_Toplevel_Session_V1_Restored_Event {
+    return Xdg_Toplevel_Session_V1_Restored_Event.{
+
+    };
+}
+
+decode_xdg_toplevel_session_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Session_V1_Event, bool {
+    if header.opcode == cast(u16) Xdg_Toplevel_Session_V1_Event_Kind.RESTORED {
+        return Xdg_Toplevel_Session_V1_Event.{ kind = .RESTORED, restored = decode_xdg_toplevel_session_v1_restored_event() }, true;
+    }
+    return Xdg_Toplevel_Session_V1_Event.{}, false;
+}
+
+
 // Destroy the object (destructor)
 // Destroy the object. This has no effect over window management of the
 // associated toplevel.

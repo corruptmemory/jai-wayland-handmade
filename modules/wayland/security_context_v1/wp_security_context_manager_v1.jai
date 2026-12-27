@@ -63,6 +63,12 @@ Wp_Security_Context_Manager_V1_Error :: enum u32 {
     NESTED :: 2;
 }
 
+decode_wp_security_context_manager_v1_event :: (header: Payload_Header) -> Wp_Security_Context_Manager_V1_Event, bool {
+    }
+    return Wp_Security_Context_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the manager object (destructor)
 // Destroy the manager. This doesn't destroy objects created with the
 // manager.

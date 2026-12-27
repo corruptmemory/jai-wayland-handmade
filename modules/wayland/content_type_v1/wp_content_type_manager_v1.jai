@@ -51,6 +51,12 @@ Wp_Content_Type_Manager_V1_Error :: enum u32 {
     ALREADY_CONSTRUCTED :: 0;
 }
 
+decode_wp_content_type_manager_v1_event :: (header: Payload_Header) -> Wp_Content_Type_Manager_V1_Event, bool {
+    }
+    return Wp_Content_Type_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the content type manager object (destructor)
 // Destroy the content type manager. This doesn't destroy objects created
 // with the manager.

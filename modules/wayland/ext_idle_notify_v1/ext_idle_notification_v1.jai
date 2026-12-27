@@ -82,6 +82,28 @@ Ext_Idle_Notification_V1_Event :: union kind: Ext_Idle_Notification_V1_Event_Kin
     .RESUMED ,, resumed: Ext_Idle_Notification_V1_Resumed_Event;
 }
 
+decode_ext_idle_notification_v1_idled_event :: () -> Ext_Idle_Notification_V1_Idled_Event {
+    return Ext_Idle_Notification_V1_Idled_Event.{
+
+    };
+}
+
+decode_ext_idle_notification_v1_resumed_event :: () -> Ext_Idle_Notification_V1_Resumed_Event {
+    return Ext_Idle_Notification_V1_Resumed_Event.{
+
+    };
+}
+
+decode_ext_idle_notification_v1_event :: (header: Payload_Header) -> Ext_Idle_Notification_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Idle_Notification_V1_Event_Kind.IDLED {
+        return Ext_Idle_Notification_V1_Event.{ kind = .IDLED, idled = decode_ext_idle_notification_v1_idled_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Idle_Notification_V1_Event_Kind.RESUMED {
+        return Ext_Idle_Notification_V1_Event.{ kind = .RESUMED, resumed = decode_ext_idle_notification_v1_resumed_event() }, true;
+    }
+    return Ext_Idle_Notification_V1_Event.{}, false;
+}
+
+
 // destroy the notification object (destructor)
 // Destroy the notification object.
 ext_idle_notification_v1_destroy :: (self: Ext_Idle_Notification_V1) {

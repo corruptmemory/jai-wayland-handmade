@@ -38,6 +38,12 @@ Zwp_Text_Input_Manager_V1 :: #type,distinct u32;
 // Request opcodes
 ZWP_TEXT_INPUT_MANAGER_V1_CREATE_TEXT_INPUT :: 0;
 
+decode_zwp_text_input_manager_v1_event :: (header: Payload_Header) -> Zwp_Text_Input_Manager_V1_Event, bool {
+    }
+    return Zwp_Text_Input_Manager_V1_Event.{}, false;
+}
+
+
 // create text input
 // Creates a new text_input object.
 zwp_text_input_manager_v1_create_text_input :: (self: Zwp_Text_Input_Manager_V1, new_id: Zwp_Text_Input_V1 = xx allocate_id()) -> Zwp_Text_Input_V1 {

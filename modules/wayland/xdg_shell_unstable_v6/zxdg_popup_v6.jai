@@ -105,6 +105,31 @@ Zxdg_Popup_V6_Event :: union kind: Zxdg_Popup_V6_Event_Kind {
     .POPUP_DONE ,, popup_done: Zxdg_Popup_V6_Popup_Done_Event;
 }
 
+decode_zxdg_popup_v6_configure_event :: () -> Zxdg_Popup_V6_Configure_Event {
+    return Zxdg_Popup_V6_Configure_Event.{
+        x = xx read_s32(),
+        y = xx read_s32(),
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_zxdg_popup_v6_popup_done_event :: () -> Zxdg_Popup_V6_Popup_Done_Event {
+    return Zxdg_Popup_V6_Popup_Done_Event.{
+
+    };
+}
+
+decode_zxdg_popup_v6_event :: (header: Payload_Header) -> Zxdg_Popup_V6_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Popup_V6_Event_Kind.CONFIGURE {
+        return Zxdg_Popup_V6_Event.{ kind = .CONFIGURE, configure = decode_zxdg_popup_v6_configure_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Popup_V6_Event_Kind.POPUP_DONE {
+        return Zxdg_Popup_V6_Event.{ kind = .POPUP_DONE, popup_done = decode_zxdg_popup_v6_popup_done_event() }, true;
+    }
+    return Zxdg_Popup_V6_Event.{}, false;
+}
+
+
 // remove xdg_popup interface (destructor)
 // This destroys the popup. Explicitly destroying the xdg_popup
 // object will also dismiss the popup, and unmap the surface.

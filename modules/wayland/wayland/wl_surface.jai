@@ -148,6 +148,44 @@ Wl_Surface_Event :: union kind: Wl_Surface_Event_Kind {
     .PREFERRED_BUFFER_TRANSFORM ,, preferred_buffer_transform: Wl_Surface_Preferred_Buffer_Transform_Event;
 }
 
+decode_wl_surface_enter_event :: () -> Wl_Surface_Enter_Event {
+    return Wl_Surface_Enter_Event.{
+        output = xx read_u32()
+    };
+}
+
+decode_wl_surface_leave_event :: () -> Wl_Surface_Leave_Event {
+    return Wl_Surface_Leave_Event.{
+        output = xx read_u32()
+    };
+}
+
+decode_wl_surface_preferred_buffer_scale_event :: () -> Wl_Surface_Preferred_Buffer_Scale_Event {
+    return Wl_Surface_Preferred_Buffer_Scale_Event.{
+        factor = xx read_s32()
+    };
+}
+
+decode_wl_surface_preferred_buffer_transform_event :: () -> Wl_Surface_Preferred_Buffer_Transform_Event {
+    return Wl_Surface_Preferred_Buffer_Transform_Event.{
+        transform = xx read_u32()
+    };
+}
+
+decode_wl_surface_event :: (header: Payload_Header) -> Wl_Surface_Event, bool {
+    if header.opcode == cast(u16) Wl_Surface_Event_Kind.ENTER {
+        return Wl_Surface_Event.{ kind = .ENTER, enter = decode_wl_surface_enter_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Surface_Event_Kind.LEAVE {
+        return Wl_Surface_Event.{ kind = .LEAVE, leave = decode_wl_surface_leave_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Surface_Event_Kind.PREFERRED_BUFFER_SCALE {
+        return Wl_Surface_Event.{ kind = .PREFERRED_BUFFER_SCALE, preferred_buffer_scale = decode_wl_surface_preferred_buffer_scale_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Surface_Event_Kind.PREFERRED_BUFFER_TRANSFORM {
+        return Wl_Surface_Event.{ kind = .PREFERRED_BUFFER_TRANSFORM, preferred_buffer_transform = decode_wl_surface_preferred_buffer_transform_event() }, true;
+    }
+    return Wl_Surface_Event.{}, false;
+}
+
+
 // delete surface (destructor)
 // Deletes the surface and invalidates its object ID.
 wl_surface_destroy :: (self: Wl_Surface) {

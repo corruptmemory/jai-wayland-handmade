@@ -45,6 +45,12 @@ Ext_Image_Capture_Source_V1 :: #type,distinct u32;
 // Request opcodes
 EXT_IMAGE_CAPTURE_SOURCE_V1_DESTROY :: 0;
 
+decode_ext_image_capture_source_v1_event :: (header: Payload_Header) -> Ext_Image_Capture_Source_V1_Event, bool {
+    }
+    return Ext_Image_Capture_Source_V1_Event.{}, false;
+}
+
+
 // delete this object (destructor)
 // Destroys the image capture source. This request may be sent at any time
 // by the client.

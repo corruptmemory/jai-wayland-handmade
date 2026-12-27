@@ -137,6 +137,60 @@ Ext_Workspace_Handle_V1_Event :: union kind: Ext_Workspace_Handle_V1_Event_Kind 
     .REMOVED ,, removed: Ext_Workspace_Handle_V1_Removed_Event;
 }
 
+decode_ext_workspace_handle_v1_id_event :: () -> Ext_Workspace_Handle_V1_Id_Event {
+    return Ext_Workspace_Handle_V1_Id_Event.{
+        id = read_string()
+    };
+}
+
+decode_ext_workspace_handle_v1_name_event :: () -> Ext_Workspace_Handle_V1_Name_Event {
+    return Ext_Workspace_Handle_V1_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_ext_workspace_handle_v1_coordinates_event :: () -> Ext_Workspace_Handle_V1_Coordinates_Event {
+    return Ext_Workspace_Handle_V1_Coordinates_Event.{
+        coordinates = read_array()
+    };
+}
+
+decode_ext_workspace_handle_v1_state_event :: () -> Ext_Workspace_Handle_V1_State_Event {
+    return Ext_Workspace_Handle_V1_State_Event.{
+        state = xx read_u32()
+    };
+}
+
+decode_ext_workspace_handle_v1_capabilities_event :: () -> Ext_Workspace_Handle_V1_Capabilities_Event {
+    return Ext_Workspace_Handle_V1_Capabilities_Event.{
+        capabilities = xx read_u32()
+    };
+}
+
+decode_ext_workspace_handle_v1_removed_event :: () -> Ext_Workspace_Handle_V1_Removed_Event {
+    return Ext_Workspace_Handle_V1_Removed_Event.{
+
+    };
+}
+
+decode_ext_workspace_handle_v1_event :: (header: Payload_Header) -> Ext_Workspace_Handle_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.ID {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .ID, id = decode_ext_workspace_handle_v1_id_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.NAME {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .NAME, name = decode_ext_workspace_handle_v1_name_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.COORDINATES {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .COORDINATES, coordinates = decode_ext_workspace_handle_v1_coordinates_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.STATE {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .STATE, state = decode_ext_workspace_handle_v1_state_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.CAPABILITIES {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .CAPABILITIES, capabilities = decode_ext_workspace_handle_v1_capabilities_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Handle_V1_Event_Kind.REMOVED {
+        return Ext_Workspace_Handle_V1_Event.{ kind = .REMOVED, removed = decode_ext_workspace_handle_v1_removed_event() }, true;
+    }
+    return Ext_Workspace_Handle_V1_Event.{}, false;
+}
+
+
 // destroy the ext_workspace_handle_v1 object (destructor)
 // Destroys the ext_workspace_handle_v1 object.
 //

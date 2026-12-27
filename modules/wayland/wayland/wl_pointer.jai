@@ -222,6 +222,115 @@ Wl_Pointer_Event :: union kind: Wl_Pointer_Event_Kind {
     .AXIS_RELATIVE_DIRECTION ,, axis_relative_direction: Wl_Pointer_Axis_Relative_Direction_Event;
 }
 
+decode_wl_pointer_enter_event :: () -> Wl_Pointer_Enter_Event {
+    return Wl_Pointer_Enter_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32(),
+        surface_x = xx read_s32(),
+        surface_y = xx read_s32()
+    };
+}
+
+decode_wl_pointer_leave_event :: () -> Wl_Pointer_Leave_Event {
+    return Wl_Pointer_Leave_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32()
+    };
+}
+
+decode_wl_pointer_motion_event :: () -> Wl_Pointer_Motion_Event {
+    return Wl_Pointer_Motion_Event.{
+        time = xx read_u32(),
+        surface_x = xx read_s32(),
+        surface_y = xx read_s32()
+    };
+}
+
+decode_wl_pointer_button_event :: () -> Wl_Pointer_Button_Event {
+    return Wl_Pointer_Button_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        button = xx read_u32(),
+        state = xx read_u32()
+    };
+}
+
+decode_wl_pointer_axis_event :: () -> Wl_Pointer_Axis_Event {
+    return Wl_Pointer_Axis_Event.{
+        time = xx read_u32(),
+        axis = xx read_u32(),
+        value = xx read_s32()
+    };
+}
+
+decode_wl_pointer_frame_event :: () -> Wl_Pointer_Frame_Event {
+    return Wl_Pointer_Frame_Event.{
+
+    };
+}
+
+decode_wl_pointer_axis_source_event :: () -> Wl_Pointer_Axis_Source_Event {
+    return Wl_Pointer_Axis_Source_Event.{
+        axis_source = xx read_u32()
+    };
+}
+
+decode_wl_pointer_axis_stop_event :: () -> Wl_Pointer_Axis_Stop_Event {
+    return Wl_Pointer_Axis_Stop_Event.{
+        time = xx read_u32(),
+        axis = xx read_u32()
+    };
+}
+
+decode_wl_pointer_axis_discrete_event :: () -> Wl_Pointer_Axis_Discrete_Event {
+    return Wl_Pointer_Axis_Discrete_Event.{
+        axis = xx read_u32(),
+        discrete = xx read_s32()
+    };
+}
+
+decode_wl_pointer_axis_value120_event :: () -> Wl_Pointer_Axis_Value120_Event {
+    return Wl_Pointer_Axis_Value120_Event.{
+        axis = xx read_u32(),
+        value120 = xx read_s32()
+    };
+}
+
+decode_wl_pointer_axis_relative_direction_event :: () -> Wl_Pointer_Axis_Relative_Direction_Event {
+    return Wl_Pointer_Axis_Relative_Direction_Event.{
+        axis = xx read_u32(),
+        direction = xx read_u32()
+    };
+}
+
+decode_wl_pointer_event :: (header: Payload_Header) -> Wl_Pointer_Event, bool {
+    if header.opcode == cast(u16) Wl_Pointer_Event_Kind.ENTER {
+        return Wl_Pointer_Event.{ kind = .ENTER, enter = decode_wl_pointer_enter_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.LEAVE {
+        return Wl_Pointer_Event.{ kind = .LEAVE, leave = decode_wl_pointer_leave_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.MOTION {
+        return Wl_Pointer_Event.{ kind = .MOTION, motion = decode_wl_pointer_motion_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.BUTTON {
+        return Wl_Pointer_Event.{ kind = .BUTTON, button = decode_wl_pointer_button_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS {
+        return Wl_Pointer_Event.{ kind = .AXIS, axis = decode_wl_pointer_axis_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.FRAME {
+        return Wl_Pointer_Event.{ kind = .FRAME, frame = decode_wl_pointer_frame_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS_SOURCE {
+        return Wl_Pointer_Event.{ kind = .AXIS_SOURCE, axis_source = decode_wl_pointer_axis_source_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS_STOP {
+        return Wl_Pointer_Event.{ kind = .AXIS_STOP, axis_stop = decode_wl_pointer_axis_stop_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS_DISCRETE {
+        return Wl_Pointer_Event.{ kind = .AXIS_DISCRETE, axis_discrete = decode_wl_pointer_axis_discrete_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS_VALUE120 {
+        return Wl_Pointer_Event.{ kind = .AXIS_VALUE120, axis_value120 = decode_wl_pointer_axis_value120_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Pointer_Event_Kind.AXIS_RELATIVE_DIRECTION {
+        return Wl_Pointer_Event.{ kind = .AXIS_RELATIVE_DIRECTION, axis_relative_direction = decode_wl_pointer_axis_relative_direction_event() }, true;
+    }
+    return Wl_Pointer_Event.{}, false;
+}
+
+
 // set the pointer surface
 // Set the pointer surface, i.e., the surface that contains the
 // pointer image (cursor). This request gives the surface the role

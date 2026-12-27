@@ -77,6 +77,28 @@ Zwp_Confined_Pointer_V1_Event :: union kind: Zwp_Confined_Pointer_V1_Event_Kind 
     .UNCONFINED ,, unconfined: Zwp_Confined_Pointer_V1_Unconfined_Event;
 }
 
+decode_zwp_confined_pointer_v1_confined_event :: () -> Zwp_Confined_Pointer_V1_Confined_Event {
+    return Zwp_Confined_Pointer_V1_Confined_Event.{
+
+    };
+}
+
+decode_zwp_confined_pointer_v1_unconfined_event :: () -> Zwp_Confined_Pointer_V1_Unconfined_Event {
+    return Zwp_Confined_Pointer_V1_Unconfined_Event.{
+
+    };
+}
+
+decode_zwp_confined_pointer_v1_event :: (header: Payload_Header) -> Zwp_Confined_Pointer_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Confined_Pointer_V1_Event_Kind.CONFINED {
+        return Zwp_Confined_Pointer_V1_Event.{ kind = .CONFINED, confined = decode_zwp_confined_pointer_v1_confined_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Confined_Pointer_V1_Event_Kind.UNCONFINED {
+        return Zwp_Confined_Pointer_V1_Event.{ kind = .UNCONFINED, unconfined = decode_zwp_confined_pointer_v1_unconfined_event() }, true;
+    }
+    return Zwp_Confined_Pointer_V1_Event.{}, false;
+}
+
+
 // destroy the confined pointer object (destructor)
 // Destroy the confined pointer object. If applicable, the compositor will
 // unconfine the pointer.

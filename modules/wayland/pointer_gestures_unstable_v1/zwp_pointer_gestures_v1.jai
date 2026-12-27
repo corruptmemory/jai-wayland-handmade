@@ -58,6 +58,12 @@ ZWP_POINTER_GESTURES_V1_GET_PINCH_GESTURE :: 1;
 ZWP_POINTER_GESTURES_V1_RELEASE :: 2;
 ZWP_POINTER_GESTURES_V1_GET_HOLD_GESTURE :: 3;
 
+decode_zwp_pointer_gestures_v1_event :: (header: Payload_Header) -> Zwp_Pointer_Gestures_V1_Event, bool {
+    }
+    return Zwp_Pointer_Gestures_V1_Event.{}, false;
+}
+
+
 // get swipe gesture
 // Create a swipe gesture object. See the
 // wl_pointer_gesture_swipe interface for details.

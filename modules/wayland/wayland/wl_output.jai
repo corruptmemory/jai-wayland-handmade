@@ -170,6 +170,70 @@ Wl_Output_Event :: union kind: Wl_Output_Event_Kind {
     .DESCRIPTION ,, description: Wl_Output_Description_Event;
 }
 
+decode_wl_output_geometry_event :: () -> Wl_Output_Geometry_Event {
+    return Wl_Output_Geometry_Event.{
+        x = xx read_s32(),
+        y = xx read_s32(),
+        physical_width = xx read_s32(),
+        physical_height = xx read_s32(),
+        subpixel = xx read_s32(),
+        make = read_string(),
+        model = read_string(),
+        transform = xx read_s32()
+    };
+}
+
+decode_wl_output_mode_event :: () -> Wl_Output_Mode_Event {
+    return Wl_Output_Mode_Event.{
+        flags = xx read_u32(),
+        width = xx read_s32(),
+        height = xx read_s32(),
+        refresh = xx read_s32()
+    };
+}
+
+decode_wl_output_done_event :: () -> Wl_Output_Done_Event {
+    return Wl_Output_Done_Event.{
+
+    };
+}
+
+decode_wl_output_scale_event :: () -> Wl_Output_Scale_Event {
+    return Wl_Output_Scale_Event.{
+        factor = xx read_s32()
+    };
+}
+
+decode_wl_output_name_event :: () -> Wl_Output_Name_Event {
+    return Wl_Output_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_wl_output_description_event :: () -> Wl_Output_Description_Event {
+    return Wl_Output_Description_Event.{
+        description = read_string()
+    };
+}
+
+decode_wl_output_event :: (header: Payload_Header) -> Wl_Output_Event, bool {
+    if header.opcode == cast(u16) Wl_Output_Event_Kind.GEOMETRY {
+        return Wl_Output_Event.{ kind = .GEOMETRY, geometry = decode_wl_output_geometry_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Output_Event_Kind.MODE {
+        return Wl_Output_Event.{ kind = .MODE, mode = decode_wl_output_mode_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Output_Event_Kind.DONE {
+        return Wl_Output_Event.{ kind = .DONE, done = decode_wl_output_done_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Output_Event_Kind.SCALE {
+        return Wl_Output_Event.{ kind = .SCALE, scale = decode_wl_output_scale_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Output_Event_Kind.NAME {
+        return Wl_Output_Event.{ kind = .NAME, name = decode_wl_output_name_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Output_Event_Kind.DESCRIPTION {
+        return Wl_Output_Event.{ kind = .DESCRIPTION, description = decode_wl_output_description_event() }, true;
+    }
+    return Wl_Output_Event.{}, false;
+}
+
+
 // release the output object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.

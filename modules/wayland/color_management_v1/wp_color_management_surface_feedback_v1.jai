@@ -82,6 +82,29 @@ Wp_Color_Management_Surface_Feedback_V1_Event :: union kind: Wp_Color_Management
     .PREFERRED_CHANGED2 ,, preferred_changed2: Wp_Color_Management_Surface_Feedback_V1_Preferred_Changed2_Event;
 }
 
+decode_wp_color_management_surface_feedback_v1_preferred_changed_event :: () -> Wp_Color_Management_Surface_Feedback_V1_Preferred_Changed_Event {
+    return Wp_Color_Management_Surface_Feedback_V1_Preferred_Changed_Event.{
+        identity = xx read_u32()
+    };
+}
+
+decode_wp_color_management_surface_feedback_v1_preferred_changed2_event :: () -> Wp_Color_Management_Surface_Feedback_V1_Preferred_Changed2_Event {
+    return Wp_Color_Management_Surface_Feedback_V1_Preferred_Changed2_Event.{
+        identity_hi = xx read_u32(),
+        identity_lo = xx read_u32()
+    };
+}
+
+decode_wp_color_management_surface_feedback_v1_event :: (header: Payload_Header) -> Wp_Color_Management_Surface_Feedback_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Color_Management_Surface_Feedback_V1_Event_Kind.PREFERRED_CHANGED {
+        return Wp_Color_Management_Surface_Feedback_V1_Event.{ kind = .PREFERRED_CHANGED, preferred_changed = decode_wp_color_management_surface_feedback_v1_preferred_changed_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Management_Surface_Feedback_V1_Event_Kind.PREFERRED_CHANGED2 {
+        return Wp_Color_Management_Surface_Feedback_V1_Event.{ kind = .PREFERRED_CHANGED2, preferred_changed2 = decode_wp_color_management_surface_feedback_v1_preferred_changed2_event() }, true;
+    }
+    return Wp_Color_Management_Surface_Feedback_V1_Event.{}, false;
+}
+
+
 // destroy the color management interface for a surface (destructor)
 // Destroy the wp_color_management_surface_feedback_v1 object.
 wp_color_management_surface_feedback_v1_destroy :: (self: Wp_Color_Management_Surface_Feedback_V1) {

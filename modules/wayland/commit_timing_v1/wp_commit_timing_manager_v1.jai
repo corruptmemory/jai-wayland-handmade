@@ -64,6 +64,12 @@ Wp_Commit_Timing_Manager_V1_Error :: enum u32 {
     COMMIT_TIMER_EXISTS :: 0;
 }
 
+decode_wp_commit_timing_manager_v1_event :: (header: Payload_Header) -> Wp_Commit_Timing_Manager_V1_Event, bool {
+    }
+    return Wp_Commit_Timing_Manager_V1_Event.{}, false;
+}
+
+
 // unbind from the commit timing interface (destructor)
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object

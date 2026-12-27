@@ -95,6 +95,53 @@ Zwp_Tablet_V1_Event :: union kind: Zwp_Tablet_V1_Event_Kind {
     .REMOVED ,, removed: Zwp_Tablet_V1_Removed_Event;
 }
 
+decode_zwp_tablet_v1_name_event :: () -> Zwp_Tablet_V1_Name_Event {
+    return Zwp_Tablet_V1_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_zwp_tablet_v1_id_event :: () -> Zwp_Tablet_V1_Id_Event {
+    return Zwp_Tablet_V1_Id_Event.{
+        vid = xx read_u32(),
+        pid = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_v1_path_event :: () -> Zwp_Tablet_V1_Path_Event {
+    return Zwp_Tablet_V1_Path_Event.{
+        path = read_string()
+    };
+}
+
+decode_zwp_tablet_v1_done_event :: () -> Zwp_Tablet_V1_Done_Event {
+    return Zwp_Tablet_V1_Done_Event.{
+
+    };
+}
+
+decode_zwp_tablet_v1_removed_event :: () -> Zwp_Tablet_V1_Removed_Event {
+    return Zwp_Tablet_V1_Removed_Event.{
+
+    };
+}
+
+decode_zwp_tablet_v1_event :: (header: Payload_Header) -> Zwp_Tablet_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_V1_Event_Kind.NAME {
+        return Zwp_Tablet_V1_Event.{ kind = .NAME, name = decode_zwp_tablet_v1_name_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V1_Event_Kind.ID {
+        return Zwp_Tablet_V1_Event.{ kind = .ID, id = decode_zwp_tablet_v1_id_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V1_Event_Kind.PATH {
+        return Zwp_Tablet_V1_Event.{ kind = .PATH, path = decode_zwp_tablet_v1_path_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V1_Event_Kind.DONE {
+        return Zwp_Tablet_V1_Event.{ kind = .DONE, done = decode_zwp_tablet_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V1_Event_Kind.REMOVED {
+        return Zwp_Tablet_V1_Event.{ kind = .REMOVED, removed = decode_zwp_tablet_v1_removed_event() }, true;
+    }
+    return Zwp_Tablet_V1_Event.{}, false;
+}
+
+
 // destroy the tablet object (destructor)
 // This destroys the client's resource for this tablet object.
 zwp_tablet_v1_destroy :: (self: Zwp_Tablet_V1) {

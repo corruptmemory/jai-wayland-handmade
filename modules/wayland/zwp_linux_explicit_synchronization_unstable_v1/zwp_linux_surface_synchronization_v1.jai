@@ -86,6 +86,12 @@ Zwp_Linux_Surface_Synchronization_V1_Error :: enum u32 {
     NO_BUFFER :: 5;
 }
 
+decode_zwp_linux_surface_synchronization_v1_event :: (header: Payload_Header) -> Zwp_Linux_Surface_Synchronization_V1_Event, bool {
+    }
+    return Zwp_Linux_Surface_Synchronization_V1_Event.{}, false;
+}
+
+
 // destroy synchronization object (destructor)
 // Destroy this explicit synchronization object.
 //

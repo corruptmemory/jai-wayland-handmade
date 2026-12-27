@@ -58,6 +58,22 @@ Zwp_Input_Timestamps_V1_Event :: union kind: Zwp_Input_Timestamps_V1_Event_Kind 
     .TIMESTAMP ,, timestamp: Zwp_Input_Timestamps_V1_Timestamp_Event;
 }
 
+decode_zwp_input_timestamps_v1_timestamp_event :: () -> Zwp_Input_Timestamps_V1_Timestamp_Event {
+    return Zwp_Input_Timestamps_V1_Timestamp_Event.{
+        tv_sec_hi = xx read_u32(),
+        tv_sec_lo = xx read_u32(),
+        tv_nsec = xx read_u32()
+    };
+}
+
+decode_zwp_input_timestamps_v1_event :: (header: Payload_Header) -> Zwp_Input_Timestamps_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Input_Timestamps_V1_Event_Kind.TIMESTAMP {
+        return Zwp_Input_Timestamps_V1_Event.{ kind = .TIMESTAMP, timestamp = decode_zwp_input_timestamps_v1_timestamp_event() }, true;
+    }
+    return Zwp_Input_Timestamps_V1_Event.{}, false;
+}
+
+
 // destroy the input timestamps object (destructor)
 // Informs the server that the client will no longer be using this
 // protocol object. After the server processes the request, no more

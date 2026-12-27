@@ -51,6 +51,12 @@ Wp_Pointer_Warp_V1 :: #type,distinct u32;
 WP_POINTER_WARP_V1_DESTROY :: 0;
 WP_POINTER_WARP_V1_WARP_POINTER :: 1;
 
+decode_wp_pointer_warp_v1_event :: (header: Payload_Header) -> Wp_Pointer_Warp_V1_Event, bool {
+    }
+    return Wp_Pointer_Warp_V1_Event.{}, false;
+}
+
+
 // destroy the warp manager (destructor)
 // Destroy the pointer warp manager.
 wp_pointer_warp_v1_destroy :: (self: Wp_Pointer_Warp_V1) {

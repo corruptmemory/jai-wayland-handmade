@@ -76,6 +76,12 @@ Xdg_Toplevel_Drag_Manager_V1_Error :: enum u32 {
     INVALID_SOURCE :: 0;
 }
 
+decode_xdg_toplevel_drag_manager_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Drag_Manager_V1_Event, bool {
+    }
+    return Xdg_Toplevel_Drag_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_toplevel_drag_manager_v1 object (destructor)
 // Destroy this xdg_toplevel_drag_manager_v1 object. Other objects,
 // including xdg_toplevel_drag_v1 objects created by this factory, are not

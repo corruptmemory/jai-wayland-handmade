@@ -49,6 +49,12 @@ Wp_Fifo_V1_Error :: enum u32 {
     SURFACE_DESTROYED :: 0;
 }
 
+decode_wp_fifo_v1_event :: (header: Payload_Header) -> Wp_Fifo_V1_Event, bool {
+    }
+    return Wp_Fifo_V1_Event.{}, false;
+}
+
+
 // sets the start point for a fifo constraint
 // When the content update containing the "set_barrier" is applied,
 // it sets a "fifo_barrier" condition on the surface associated with

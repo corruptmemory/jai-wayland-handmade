@@ -51,6 +51,12 @@ Wp_Alpha_Modifier_V1_Error :: enum u32 {
     ALREADY_CONSTRUCTED :: 0;
 }
 
+decode_wp_alpha_modifier_v1_event :: (header: Payload_Header) -> Wp_Alpha_Modifier_V1_Event, bool {
+    }
+    return Wp_Alpha_Modifier_V1_Event.{}, false;
+}
+
+
 // destroy the alpha modifier manager object (destructor)
 // Destroy the alpha modifier manager. This doesn't destroy objects
 // created with the manager.

@@ -49,6 +49,12 @@ Wp_Viewporter_Error :: enum u32 {
     VIEWPORT_EXISTS :: 0;
 }
 
+decode_wp_viewporter_event :: (header: Payload_Header) -> Wp_Viewporter_Event, bool {
+    }
+    return Wp_Viewporter_Event.{}, false;
+}
+
+
 // unbind from the cropping and scaling interface (destructor)
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other objects,

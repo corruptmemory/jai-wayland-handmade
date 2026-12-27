@@ -44,6 +44,12 @@ Xdg_Toplevel_Drag_V1_Error :: enum u32 {
     ONGOING_DRAG :: 1;
 }
 
+decode_xdg_toplevel_drag_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Drag_V1_Event, bool {
+    }
+    return Xdg_Toplevel_Drag_V1_Event.{}, false;
+}
+
+
 // destroy an xdg_toplevel_drag_v1 object (destructor)
 // Destroy this xdg_toplevel_drag_v1 object. This request must only be
 // called after the underlying wl_data_source drag has ended, as indicated

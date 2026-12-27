@@ -87,6 +87,12 @@ Wl_Data_Device_Manager_Dnd_Action :: enum_flags u32 {
     ASK :: 4;
 }
 
+decode_wl_data_device_manager_event :: (header: Payload_Header) -> Wl_Data_Device_Manager_Event, bool {
+    }
+    return Wl_Data_Device_Manager_Event.{}, false;
+}
+
+
 // create a new data source
 // Create a new data source.
 wl_data_device_manager_create_data_source :: (self: Wl_Data_Device_Manager, new_id: Wl_Data_Source = xx allocate_id()) -> Wl_Data_Source {

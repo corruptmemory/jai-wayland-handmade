@@ -40,6 +40,12 @@ Wp_Single_Pixel_Buffer_Manager_V1 :: #type,distinct u32;
 WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_DESTROY :: 0;
 WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_CREATE_U32_RGBA_BUFFER :: 1;
 
+decode_wp_single_pixel_buffer_manager_v1_event :: (header: Payload_Header) -> Wp_Single_Pixel_Buffer_Manager_V1_Event, bool {
+    }
+    return Wp_Single_Pixel_Buffer_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the manager (destructor)
 // Destroy the wp_single_pixel_buffer_manager_v1 object.
 //

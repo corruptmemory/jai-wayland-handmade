@@ -82,6 +82,12 @@ Wp_Linux_Drm_Syncobj_Surface_V1_Error :: enum u32 {
     CONFLICTING_POINTS :: 6;
 }
 
+decode_wp_linux_drm_syncobj_surface_v1_event :: (header: Payload_Header) -> Wp_Linux_Drm_Syncobj_Surface_V1_Event, bool {
+    }
+    return Wp_Linux_Drm_Syncobj_Surface_V1_Event.{}, false;
+}
+
+
 // destroy the surface synchronization object (destructor)
 // Destroy this surface synchronization object.
 //

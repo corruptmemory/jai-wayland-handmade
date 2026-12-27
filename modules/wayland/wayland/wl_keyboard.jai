@@ -151,6 +151,73 @@ Wl_Keyboard_Event :: union kind: Wl_Keyboard_Event_Kind {
     .REPEAT_INFO ,, repeat_info: Wl_Keyboard_Repeat_Info_Event;
 }
 
+decode_wl_keyboard_keymap_event :: () -> Wl_Keyboard_Keymap_Event {
+    return Wl_Keyboard_Keymap_Event.{
+        format = xx read_u32(),
+        fd = xx read_fd(),
+        size = xx read_u32()
+    };
+}
+
+decode_wl_keyboard_enter_event :: () -> Wl_Keyboard_Enter_Event {
+    return Wl_Keyboard_Enter_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32(),
+        keys = read_array()
+    };
+}
+
+decode_wl_keyboard_leave_event :: () -> Wl_Keyboard_Leave_Event {
+    return Wl_Keyboard_Leave_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32()
+    };
+}
+
+decode_wl_keyboard_key_event :: () -> Wl_Keyboard_Key_Event {
+    return Wl_Keyboard_Key_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        key = xx read_u32(),
+        state = xx read_u32()
+    };
+}
+
+decode_wl_keyboard_modifiers_event :: () -> Wl_Keyboard_Modifiers_Event {
+    return Wl_Keyboard_Modifiers_Event.{
+        serial = xx read_u32(),
+        mods_depressed = xx read_u32(),
+        mods_latched = xx read_u32(),
+        mods_locked = xx read_u32(),
+        group = xx read_u32()
+    };
+}
+
+decode_wl_keyboard_repeat_info_event :: () -> Wl_Keyboard_Repeat_Info_Event {
+    return Wl_Keyboard_Repeat_Info_Event.{
+        rate = xx read_s32(),
+        delay = xx read_s32()
+    };
+}
+
+decode_wl_keyboard_event :: (header: Payload_Header) -> Wl_Keyboard_Event, bool {
+    if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.KEYMAP {
+        return Wl_Keyboard_Event.{ kind = .KEYMAP, keymap = decode_wl_keyboard_keymap_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.ENTER {
+        return Wl_Keyboard_Event.{ kind = .ENTER, enter = decode_wl_keyboard_enter_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.LEAVE {
+        return Wl_Keyboard_Event.{ kind = .LEAVE, leave = decode_wl_keyboard_leave_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.KEY {
+        return Wl_Keyboard_Event.{ kind = .KEY, key = decode_wl_keyboard_key_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.MODIFIERS {
+        return Wl_Keyboard_Event.{ kind = .MODIFIERS, modifiers = decode_wl_keyboard_modifiers_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Keyboard_Event_Kind.REPEAT_INFO {
+        return Wl_Keyboard_Event.{ kind = .REPEAT_INFO, repeat_info = decode_wl_keyboard_repeat_info_event() }, true;
+    }
+    return Wl_Keyboard_Event.{}, false;
+}
+
+
 // release the keyboard object (destructor)
 wl_keyboard_release :: (self: Wl_Keyboard) {
     pack_header(xx self, WL_KEYBOARD_RELEASE, 8);

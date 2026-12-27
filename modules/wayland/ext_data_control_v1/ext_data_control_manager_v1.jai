@@ -45,6 +45,12 @@ EXT_DATA_CONTROL_MANAGER_V1_CREATE_DATA_SOURCE :: 0;
 EXT_DATA_CONTROL_MANAGER_V1_GET_DATA_DEVICE :: 1;
 EXT_DATA_CONTROL_MANAGER_V1_DESTROY :: 2;
 
+decode_ext_data_control_manager_v1_event :: (header: Payload_Header) -> Ext_Data_Control_Manager_V1_Event, bool {
+    }
+    return Ext_Data_Control_Manager_V1_Event.{}, false;
+}
+
+
 // create a new data source
 // Create a new data source.
 ext_data_control_manager_v1_create_data_source :: (self: Ext_Data_Control_Manager_V1, new_id: Ext_Data_Control_Source_V1 = xx allocate_id()) -> Ext_Data_Control_Source_V1 {

@@ -84,6 +84,30 @@ Wl_Display_Event :: union kind: Wl_Display_Event_Kind {
     .DELETE_ID ,, delete_id: Wl_Display_Delete_Id_Event;
 }
 
+decode_wl_display_error_event :: () -> Wl_Display_Error_Event {
+    return Wl_Display_Error_Event.{
+        object_id = xx read_u32(),
+        code = xx read_u32(),
+        message = read_string()
+    };
+}
+
+decode_wl_display_delete_id_event :: () -> Wl_Display_Delete_Id_Event {
+    return Wl_Display_Delete_Id_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_wl_display_event :: (header: Payload_Header) -> Wl_Display_Event, bool {
+    if header.opcode == cast(u16) Wl_Display_Event_Kind.ERROR {
+        return Wl_Display_Event.{ kind = .ERROR, error = decode_wl_display_error_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Display_Event_Kind.DELETE_ID {
+        return Wl_Display_Event.{ kind = .DELETE_ID, delete_id = decode_wl_display_delete_id_event() }, true;
+    }
+    return Wl_Display_Event.{}, false;
+}
+
+
 // asynchronous roundtrip
 // The sync request asks the server to emit the 'done' event
 // on the returned wl_callback object.  Since requests are

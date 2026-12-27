@@ -78,6 +78,20 @@ Ext_Background_Effect_Manager_V1_Event :: union kind: Ext_Background_Effect_Mana
     .CAPABILITIES ,, capabilities: Ext_Background_Effect_Manager_V1_Capabilities_Event;
 }
 
+decode_ext_background_effect_manager_v1_capabilities_event :: () -> Ext_Background_Effect_Manager_V1_Capabilities_Event {
+    return Ext_Background_Effect_Manager_V1_Capabilities_Event.{
+        flags = xx read_u32()
+    };
+}
+
+decode_ext_background_effect_manager_v1_event :: (header: Payload_Header) -> Ext_Background_Effect_Manager_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Background_Effect_Manager_V1_Event_Kind.CAPABILITIES {
+        return Ext_Background_Effect_Manager_V1_Event.{ kind = .CAPABILITIES, capabilities = decode_ext_background_effect_manager_v1_capabilities_event() }, true;
+    }
+    return Ext_Background_Effect_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the background effect manager (destructor)
 // Informs the server that the client will no longer be using this
 // protocol object. Existing objects created by this object are not

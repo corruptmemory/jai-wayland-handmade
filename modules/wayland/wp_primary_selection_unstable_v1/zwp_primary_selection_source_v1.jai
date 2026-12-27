@@ -65,6 +65,29 @@ Zwp_Primary_Selection_Source_V1_Event :: union kind: Zwp_Primary_Selection_Sourc
     .CANCELLED ,, cancelled: Zwp_Primary_Selection_Source_V1_Cancelled_Event;
 }
 
+decode_zwp_primary_selection_source_v1_send_event :: () -> Zwp_Primary_Selection_Source_V1_Send_Event {
+    return Zwp_Primary_Selection_Source_V1_Send_Event.{
+        mime_type = read_string(),
+        fd = xx read_fd()
+    };
+}
+
+decode_zwp_primary_selection_source_v1_cancelled_event :: () -> Zwp_Primary_Selection_Source_V1_Cancelled_Event {
+    return Zwp_Primary_Selection_Source_V1_Cancelled_Event.{
+
+    };
+}
+
+decode_zwp_primary_selection_source_v1_event :: (header: Payload_Header) -> Zwp_Primary_Selection_Source_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Primary_Selection_Source_V1_Event_Kind.SEND {
+        return Zwp_Primary_Selection_Source_V1_Event.{ kind = .SEND, send = decode_zwp_primary_selection_source_v1_send_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Primary_Selection_Source_V1_Event_Kind.CANCELLED {
+        return Zwp_Primary_Selection_Source_V1_Event.{ kind = .CANCELLED, cancelled = decode_zwp_primary_selection_source_v1_cancelled_event() }, true;
+    }
+    return Zwp_Primary_Selection_Source_V1_Event.{}, false;
+}
+
+
 // add an offered mime type
 // This request adds a mime type to the set of mime types advertised to
 // targets. Can be called several times to offer multiple types.

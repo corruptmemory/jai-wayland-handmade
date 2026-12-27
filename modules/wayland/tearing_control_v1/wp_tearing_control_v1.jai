@@ -54,6 +54,12 @@ Wp_Tearing_Control_V1_Presentation_Hint :: enum u32 {
     ASYNC :: 1;
 }
 
+decode_wp_tearing_control_v1_event :: (header: Payload_Header) -> Wp_Tearing_Control_V1_Event, bool {
+    }
+    return Wp_Tearing_Control_V1_Event.{}, false;
+}
+
+
 // set presentation hint
 // Set the presentation hint for the associated wl_surface. This state is
 // double-buffered, see wl_surface.commit.

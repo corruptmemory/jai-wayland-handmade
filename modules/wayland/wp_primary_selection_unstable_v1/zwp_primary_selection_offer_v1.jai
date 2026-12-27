@@ -59,6 +59,20 @@ Zwp_Primary_Selection_Offer_V1_Event :: union kind: Zwp_Primary_Selection_Offer_
     .OFFER ,, offer: Zwp_Primary_Selection_Offer_V1_Offer_Event;
 }
 
+decode_zwp_primary_selection_offer_v1_offer_event :: () -> Zwp_Primary_Selection_Offer_V1_Offer_Event {
+    return Zwp_Primary_Selection_Offer_V1_Offer_Event.{
+        mime_type = read_string()
+    };
+}
+
+decode_zwp_primary_selection_offer_v1_event :: (header: Payload_Header) -> Zwp_Primary_Selection_Offer_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Primary_Selection_Offer_V1_Event_Kind.OFFER {
+        return Zwp_Primary_Selection_Offer_V1_Event.{ kind = .OFFER, offer = decode_zwp_primary_selection_offer_v1_offer_event() }, true;
+    }
+    return Zwp_Primary_Selection_Offer_V1_Event.{}, false;
+}
+
+
 // request that the data is transferred
 // To transfer the contents of the primary selection clipboard, the client
 // issues this request and indicates the mime type that it wants to

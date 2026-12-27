@@ -113,6 +113,60 @@ Ext_Workspace_Group_Handle_V1_Event :: union kind: Ext_Workspace_Group_Handle_V1
     .REMOVED ,, removed: Ext_Workspace_Group_Handle_V1_Removed_Event;
 }
 
+decode_ext_workspace_group_handle_v1_capabilities_event :: () -> Ext_Workspace_Group_Handle_V1_Capabilities_Event {
+    return Ext_Workspace_Group_Handle_V1_Capabilities_Event.{
+        capabilities = xx read_u32()
+    };
+}
+
+decode_ext_workspace_group_handle_v1_output_enter_event :: () -> Ext_Workspace_Group_Handle_V1_Output_Enter_Event {
+    return Ext_Workspace_Group_Handle_V1_Output_Enter_Event.{
+        output = xx read_u32()
+    };
+}
+
+decode_ext_workspace_group_handle_v1_output_leave_event :: () -> Ext_Workspace_Group_Handle_V1_Output_Leave_Event {
+    return Ext_Workspace_Group_Handle_V1_Output_Leave_Event.{
+        output = xx read_u32()
+    };
+}
+
+decode_ext_workspace_group_handle_v1_workspace_enter_event :: () -> Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event {
+    return Ext_Workspace_Group_Handle_V1_Workspace_Enter_Event.{
+        workspace = xx read_u32()
+    };
+}
+
+decode_ext_workspace_group_handle_v1_workspace_leave_event :: () -> Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event {
+    return Ext_Workspace_Group_Handle_V1_Workspace_Leave_Event.{
+        workspace = xx read_u32()
+    };
+}
+
+decode_ext_workspace_group_handle_v1_removed_event :: () -> Ext_Workspace_Group_Handle_V1_Removed_Event {
+    return Ext_Workspace_Group_Handle_V1_Removed_Event.{
+
+    };
+}
+
+decode_ext_workspace_group_handle_v1_event :: (header: Payload_Header) -> Ext_Workspace_Group_Handle_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.CAPABILITIES {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .CAPABILITIES, capabilities = decode_ext_workspace_group_handle_v1_capabilities_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.OUTPUT_ENTER {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .OUTPUT_ENTER, output_enter = decode_ext_workspace_group_handle_v1_output_enter_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.OUTPUT_LEAVE {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .OUTPUT_LEAVE, output_leave = decode_ext_workspace_group_handle_v1_output_leave_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.WORKSPACE_ENTER {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .WORKSPACE_ENTER, workspace_enter = decode_ext_workspace_group_handle_v1_workspace_enter_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.WORKSPACE_LEAVE {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .WORKSPACE_LEAVE, workspace_leave = decode_ext_workspace_group_handle_v1_workspace_leave_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Workspace_Group_Handle_V1_Event_Kind.REMOVED {
+        return Ext_Workspace_Group_Handle_V1_Event.{ kind = .REMOVED, removed = decode_ext_workspace_group_handle_v1_removed_event() }, true;
+    }
+    return Ext_Workspace_Group_Handle_V1_Event.{}, false;
+}
+
+
 // create a new workspace
 // Request that the compositor create a new workspace with the given name
 // and assign it to this group.

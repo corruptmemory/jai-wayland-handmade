@@ -57,6 +57,12 @@ Wp_Fifo_Manager_V1_Error :: enum u32 {
     ALREADY_EXISTS :: 0;
 }
 
+decode_wp_fifo_manager_v1_event :: (header: Payload_Header) -> Wp_Fifo_Manager_V1_Event, bool {
+    }
+    return Wp_Fifo_Manager_V1_Event.{}, false;
+}
+
+
 // unbind from the manager interface (destructor)
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object

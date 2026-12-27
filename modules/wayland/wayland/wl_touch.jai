@@ -124,6 +124,81 @@ Wl_Touch_Event :: union kind: Wl_Touch_Event_Kind {
     .ORIENTATION ,, orientation: Wl_Touch_Orientation_Event;
 }
 
+decode_wl_touch_down_event :: () -> Wl_Touch_Down_Event {
+    return Wl_Touch_Down_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        surface = xx read_u32(),
+        id = xx read_s32(),
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_wl_touch_up_event :: () -> Wl_Touch_Up_Event {
+    return Wl_Touch_Up_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        id = xx read_s32()
+    };
+}
+
+decode_wl_touch_motion_event :: () -> Wl_Touch_Motion_Event {
+    return Wl_Touch_Motion_Event.{
+        time = xx read_u32(),
+        id = xx read_s32(),
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_wl_touch_frame_event :: () -> Wl_Touch_Frame_Event {
+    return Wl_Touch_Frame_Event.{
+
+    };
+}
+
+decode_wl_touch_cancel_event :: () -> Wl_Touch_Cancel_Event {
+    return Wl_Touch_Cancel_Event.{
+
+    };
+}
+
+decode_wl_touch_shape_event :: () -> Wl_Touch_Shape_Event {
+    return Wl_Touch_Shape_Event.{
+        id = xx read_s32(),
+        major = xx read_s32(),
+        minor = xx read_s32()
+    };
+}
+
+decode_wl_touch_orientation_event :: () -> Wl_Touch_Orientation_Event {
+    return Wl_Touch_Orientation_Event.{
+        id = xx read_s32(),
+        orientation = xx read_s32()
+    };
+}
+
+decode_wl_touch_event :: (header: Payload_Header) -> Wl_Touch_Event, bool {
+    if header.opcode == cast(u16) Wl_Touch_Event_Kind.DOWN {
+        return Wl_Touch_Event.{ kind = .DOWN, down = decode_wl_touch_down_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.UP {
+        return Wl_Touch_Event.{ kind = .UP, up = decode_wl_touch_up_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.MOTION {
+        return Wl_Touch_Event.{ kind = .MOTION, motion = decode_wl_touch_motion_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.FRAME {
+        return Wl_Touch_Event.{ kind = .FRAME, frame = decode_wl_touch_frame_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.CANCEL {
+        return Wl_Touch_Event.{ kind = .CANCEL, cancel = decode_wl_touch_cancel_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.SHAPE {
+        return Wl_Touch_Event.{ kind = .SHAPE, shape = decode_wl_touch_shape_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Touch_Event_Kind.ORIENTATION {
+        return Wl_Touch_Event.{ kind = .ORIENTATION, orientation = decode_wl_touch_orientation_event() }, true;
+    }
+    return Wl_Touch_Event.{}, false;
+}
+
+
 // release the touch object (destructor)
 wl_touch_release :: (self: Wl_Touch) {
     pack_header(xx self, WL_TOUCH_RELEASE, 8);

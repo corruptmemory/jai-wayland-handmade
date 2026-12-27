@@ -75,6 +75,36 @@ Zwp_Tablet_Seat_V2_Event :: union kind: Zwp_Tablet_Seat_V2_Event_Kind {
     .PAD_ADDED ,, pad_added: Zwp_Tablet_Seat_V2_Pad_Added_Event;
 }
 
+decode_zwp_tablet_seat_v2_tablet_added_event :: () -> Zwp_Tablet_Seat_V2_Tablet_Added_Event {
+    return Zwp_Tablet_Seat_V2_Tablet_Added_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_seat_v2_tool_added_event :: () -> Zwp_Tablet_Seat_V2_Tool_Added_Event {
+    return Zwp_Tablet_Seat_V2_Tool_Added_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_seat_v2_pad_added_event :: () -> Zwp_Tablet_Seat_V2_Pad_Added_Event {
+    return Zwp_Tablet_Seat_V2_Pad_Added_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_seat_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Seat_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Seat_V2_Event_Kind.TABLET_ADDED {
+        return Zwp_Tablet_Seat_V2_Event.{ kind = .TABLET_ADDED, tablet_added = decode_zwp_tablet_seat_v2_tablet_added_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Seat_V2_Event_Kind.TOOL_ADDED {
+        return Zwp_Tablet_Seat_V2_Event.{ kind = .TOOL_ADDED, tool_added = decode_zwp_tablet_seat_v2_tool_added_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Seat_V2_Event_Kind.PAD_ADDED {
+        return Zwp_Tablet_Seat_V2_Event.{ kind = .PAD_ADDED, pad_added = decode_zwp_tablet_seat_v2_pad_added_event() }, true;
+    }
+    return Zwp_Tablet_Seat_V2_Event.{}, false;
+}
+
+
 // release the memory for the tablet seat object (destructor)
 // Destroy the zwp_tablet_seat_v2 object. Objects created from this
 // object are unaffected and should be destroyed separately.

@@ -52,6 +52,12 @@ Ext_Image_Copy_Capture_Manager_V1_Options :: enum_flags u32 {
     PAINT_CURSORS :: 1;
 }
 
+decode_ext_image_copy_capture_manager_v1_event :: (header: Payload_Header) -> Ext_Image_Copy_Capture_Manager_V1_Event, bool {
+    }
+    return Ext_Image_Copy_Capture_Manager_V1_Event.{}, false;
+}
+
+
 // capture an image capture source
 // Create a capturing session for an image capture source.
 //

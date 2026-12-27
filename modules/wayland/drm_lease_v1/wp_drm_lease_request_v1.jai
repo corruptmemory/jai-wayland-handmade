@@ -53,6 +53,12 @@ Wp_Drm_Lease_Request_V1_Error :: enum u32 {
     EMPTY_LEASE :: 2;
 }
 
+decode_wp_drm_lease_request_v1_event :: (header: Payload_Header) -> Wp_Drm_Lease_Request_V1_Event, bool {
+    }
+    return Wp_Drm_Lease_Request_V1_Event.{}, false;
+}
+
+
 // request a connector for this lease
 // Indicates that the client would like to lease the given connector.
 // This is only used as a suggestion, the compositor may choose to

@@ -127,6 +127,64 @@ Zwp_Input_Method_Context_V1_Event :: union kind: Zwp_Input_Method_Context_V1_Eve
     .PREFERRED_LANGUAGE ,, preferred_language: Zwp_Input_Method_Context_V1_Preferred_Language_Event;
 }
 
+decode_zwp_input_method_context_v1_surrounding_text_event :: () -> Zwp_Input_Method_Context_V1_Surrounding_Text_Event {
+    return Zwp_Input_Method_Context_V1_Surrounding_Text_Event.{
+        text = read_string(),
+        cursor = xx read_u32(),
+        anchor = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_context_v1_reset_event :: () -> Zwp_Input_Method_Context_V1_Reset_Event {
+    return Zwp_Input_Method_Context_V1_Reset_Event.{
+
+    };
+}
+
+decode_zwp_input_method_context_v1_content_type_event :: () -> Zwp_Input_Method_Context_V1_Content_Type_Event {
+    return Zwp_Input_Method_Context_V1_Content_Type_Event.{
+        hint = xx read_u32(),
+        purpose = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_context_v1_invoke_action_event :: () -> Zwp_Input_Method_Context_V1_Invoke_Action_Event {
+    return Zwp_Input_Method_Context_V1_Invoke_Action_Event.{
+        button = xx read_u32(),
+        index = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_context_v1_commit_state_event :: () -> Zwp_Input_Method_Context_V1_Commit_State_Event {
+    return Zwp_Input_Method_Context_V1_Commit_State_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_context_v1_preferred_language_event :: () -> Zwp_Input_Method_Context_V1_Preferred_Language_Event {
+    return Zwp_Input_Method_Context_V1_Preferred_Language_Event.{
+        language = read_string()
+    };
+}
+
+decode_zwp_input_method_context_v1_event :: (header: Payload_Header) -> Zwp_Input_Method_Context_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.SURROUNDING_TEXT {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .SURROUNDING_TEXT, surrounding_text = decode_zwp_input_method_context_v1_surrounding_text_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.RESET {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .RESET, reset = decode_zwp_input_method_context_v1_reset_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.CONTENT_TYPE {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .CONTENT_TYPE, content_type = decode_zwp_input_method_context_v1_content_type_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.INVOKE_ACTION {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .INVOKE_ACTION, invoke_action = decode_zwp_input_method_context_v1_invoke_action_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.COMMIT_STATE {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .COMMIT_STATE, commit_state = decode_zwp_input_method_context_v1_commit_state_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_Context_V1_Event_Kind.PREFERRED_LANGUAGE {
+        return Zwp_Input_Method_Context_V1_Event.{ kind = .PREFERRED_LANGUAGE, preferred_language = decode_zwp_input_method_context_v1_preferred_language_event() }, true;
+    }
+    return Zwp_Input_Method_Context_V1_Event.{}, false;
+}
+
+
 // (destructor)
 zwp_input_method_context_v1_destroy :: (self: Zwp_Input_Method_Context_V1) {
     pack_header(xx self, ZWP_INPUT_METHOD_CONTEXT_V1_DESTROY, 8);

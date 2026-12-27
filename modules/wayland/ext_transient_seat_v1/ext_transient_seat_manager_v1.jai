@@ -39,6 +39,12 @@ Ext_Transient_Seat_Manager_V1 :: #type,distinct u32;
 EXT_TRANSIENT_SEAT_MANAGER_V1_CREATE :: 0;
 EXT_TRANSIENT_SEAT_MANAGER_V1_DESTROY :: 1;
 
+decode_ext_transient_seat_manager_v1_event :: (header: Payload_Header) -> Ext_Transient_Seat_Manager_V1_Event, bool {
+    }
+    return Ext_Transient_Seat_Manager_V1_Event.{}, false;
+}
+
+
 // create a transient seat
 // Create a new seat that is removed when the client side transient seat
 // object is destroyed.

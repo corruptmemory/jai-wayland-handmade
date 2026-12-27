@@ -60,6 +60,12 @@ Wp_Security_Context_V1_Error :: enum u32 {
     INVALID_METADATA :: 3;
 }
 
+decode_wp_security_context_v1_event :: (header: Payload_Header) -> Wp_Security_Context_V1_Event, bool {
+    }
+    return Wp_Security_Context_V1_Event.{}, false;
+}
+
+
 // destroy the security context object (destructor)
 // Destroy the security context object.
 wp_security_context_v1_destroy :: (self: Wp_Security_Context_V1) {

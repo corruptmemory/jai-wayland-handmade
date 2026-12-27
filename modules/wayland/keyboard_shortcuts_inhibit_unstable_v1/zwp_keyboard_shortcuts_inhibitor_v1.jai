@@ -92,6 +92,28 @@ Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event :: union kind: Zwp_Keyboard_Shortcuts_
     .INACTIVE ,, inactive: Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Event;
 }
 
+decode_zwp_keyboard_shortcuts_inhibitor_v1_active_event :: () -> Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Event {
+    return Zwp_Keyboard_Shortcuts_Inhibitor_V1_Active_Event.{
+
+    };
+}
+
+decode_zwp_keyboard_shortcuts_inhibitor_v1_inactive_event :: () -> Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Event {
+    return Zwp_Keyboard_Shortcuts_Inhibitor_V1_Inactive_Event.{
+
+    };
+}
+
+decode_zwp_keyboard_shortcuts_inhibitor_v1_event :: (header: Payload_Header) -> Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event_Kind.ACTIVE {
+        return Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event.{ kind = .ACTIVE, active = decode_zwp_keyboard_shortcuts_inhibitor_v1_active_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event_Kind.INACTIVE {
+        return Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event.{ kind = .INACTIVE, inactive = decode_zwp_keyboard_shortcuts_inhibitor_v1_inactive_event() }, true;
+    }
+    return Zwp_Keyboard_Shortcuts_Inhibitor_V1_Event.{}, false;
+}
+
+
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Remove the keyboard shortcuts inhibitor from the associated wl_surface.
 zwp_keyboard_shortcuts_inhibitor_v1_destroy :: (self: Zwp_Keyboard_Shortcuts_Inhibitor_V1) {

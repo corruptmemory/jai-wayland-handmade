@@ -81,6 +81,22 @@ Ext_Session_Lock_Surface_V1_Event :: union kind: Ext_Session_Lock_Surface_V1_Eve
     .CONFIGURE ,, configure: Ext_Session_Lock_Surface_V1_Configure_Event;
 }
 
+decode_ext_session_lock_surface_v1_configure_event :: () -> Ext_Session_Lock_Surface_V1_Configure_Event {
+    return Ext_Session_Lock_Surface_V1_Configure_Event.{
+        serial = xx read_u32(),
+        width = xx read_u32(),
+        height = xx read_u32()
+    };
+}
+
+decode_ext_session_lock_surface_v1_event :: (header: Payload_Header) -> Ext_Session_Lock_Surface_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Session_Lock_Surface_V1_Event_Kind.CONFIGURE {
+        return Ext_Session_Lock_Surface_V1_Event.{ kind = .CONFIGURE, configure = decode_ext_session_lock_surface_v1_configure_event() }, true;
+    }
+    return Ext_Session_Lock_Surface_V1_Event.{}, false;
+}
+
+
 // destroy the lock surface object (destructor)
 // This informs the compositor that the lock surface object will no
 // longer be used.

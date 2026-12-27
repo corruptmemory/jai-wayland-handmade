@@ -58,6 +58,12 @@ Wp_Tearing_Control_Manager_V1_Error :: enum u32 {
     TEARING_CONTROL_EXISTS :: 0;
 }
 
+decode_wp_tearing_control_manager_v1_event :: (header: Payload_Header) -> Wp_Tearing_Control_Manager_V1_Event, bool {
+    }
+    return Wp_Tearing_Control_Manager_V1_Event.{}, false;
+}
+
+
 // destroy tearing control factory object (destructor)
 // Destroy this tearing control factory object. Other objects, including
 // wp_tearing_control_v1 objects created by this factory, are not affected

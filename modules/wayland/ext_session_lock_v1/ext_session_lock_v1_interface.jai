@@ -121,6 +121,28 @@ Ext_Session_Lock_V1_Event :: union kind: Ext_Session_Lock_V1_Event_Kind {
     .FINISHED ,, finished: Ext_Session_Lock_V1_Finished_Event;
 }
 
+decode_ext_session_lock_v1_locked_event :: () -> Ext_Session_Lock_V1_Locked_Event {
+    return Ext_Session_Lock_V1_Locked_Event.{
+
+    };
+}
+
+decode_ext_session_lock_v1_finished_event :: () -> Ext_Session_Lock_V1_Finished_Event {
+    return Ext_Session_Lock_V1_Finished_Event.{
+
+    };
+}
+
+decode_ext_session_lock_v1_event :: (header: Payload_Header) -> Ext_Session_Lock_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Session_Lock_V1_Event_Kind.LOCKED {
+        return Ext_Session_Lock_V1_Event.{ kind = .LOCKED, locked = decode_ext_session_lock_v1_locked_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Session_Lock_V1_Event_Kind.FINISHED {
+        return Ext_Session_Lock_V1_Event.{ kind = .FINISHED, finished = decode_ext_session_lock_v1_finished_event() }, true;
+    }
+    return Ext_Session_Lock_V1_Event.{}, false;
+}
+
+
 // destroy the session lock (destructor)
 // This informs the compositor that the lock object will no longer be
 // used. Existing objects created through this interface remain valid.

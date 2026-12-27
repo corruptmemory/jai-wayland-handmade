@@ -289,6 +289,129 @@ Zwp_Text_Input_V1_Event :: union kind: Zwp_Text_Input_V1_Event_Kind {
     .TEXT_DIRECTION ,, text_direction: Zwp_Text_Input_V1_Text_Direction_Event;
 }
 
+decode_zwp_text_input_v1_enter_event :: () -> Zwp_Text_Input_V1_Enter_Event {
+    return Zwp_Text_Input_V1_Enter_Event.{
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_leave_event :: () -> Zwp_Text_Input_V1_Leave_Event {
+    return Zwp_Text_Input_V1_Leave_Event.{
+
+    };
+}
+
+decode_zwp_text_input_v1_modifiers_map_event :: () -> Zwp_Text_Input_V1_Modifiers_Map_Event {
+    return Zwp_Text_Input_V1_Modifiers_Map_Event.{
+        map = read_array()
+    };
+}
+
+decode_zwp_text_input_v1_input_panel_state_event :: () -> Zwp_Text_Input_V1_Input_Panel_State_Event {
+    return Zwp_Text_Input_V1_Input_Panel_State_Event.{
+        state = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_preedit_string_event :: () -> Zwp_Text_Input_V1_Preedit_String_Event {
+    return Zwp_Text_Input_V1_Preedit_String_Event.{
+        serial = xx read_u32(),
+        text = read_string(),
+        commit = read_string()
+    };
+}
+
+decode_zwp_text_input_v1_preedit_styling_event :: () -> Zwp_Text_Input_V1_Preedit_Styling_Event {
+    return Zwp_Text_Input_V1_Preedit_Styling_Event.{
+        index = xx read_u32(),
+        length = xx read_u32(),
+        style = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_preedit_cursor_event :: () -> Zwp_Text_Input_V1_Preedit_Cursor_Event {
+    return Zwp_Text_Input_V1_Preedit_Cursor_Event.{
+        index = xx read_s32()
+    };
+}
+
+decode_zwp_text_input_v1_commit_string_event :: () -> Zwp_Text_Input_V1_Commit_String_Event {
+    return Zwp_Text_Input_V1_Commit_String_Event.{
+        serial = xx read_u32(),
+        text = read_string()
+    };
+}
+
+decode_zwp_text_input_v1_cursor_position_event :: () -> Zwp_Text_Input_V1_Cursor_Position_Event {
+    return Zwp_Text_Input_V1_Cursor_Position_Event.{
+        index = xx read_s32(),
+        anchor = xx read_s32()
+    };
+}
+
+decode_zwp_text_input_v1_delete_surrounding_text_event :: () -> Zwp_Text_Input_V1_Delete_Surrounding_Text_Event {
+    return Zwp_Text_Input_V1_Delete_Surrounding_Text_Event.{
+        index = xx read_s32(),
+        length = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_keysym_event :: () -> Zwp_Text_Input_V1_Keysym_Event {
+    return Zwp_Text_Input_V1_Keysym_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        sym = xx read_u32(),
+        state = xx read_u32(),
+        modifiers = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_language_event :: () -> Zwp_Text_Input_V1_Language_Event {
+    return Zwp_Text_Input_V1_Language_Event.{
+        serial = xx read_u32(),
+        language = read_string()
+    };
+}
+
+decode_zwp_text_input_v1_text_direction_event :: () -> Zwp_Text_Input_V1_Text_Direction_Event {
+    return Zwp_Text_Input_V1_Text_Direction_Event.{
+        serial = xx read_u32(),
+        direction = xx read_u32()
+    };
+}
+
+decode_zwp_text_input_v1_event :: (header: Payload_Header) -> Zwp_Text_Input_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.ENTER {
+        return Zwp_Text_Input_V1_Event.{ kind = .ENTER, enter = decode_zwp_text_input_v1_enter_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.LEAVE {
+        return Zwp_Text_Input_V1_Event.{ kind = .LEAVE, leave = decode_zwp_text_input_v1_leave_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.MODIFIERS_MAP {
+        return Zwp_Text_Input_V1_Event.{ kind = .MODIFIERS_MAP, modifiers_map = decode_zwp_text_input_v1_modifiers_map_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.INPUT_PANEL_STATE {
+        return Zwp_Text_Input_V1_Event.{ kind = .INPUT_PANEL_STATE, input_panel_state = decode_zwp_text_input_v1_input_panel_state_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.PREEDIT_STRING {
+        return Zwp_Text_Input_V1_Event.{ kind = .PREEDIT_STRING, preedit_string = decode_zwp_text_input_v1_preedit_string_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.PREEDIT_STYLING {
+        return Zwp_Text_Input_V1_Event.{ kind = .PREEDIT_STYLING, preedit_styling = decode_zwp_text_input_v1_preedit_styling_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.PREEDIT_CURSOR {
+        return Zwp_Text_Input_V1_Event.{ kind = .PREEDIT_CURSOR, preedit_cursor = decode_zwp_text_input_v1_preedit_cursor_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.COMMIT_STRING {
+        return Zwp_Text_Input_V1_Event.{ kind = .COMMIT_STRING, commit_string = decode_zwp_text_input_v1_commit_string_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.CURSOR_POSITION {
+        return Zwp_Text_Input_V1_Event.{ kind = .CURSOR_POSITION, cursor_position = decode_zwp_text_input_v1_cursor_position_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.DELETE_SURROUNDING_TEXT {
+        return Zwp_Text_Input_V1_Event.{ kind = .DELETE_SURROUNDING_TEXT, delete_surrounding_text = decode_zwp_text_input_v1_delete_surrounding_text_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.KEYSYM {
+        return Zwp_Text_Input_V1_Event.{ kind = .KEYSYM, keysym = decode_zwp_text_input_v1_keysym_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.LANGUAGE {
+        return Zwp_Text_Input_V1_Event.{ kind = .LANGUAGE, language = decode_zwp_text_input_v1_language_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Text_Input_V1_Event_Kind.TEXT_DIRECTION {
+        return Zwp_Text_Input_V1_Event.{ kind = .TEXT_DIRECTION, text_direction = decode_zwp_text_input_v1_text_direction_event() }, true;
+    }
+    return Zwp_Text_Input_V1_Event.{}, false;
+}
+
+
 // request activation
 // Requests the text_input object to be activated (typically when the
 // text entry gets focus).

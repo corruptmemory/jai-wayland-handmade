@@ -38,6 +38,12 @@ Ext_Session_Lock_Manager_V1 :: #type,distinct u32;
 EXT_SESSION_LOCK_MANAGER_V1_DESTROY :: 0;
 EXT_SESSION_LOCK_MANAGER_V1_LOCK :: 1;
 
+decode_ext_session_lock_manager_v1_event :: (header: Payload_Header) -> Ext_Session_Lock_Manager_V1_Event, bool {
+    }
+    return Ext_Session_Lock_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the session lock manager object (destructor)
 // This informs the compositor that the session lock manager object will
 // no longer be used. Existing objects created through this interface

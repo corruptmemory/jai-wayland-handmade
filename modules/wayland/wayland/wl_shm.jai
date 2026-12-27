@@ -328,6 +328,20 @@ Wl_Shm_Event :: union kind: Wl_Shm_Event_Kind {
     .FORMAT ,, format: Wl_Shm_Format_Event;
 }
 
+decode_wl_shm_format_event :: () -> Wl_Shm_Format_Event {
+    return Wl_Shm_Format_Event.{
+        format = xx read_u32()
+    };
+}
+
+decode_wl_shm_event :: (header: Payload_Header) -> Wl_Shm_Event, bool {
+    if header.opcode == cast(u16) Wl_Shm_Event_Kind.FORMAT {
+        return Wl_Shm_Event.{ kind = .FORMAT, format = decode_wl_shm_format_event() }, true;
+    }
+    return Wl_Shm_Event.{}, false;
+}
+
+
 // create a shm pool
 // Create a new wl_shm_pool object.
 //

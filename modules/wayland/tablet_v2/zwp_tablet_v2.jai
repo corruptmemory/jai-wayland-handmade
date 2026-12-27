@@ -118,6 +118,61 @@ Zwp_Tablet_V2_Event :: union kind: Zwp_Tablet_V2_Event_Kind {
     .BUSTYPE ,, bustype: Zwp_Tablet_V2_Bustype_Event;
 }
 
+decode_zwp_tablet_v2_name_event :: () -> Zwp_Tablet_V2_Name_Event {
+    return Zwp_Tablet_V2_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_zwp_tablet_v2_id_event :: () -> Zwp_Tablet_V2_Id_Event {
+    return Zwp_Tablet_V2_Id_Event.{
+        vid = xx read_u32(),
+        pid = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_v2_path_event :: () -> Zwp_Tablet_V2_Path_Event {
+    return Zwp_Tablet_V2_Path_Event.{
+        path = read_string()
+    };
+}
+
+decode_zwp_tablet_v2_done_event :: () -> Zwp_Tablet_V2_Done_Event {
+    return Zwp_Tablet_V2_Done_Event.{
+
+    };
+}
+
+decode_zwp_tablet_v2_removed_event :: () -> Zwp_Tablet_V2_Removed_Event {
+    return Zwp_Tablet_V2_Removed_Event.{
+
+    };
+}
+
+decode_zwp_tablet_v2_bustype_event :: () -> Zwp_Tablet_V2_Bustype_Event {
+    return Zwp_Tablet_V2_Bustype_Event.{
+        bustype = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_v2_event :: (header: Payload_Header) -> Zwp_Tablet_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.NAME {
+        return Zwp_Tablet_V2_Event.{ kind = .NAME, name = decode_zwp_tablet_v2_name_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.ID {
+        return Zwp_Tablet_V2_Event.{ kind = .ID, id = decode_zwp_tablet_v2_id_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.PATH {
+        return Zwp_Tablet_V2_Event.{ kind = .PATH, path = decode_zwp_tablet_v2_path_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.DONE {
+        return Zwp_Tablet_V2_Event.{ kind = .DONE, done = decode_zwp_tablet_v2_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.REMOVED {
+        return Zwp_Tablet_V2_Event.{ kind = .REMOVED, removed = decode_zwp_tablet_v2_removed_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_V2_Event_Kind.BUSTYPE {
+        return Zwp_Tablet_V2_Event.{ kind = .BUSTYPE, bustype = decode_zwp_tablet_v2_bustype_event() }, true;
+    }
+    return Zwp_Tablet_V2_Event.{}, false;
+}
+
+
 // destroy the tablet object (destructor)
 // This destroys the client's resource for this tablet object.
 zwp_tablet_v2_destroy :: (self: Zwp_Tablet_V2) {

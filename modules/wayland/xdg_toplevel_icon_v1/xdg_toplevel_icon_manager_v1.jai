@@ -65,6 +65,28 @@ Xdg_Toplevel_Icon_Manager_V1_Event :: union kind: Xdg_Toplevel_Icon_Manager_V1_E
     .DONE ,, done: Xdg_Toplevel_Icon_Manager_V1_Done_Event;
 }
 
+decode_xdg_toplevel_icon_manager_v1_icon_size_event :: () -> Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Event {
+    return Xdg_Toplevel_Icon_Manager_V1_Icon_Size_Event.{
+        size = xx read_s32()
+    };
+}
+
+decode_xdg_toplevel_icon_manager_v1_done_event :: () -> Xdg_Toplevel_Icon_Manager_V1_Done_Event {
+    return Xdg_Toplevel_Icon_Manager_V1_Done_Event.{
+
+    };
+}
+
+decode_xdg_toplevel_icon_manager_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Icon_Manager_V1_Event, bool {
+    if header.opcode == cast(u16) Xdg_Toplevel_Icon_Manager_V1_Event_Kind.ICON_SIZE {
+        return Xdg_Toplevel_Icon_Manager_V1_Event.{ kind = .ICON_SIZE, icon_size = decode_xdg_toplevel_icon_manager_v1_icon_size_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Toplevel_Icon_Manager_V1_Event_Kind.DONE {
+        return Xdg_Toplevel_Icon_Manager_V1_Event.{ kind = .DONE, done = decode_xdg_toplevel_icon_manager_v1_done_event() }, true;
+    }
+    return Xdg_Toplevel_Icon_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the toplevel icon manager (destructor)
 // Destroy the toplevel icon manager.
 // This does not destroy objects created with the manager.

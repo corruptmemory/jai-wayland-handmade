@@ -108,6 +108,61 @@ Wl_Data_Source_Event :: union kind: Wl_Data_Source_Event_Kind {
     .ACTION ,, action: Wl_Data_Source_Action_Event;
 }
 
+decode_wl_data_source_target_event :: () -> Wl_Data_Source_Target_Event {
+    return Wl_Data_Source_Target_Event.{
+        mime_type = read_string()
+    };
+}
+
+decode_wl_data_source_send_event :: () -> Wl_Data_Source_Send_Event {
+    return Wl_Data_Source_Send_Event.{
+        mime_type = read_string(),
+        fd = xx read_fd()
+    };
+}
+
+decode_wl_data_source_cancelled_event :: () -> Wl_Data_Source_Cancelled_Event {
+    return Wl_Data_Source_Cancelled_Event.{
+
+    };
+}
+
+decode_wl_data_source_dnd_drop_performed_event :: () -> Wl_Data_Source_Dnd_Drop_Performed_Event {
+    return Wl_Data_Source_Dnd_Drop_Performed_Event.{
+
+    };
+}
+
+decode_wl_data_source_dnd_finished_event :: () -> Wl_Data_Source_Dnd_Finished_Event {
+    return Wl_Data_Source_Dnd_Finished_Event.{
+
+    };
+}
+
+decode_wl_data_source_action_event :: () -> Wl_Data_Source_Action_Event {
+    return Wl_Data_Source_Action_Event.{
+        dnd_action = xx read_u32()
+    };
+}
+
+decode_wl_data_source_event :: (header: Payload_Header) -> Wl_Data_Source_Event, bool {
+    if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.TARGET {
+        return Wl_Data_Source_Event.{ kind = .TARGET, target = decode_wl_data_source_target_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.SEND {
+        return Wl_Data_Source_Event.{ kind = .SEND, send = decode_wl_data_source_send_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.CANCELLED {
+        return Wl_Data_Source_Event.{ kind = .CANCELLED, cancelled = decode_wl_data_source_cancelled_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.DND_DROP_PERFORMED {
+        return Wl_Data_Source_Event.{ kind = .DND_DROP_PERFORMED, dnd_drop_performed = decode_wl_data_source_dnd_drop_performed_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.DND_FINISHED {
+        return Wl_Data_Source_Event.{ kind = .DND_FINISHED, dnd_finished = decode_wl_data_source_dnd_finished_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Source_Event_Kind.ACTION {
+        return Wl_Data_Source_Event.{ kind = .ACTION, action = decode_wl_data_source_action_event() }, true;
+    }
+    return Wl_Data_Source_Event.{}, false;
+}
+
+
 // add an offered mime type
 // This request adds a mime type to the set of mime types
 // advertised to targets.  Can be called several times to offer

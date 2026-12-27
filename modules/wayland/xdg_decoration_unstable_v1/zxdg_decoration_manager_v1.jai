@@ -60,6 +60,12 @@ Zxdg_Decoration_Manager_V1 :: #type,distinct u32;
 ZXDG_DECORATION_MANAGER_V1_DESTROY :: 0;
 ZXDG_DECORATION_MANAGER_V1_GET_TOPLEVEL_DECORATION :: 1;
 
+decode_zxdg_decoration_manager_v1_event :: (header: Payload_Header) -> Zxdg_Decoration_Manager_V1_Event, bool {
+    }
+    return Zxdg_Decoration_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the decoration manager object (destructor)
 // Destroy the decoration manager. This doesn't destroy objects created
 // with the manager.

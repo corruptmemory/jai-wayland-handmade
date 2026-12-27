@@ -46,6 +46,12 @@ WP_CURSOR_SHAPE_MANAGER_V1_DESTROY :: 0;
 WP_CURSOR_SHAPE_MANAGER_V1_GET_POINTER :: 1;
 WP_CURSOR_SHAPE_MANAGER_V1_GET_TABLET_TOOL_V2 :: 2;
 
+decode_wp_cursor_shape_manager_v1_event :: (header: Payload_Header) -> Wp_Cursor_Shape_Manager_V1_Event, bool {
+    }
+    return Wp_Cursor_Shape_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the manager (destructor)
 // Destroy the cursor shape manager.
 wp_cursor_shape_manager_v1_destroy :: (self: Wp_Cursor_Shape_Manager_V1) {

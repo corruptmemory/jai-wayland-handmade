@@ -84,6 +84,37 @@ Wp_Color_Representation_Manager_V1_Event :: union kind: Wp_Color_Representation_
     .DONE ,, done: Wp_Color_Representation_Manager_V1_Done_Event;
 }
 
+decode_wp_color_representation_manager_v1_supported_alpha_mode_event :: () -> Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Event {
+    return Wp_Color_Representation_Manager_V1_Supported_Alpha_Mode_Event.{
+        alpha_mode = xx read_u32()
+    };
+}
+
+decode_wp_color_representation_manager_v1_supported_coefficients_and_ranges_event :: () -> Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Event {
+    return Wp_Color_Representation_Manager_V1_Supported_Coefficients_And_Ranges_Event.{
+        coefficients = xx read_u32(),
+        range = xx read_u32()
+    };
+}
+
+decode_wp_color_representation_manager_v1_done_event :: () -> Wp_Color_Representation_Manager_V1_Done_Event {
+    return Wp_Color_Representation_Manager_V1_Done_Event.{
+
+    };
+}
+
+decode_wp_color_representation_manager_v1_event :: (header: Payload_Header) -> Wp_Color_Representation_Manager_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Color_Representation_Manager_V1_Event_Kind.SUPPORTED_ALPHA_MODE {
+        return Wp_Color_Representation_Manager_V1_Event.{ kind = .SUPPORTED_ALPHA_MODE, supported_alpha_mode = decode_wp_color_representation_manager_v1_supported_alpha_mode_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Representation_Manager_V1_Event_Kind.SUPPORTED_COEFFICIENTS_AND_RANGES {
+        return Wp_Color_Representation_Manager_V1_Event.{ kind = .SUPPORTED_COEFFICIENTS_AND_RANGES, supported_coefficients_and_ranges = decode_wp_color_representation_manager_v1_supported_coefficients_and_ranges_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Representation_Manager_V1_Event_Kind.DONE {
+        return Wp_Color_Representation_Manager_V1_Event.{ kind = .DONE, done = decode_wp_color_representation_manager_v1_done_event() }, true;
+    }
+    return Wp_Color_Representation_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the manager (destructor)
 // Destroy the wp_color_representation_manager_v1 object. This does not
 // affect any other objects in any way.

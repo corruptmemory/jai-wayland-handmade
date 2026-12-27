@@ -44,6 +44,12 @@ Zwp_Tablet_Manager_V1 :: #type,distinct u32;
 ZWP_TABLET_MANAGER_V1_GET_TABLET_SEAT :: 0;
 ZWP_TABLET_MANAGER_V1_DESTROY :: 1;
 
+decode_zwp_tablet_manager_v1_event :: (header: Payload_Header) -> Zwp_Tablet_Manager_V1_Event, bool {
+    }
+    return Zwp_Tablet_Manager_V1_Event.{}, false;
+}
+
+
 // get the tablet seat
 // Get the wp_tablet_seat object for the given seat. This object
 // provides access to all graphics tablets in this seat.

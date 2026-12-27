@@ -63,6 +63,12 @@ Zwp_Linux_Explicit_Synchronization_V1_Error :: enum u32 {
     SYNCHRONIZATION_EXISTS :: 0;
 }
 
+decode_zwp_linux_explicit_synchronization_v1_event :: (header: Payload_Header) -> Zwp_Linux_Explicit_Synchronization_V1_Event, bool {
+    }
+    return Zwp_Linux_Explicit_Synchronization_V1_Event.{}, false;
+}
+
+
 // destroy explicit synchronization factory object (destructor)
 // Destroy this explicit synchronization factory object. Other objects,
 // including zwp_linux_surface_synchronization_v1 objects created by this

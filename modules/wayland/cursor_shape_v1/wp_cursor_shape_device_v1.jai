@@ -131,6 +131,12 @@ Wp_Cursor_Shape_Device_V1_Error :: enum u32 {
     INVALID_SHAPE :: 1;
 }
 
+decode_wp_cursor_shape_device_v1_event :: (header: Payload_Header) -> Wp_Cursor_Shape_Device_V1_Event, bool {
+    }
+    return Wp_Cursor_Shape_Device_V1_Event.{}, false;
+}
+
+
 // destroy the cursor shape device (destructor)
 // Destroy the cursor shape device.
 //

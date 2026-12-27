@@ -38,6 +38,12 @@ Zwp_Input_Panel_V1 :: #type,distinct u32;
 // Request opcodes
 ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE :: 0;
 
+decode_zwp_input_panel_v1_event :: (header: Payload_Header) -> Zwp_Input_Panel_V1_Event, bool {
+    }
+    return Zwp_Input_Panel_V1_Event.{}, false;
+}
+
+
 zwp_input_panel_v1_get_input_panel_surface :: (self: Zwp_Input_Panel_V1, surface: Wl_Surface, new_id: Zwp_Input_Panel_Surface_V1 = xx allocate_id()) -> Zwp_Input_Panel_Surface_V1 {
     pack_header(xx self, ZWP_INPUT_PANEL_V1_GET_INPUT_PANEL_SURFACE, 16);
     write_u32(xx new_id);

@@ -67,6 +67,28 @@ Zwp_Tablet_Seat_V1_Event :: union kind: Zwp_Tablet_Seat_V1_Event_Kind {
     .TOOL_ADDED ,, tool_added: Zwp_Tablet_Seat_V1_Tool_Added_Event;
 }
 
+decode_zwp_tablet_seat_v1_tablet_added_event :: () -> Zwp_Tablet_Seat_V1_Tablet_Added_Event {
+    return Zwp_Tablet_Seat_V1_Tablet_Added_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_seat_v1_tool_added_event :: () -> Zwp_Tablet_Seat_V1_Tool_Added_Event {
+    return Zwp_Tablet_Seat_V1_Tool_Added_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_seat_v1_event :: (header: Payload_Header) -> Zwp_Tablet_Seat_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Seat_V1_Event_Kind.TABLET_ADDED {
+        return Zwp_Tablet_Seat_V1_Event.{ kind = .TABLET_ADDED, tablet_added = decode_zwp_tablet_seat_v1_tablet_added_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Seat_V1_Event_Kind.TOOL_ADDED {
+        return Zwp_Tablet_Seat_V1_Event.{ kind = .TOOL_ADDED, tool_added = decode_zwp_tablet_seat_v1_tool_added_event() }, true;
+    }
+    return Zwp_Tablet_Seat_V1_Event.{}, false;
+}
+
+
 // release the memory for the tablet seat object (destructor)
 // Destroy the wp_tablet_seat object. Objects created from this
 // object are unaffected and should be destroyed separately.

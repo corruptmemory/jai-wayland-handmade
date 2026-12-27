@@ -71,6 +71,20 @@ Xdg_Activation_Token_V1_Event :: union kind: Xdg_Activation_Token_V1_Event_Kind 
     .DONE ,, done: Xdg_Activation_Token_V1_Done_Event;
 }
 
+decode_xdg_activation_token_v1_done_event :: () -> Xdg_Activation_Token_V1_Done_Event {
+    return Xdg_Activation_Token_V1_Done_Event.{
+        token = read_string()
+    };
+}
+
+decode_xdg_activation_token_v1_event :: (header: Payload_Header) -> Xdg_Activation_Token_V1_Event, bool {
+    if header.opcode == cast(u16) Xdg_Activation_Token_V1_Event_Kind.DONE {
+        return Xdg_Activation_Token_V1_Event.{ kind = .DONE, done = decode_xdg_activation_token_v1_done_event() }, true;
+    }
+    return Xdg_Activation_Token_V1_Event.{}, false;
+}
+
+
 // specifies the seat and serial of the activating event
 // Provides information about the seat and serial event that requested the
 // token.

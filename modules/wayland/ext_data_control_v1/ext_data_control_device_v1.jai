@@ -90,6 +90,44 @@ Ext_Data_Control_Device_V1_Event :: union kind: Ext_Data_Control_Device_V1_Event
     .PRIMARY_SELECTION ,, primary_selection: Ext_Data_Control_Device_V1_Primary_Selection_Event;
 }
 
+decode_ext_data_control_device_v1_data_offer_event :: () -> Ext_Data_Control_Device_V1_Data_Offer_Event {
+    return Ext_Data_Control_Device_V1_Data_Offer_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_ext_data_control_device_v1_selection_event :: () -> Ext_Data_Control_Device_V1_Selection_Event {
+    return Ext_Data_Control_Device_V1_Selection_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_ext_data_control_device_v1_finished_event :: () -> Ext_Data_Control_Device_V1_Finished_Event {
+    return Ext_Data_Control_Device_V1_Finished_Event.{
+
+    };
+}
+
+decode_ext_data_control_device_v1_primary_selection_event :: () -> Ext_Data_Control_Device_V1_Primary_Selection_Event {
+    return Ext_Data_Control_Device_V1_Primary_Selection_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_ext_data_control_device_v1_event :: (header: Payload_Header) -> Ext_Data_Control_Device_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Data_Control_Device_V1_Event_Kind.DATA_OFFER {
+        return Ext_Data_Control_Device_V1_Event.{ kind = .DATA_OFFER, data_offer = decode_ext_data_control_device_v1_data_offer_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Data_Control_Device_V1_Event_Kind.SELECTION {
+        return Ext_Data_Control_Device_V1_Event.{ kind = .SELECTION, selection = decode_ext_data_control_device_v1_selection_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Data_Control_Device_V1_Event_Kind.FINISHED {
+        return Ext_Data_Control_Device_V1_Event.{ kind = .FINISHED, finished = decode_ext_data_control_device_v1_finished_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Data_Control_Device_V1_Event_Kind.PRIMARY_SELECTION {
+        return Ext_Data_Control_Device_V1_Event.{ kind = .PRIMARY_SELECTION, primary_selection = decode_ext_data_control_device_v1_primary_selection_event() }, true;
+    }
+    return Ext_Data_Control_Device_V1_Event.{}, false;
+}
+
+
 // copy data to the selection
 // This request asks the compositor to set the selection to the data from
 // the source on behalf of the client.

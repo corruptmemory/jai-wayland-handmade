@@ -115,6 +115,66 @@ Wl_Data_Device_Event :: union kind: Wl_Data_Device_Event_Kind {
     .SELECTION ,, selection: Wl_Data_Device_Selection_Event;
 }
 
+decode_wl_data_device_data_offer_event :: () -> Wl_Data_Device_Data_Offer_Event {
+    return Wl_Data_Device_Data_Offer_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_wl_data_device_enter_event :: () -> Wl_Data_Device_Enter_Event {
+    return Wl_Data_Device_Enter_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32(),
+        x = xx read_s32(),
+        y = xx read_s32(),
+        id = xx read_u32()
+    };
+}
+
+decode_wl_data_device_leave_event :: () -> Wl_Data_Device_Leave_Event {
+    return Wl_Data_Device_Leave_Event.{
+
+    };
+}
+
+decode_wl_data_device_motion_event :: () -> Wl_Data_Device_Motion_Event {
+    return Wl_Data_Device_Motion_Event.{
+        time = xx read_u32(),
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_wl_data_device_drop_event :: () -> Wl_Data_Device_Drop_Event {
+    return Wl_Data_Device_Drop_Event.{
+
+    };
+}
+
+decode_wl_data_device_selection_event :: () -> Wl_Data_Device_Selection_Event {
+    return Wl_Data_Device_Selection_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_wl_data_device_event :: (header: Payload_Header) -> Wl_Data_Device_Event, bool {
+    if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.DATA_OFFER {
+        return Wl_Data_Device_Event.{ kind = .DATA_OFFER, data_offer = decode_wl_data_device_data_offer_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.ENTER {
+        return Wl_Data_Device_Event.{ kind = .ENTER, enter = decode_wl_data_device_enter_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.LEAVE {
+        return Wl_Data_Device_Event.{ kind = .LEAVE, leave = decode_wl_data_device_leave_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.MOTION {
+        return Wl_Data_Device_Event.{ kind = .MOTION, motion = decode_wl_data_device_motion_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.DROP {
+        return Wl_Data_Device_Event.{ kind = .DROP, drop = decode_wl_data_device_drop_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Device_Event_Kind.SELECTION {
+        return Wl_Data_Device_Event.{ kind = .SELECTION, selection = decode_wl_data_device_selection_event() }, true;
+    }
+    return Wl_Data_Device_Event.{}, false;
+}
+
+
 // start drag-and-drop operation
 // This request asks the compositor to start a drag-and-drop
 // operation on behalf of the client.

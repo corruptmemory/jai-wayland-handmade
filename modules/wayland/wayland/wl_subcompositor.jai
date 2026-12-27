@@ -68,6 +68,12 @@ Wl_Subcompositor_Error :: enum u32 {
     BAD_PARENT :: 1;
 }
 
+decode_wl_subcompositor_event :: (header: Payload_Header) -> Wl_Subcompositor_Event, bool {
+    }
+    return Wl_Subcompositor_Event.{}, false;
+}
+
+
 // unbind from the subcompositor interface (destructor)
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other

@@ -94,6 +94,36 @@ Wl_Data_Offer_Event :: union kind: Wl_Data_Offer_Event_Kind {
     .ACTION ,, action: Wl_Data_Offer_Action_Event;
 }
 
+decode_wl_data_offer_offer_event :: () -> Wl_Data_Offer_Offer_Event {
+    return Wl_Data_Offer_Offer_Event.{
+        mime_type = read_string()
+    };
+}
+
+decode_wl_data_offer_source_actions_event :: () -> Wl_Data_Offer_Source_Actions_Event {
+    return Wl_Data_Offer_Source_Actions_Event.{
+        source_actions = xx read_u32()
+    };
+}
+
+decode_wl_data_offer_action_event :: () -> Wl_Data_Offer_Action_Event {
+    return Wl_Data_Offer_Action_Event.{
+        dnd_action = xx read_u32()
+    };
+}
+
+decode_wl_data_offer_event :: (header: Payload_Header) -> Wl_Data_Offer_Event, bool {
+    if header.opcode == cast(u16) Wl_Data_Offer_Event_Kind.OFFER {
+        return Wl_Data_Offer_Event.{ kind = .OFFER, offer = decode_wl_data_offer_offer_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Offer_Event_Kind.SOURCE_ACTIONS {
+        return Wl_Data_Offer_Event.{ kind = .SOURCE_ACTIONS, source_actions = decode_wl_data_offer_source_actions_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Data_Offer_Event_Kind.ACTION {
+        return Wl_Data_Offer_Event.{ kind = .ACTION, action = decode_wl_data_offer_action_event() }, true;
+    }
+    return Wl_Data_Offer_Event.{}, false;
+}
+
+
 // accept one of the offered mime types
 // Indicate that the client can accept the given mime type, or
 // NULL for not accepted.

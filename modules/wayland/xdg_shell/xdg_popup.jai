@@ -107,6 +107,39 @@ Xdg_Popup_Event :: union kind: Xdg_Popup_Event_Kind {
     .REPOSITIONED ,, repositioned: Xdg_Popup_Repositioned_Event;
 }
 
+decode_xdg_popup_configure_event :: () -> Xdg_Popup_Configure_Event {
+    return Xdg_Popup_Configure_Event.{
+        x = xx read_s32(),
+        y = xx read_s32(),
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_xdg_popup_popup_done_event :: () -> Xdg_Popup_Popup_Done_Event {
+    return Xdg_Popup_Popup_Done_Event.{
+
+    };
+}
+
+decode_xdg_popup_repositioned_event :: () -> Xdg_Popup_Repositioned_Event {
+    return Xdg_Popup_Repositioned_Event.{
+        token = xx read_u32()
+    };
+}
+
+decode_xdg_popup_event :: (header: Payload_Header) -> Xdg_Popup_Event, bool {
+    if header.opcode == cast(u16) Xdg_Popup_Event_Kind.CONFIGURE {
+        return Xdg_Popup_Event.{ kind = .CONFIGURE, configure = decode_xdg_popup_configure_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Popup_Event_Kind.POPUP_DONE {
+        return Xdg_Popup_Event.{ kind = .POPUP_DONE, popup_done = decode_xdg_popup_popup_done_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Popup_Event_Kind.REPOSITIONED {
+        return Xdg_Popup_Event.{ kind = .REPOSITIONED, repositioned = decode_xdg_popup_repositioned_event() }, true;
+    }
+    return Xdg_Popup_Event.{}, false;
+}
+
+
 // remove xdg_popup interface (destructor)
 // This destroys the popup. Explicitly destroying the xdg_popup
 // object will also dismiss the popup, and unmap the surface.

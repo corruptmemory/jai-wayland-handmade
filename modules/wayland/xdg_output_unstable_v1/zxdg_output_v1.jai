@@ -95,6 +95,54 @@ Zxdg_Output_V1_Event :: union kind: Zxdg_Output_V1_Event_Kind {
     .DESCRIPTION ,, description: Zxdg_Output_V1_Description_Event;
 }
 
+decode_zxdg_output_v1_logical_position_event :: () -> Zxdg_Output_V1_Logical_Position_Event {
+    return Zxdg_Output_V1_Logical_Position_Event.{
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_zxdg_output_v1_logical_size_event :: () -> Zxdg_Output_V1_Logical_Size_Event {
+    return Zxdg_Output_V1_Logical_Size_Event.{
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_zxdg_output_v1_done_event :: () -> Zxdg_Output_V1_Done_Event {
+    return Zxdg_Output_V1_Done_Event.{
+
+    };
+}
+
+decode_zxdg_output_v1_name_event :: () -> Zxdg_Output_V1_Name_Event {
+    return Zxdg_Output_V1_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_zxdg_output_v1_description_event :: () -> Zxdg_Output_V1_Description_Event {
+    return Zxdg_Output_V1_Description_Event.{
+        description = read_string()
+    };
+}
+
+decode_zxdg_output_v1_event :: (header: Payload_Header) -> Zxdg_Output_V1_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Output_V1_Event_Kind.LOGICAL_POSITION {
+        return Zxdg_Output_V1_Event.{ kind = .LOGICAL_POSITION, logical_position = decode_zxdg_output_v1_logical_position_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Output_V1_Event_Kind.LOGICAL_SIZE {
+        return Zxdg_Output_V1_Event.{ kind = .LOGICAL_SIZE, logical_size = decode_zxdg_output_v1_logical_size_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Output_V1_Event_Kind.DONE {
+        return Zxdg_Output_V1_Event.{ kind = .DONE, done = decode_zxdg_output_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Output_V1_Event_Kind.NAME {
+        return Zxdg_Output_V1_Event.{ kind = .NAME, name = decode_zxdg_output_v1_name_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Output_V1_Event_Kind.DESCRIPTION {
+        return Zxdg_Output_V1_Event.{ kind = .DESCRIPTION, description = decode_zxdg_output_v1_description_event() }, true;
+    }
+    return Zxdg_Output_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_output object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output object anymore.

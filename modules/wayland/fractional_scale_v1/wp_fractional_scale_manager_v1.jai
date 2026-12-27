@@ -44,6 +44,12 @@ Wp_Fractional_Scale_Manager_V1_Error :: enum u32 {
     FRACTIONAL_SCALE_EXISTS :: 0;
 }
 
+decode_wp_fractional_scale_manager_v1_event :: (header: Payload_Header) -> Wp_Fractional_Scale_Manager_V1_Event, bool {
+    }
+    return Wp_Fractional_Scale_Manager_V1_Event.{}, false;
+}
+
+
 // unbind the fractional surface scale interface (destructor)
 // Informs the server that the client will not be using this protocol
 // object anymore. This does not affect any other objects,

@@ -57,6 +57,20 @@ Zxdg_Exported_V1_Event :: union kind: Zxdg_Exported_V1_Event_Kind {
     .HANDLE ,, handle: Zxdg_Exported_V1_Handle_Event;
 }
 
+decode_zxdg_exported_v1_handle_event :: () -> Zxdg_Exported_V1_Handle_Event {
+    return Zxdg_Exported_V1_Handle_Event.{
+        handle = read_string()
+    };
+}
+
+decode_zxdg_exported_v1_event :: (header: Payload_Header) -> Zxdg_Exported_V1_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Exported_V1_Event_Kind.HANDLE {
+        return Zxdg_Exported_V1_Event.{ kind = .HANDLE, handle = decode_zxdg_exported_v1_handle_event() }, true;
+    }
+    return Zxdg_Exported_V1_Event.{}, false;
+}
+
+
 // unexport the exported surface (destructor)
 // Revoke the previously exported surface. This invalidates any
 // relationship the importer may have set up using the xdg_imported created

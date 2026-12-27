@@ -407,41 +407,70 @@ generate_request :: (iface: *Interface, req: *Message, opcode: int) -> string {
     return builder_to_string(*sb);
 }
 
-// generate_unmarshal_code :: (iface: *Interface, event: *Message) -> string {
-//     sb: String_Builder;
+generate_unmarshal_code :: (iface: *Interface, event: *Message) -> string {
+    sb: String_Builder;
 
-//     print_to_builder(*sb, "{\n");
-//     print_to_builder(*sb, "    return %_%_Event.{;\n", to_jai_type_name(iface.name), to_jai_type_name(event.name));
-//     offset: u32 = HEADER_SIZE;
-//     for arg: args {
-//         if #complete arg.arg_type == {
-//             case .FIXED;
-//                 #through;
-//             case .INT;
-//                 print_to_builder(*sb, "    read_s32(_buf.data + %, %);\n", offset, arg.name);
-//             case .NEW_ID;
-//                 print_to_builder(*sb, "    write_u32(_buf.data + %, xx %);\n", offset, new_id_arg_name);
-//             case .OBJECT;
-//                 #through;
-//             case .UINT;
-//                 print_to_builder(*sb, "    write_u32(_buf.data + %, %);\n", offset, arg.name);
-//             case .ARRAY;
-//                 #through;
-//             case .STRING;
-//                 log_error("variable sized argument given to fixed sized contructor: %", arg.arg_type);
-//             case .FD;
-//                 print_to_builder(*sb, "    message_queue_fd(*send_builder, cast(s32) %);\n", arg.name);
-//                 continue;
-//         }
-//         offset += 4;
-//     }
+    struct_name := tprint("%_%_Event", to_jai_type_name(iface.name), to_jai_type_name(event.name));
+    func_name := tprint("decode_%",to_lower_copy(struct_name ,, temp));
 
-//     print_to_builder(*sb, "    message_queue(*send_builder, _buf);\n");
-//     if constructor   print_to_builder(*sb, "    return %;\n", new_id_arg_name);
-//     print_to_builder(*sb, "}\n");
+    print_to_builder(*sb, "% :: () -> % {\n", func_name, struct_name);
+    print_to_builder(*sb, "    return %.{\n", struct_name);
+    for event.args {
+        if it_index > 0 print_to_builder(*sb, ",\n");
+        if #complete it.arg_type == {
+            case .FIXED;
+                #through;
+            case .INT;
+                print_to_builder(*sb, "        % = xx read_s32()", it.name);
+            case .NEW_ID;
+                print_to_builder(*sb, "        % = xx read_u32()", it.name);
+            case .OBJECT;
+                #through;
+            case .UINT;
+                print_to_builder(*sb, "        % = xx read_u32()", it.name);
+            case .ARRAY;
+                print_to_builder(*sb, "        % = read_array()", it.name);
+            case .STRING;
+                print_to_builder(*sb, "        % = read_string()", it.name);
+            case .FD;
+                print_to_builder(*sb, "        % = xx read_fd()", it.name);
+                continue;
+        }
+    }
 
-//     return builder_to_string(*sb);
-// }
+    print_to_builder(*sb, "\n    };\n");
+    print_to_builder(*sb, "}\n");
+
+    return builder_to_string(*sb);
+}
+
+generate_unmarshal_event_code :: (iface: *Interface) -> string {
+    sb: String_Builder;
+
+    type_prefix := to_jai_type_name(iface.name);
+    enum_name := tprint("%_Event_Kind", type_prefix);
+    union_name := tprint("%_Event", type_prefix);
+    func_name := tprint("decode_%", to_lower_copy(union_name));
+
+    print_to_builder(*sb, "% :: (header: Payload_Header) -> %, bool {\n", func_name, union_name);
+
+    first := true;
+    for event: iface.events {
+        tag := to_upper_snake(event.name);
+        field := event.name;
+        args_type := tprint("%_%_Event", type_prefix, to_jai_type_name(event.name));
+        sub_func_name := tprint("decode_%", to_lower_copy(args_type));
+        if first {
+            print_to_builder(*sb, "    if header.opcode == cast(u16) %.% {\n", enum_name, tag);
+            first = false;
+        } else print_to_builder(*sb, "    } else if header.opcode == cast(u16) %.% {\n", enum_name, tag);
+        print_to_builder(*sb, "        return %.{ kind = .%, % = %() }, true;\n", union_name, tag, field, sub_func_name);
+    }
+    print_to_builder(*sb, "    }\n");
+    print_to_builder(*sb, "    return %.{}, false;\n", union_name);
+    print_to_builder(*sb, "}\n");
+    return builder_to_string(*sb);
+}
 
 generate_marshal_code :: (args: []Arg, opcode_name: string, new_id_arg_name: string = "") -> string {
     // Analyze: do we have variable-size fields?
@@ -691,6 +720,14 @@ generate_interface_file :: (iface: *Interface, copyright := "") -> string {
         print_to_builder(*sb, "\n%", section);
     }
 
+    // 6. Event decoders
+    for * event: iface.events {
+        decoder := generate_unmarshal_code(iface, event);
+        print_to_builder(*sb, "\n%", decoder);
+    }
+
+    print_to_builder(*sb, "\n%\n", generate_unmarshal_event_code(iface));
+
     // 7. Request functions
     for req, idx: iface.requests {
         section = generate_request(iface, *req, idx);
@@ -839,11 +876,9 @@ generate_module_root :: (protocol_names: [] string) -> string {
     print_to_builder(*sb, "\n#load \"types.jai\";\n");
     print_to_builder(*sb, "#load \"wire.jai\";\n");
     print_to_builder(*sb, "#load \"connection.jai\";\n");
-    print_to_builder(*sb, "#load \"marshal.jai\";\n");
-    print_to_builder(*sb, "#load \"unmarshal.jai\";\n");
     print_to_builder(*sb, "#load \"shm.jai\";\n");
     print_to_builder(*sb, "#load \"registry.jai\";\n");
-    print_to_builder(*sb, "#load \"session.jai\";\n");
+    print_to_builder(*sb, "#load \"globals.jai\";\n");
     print_to_builder(*sb, "#load \"output.jai\";\n");
     print_to_builder(*sb, "#load \"input.jai\";\n");
     print_to_builder(*sb, "#load \"xkb.jai\";\n");

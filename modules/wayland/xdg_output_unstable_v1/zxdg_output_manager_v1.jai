@@ -39,6 +39,12 @@ Zxdg_Output_Manager_V1 :: #type,distinct u32;
 ZXDG_OUTPUT_MANAGER_V1_DESTROY :: 0;
 ZXDG_OUTPUT_MANAGER_V1_GET_XDG_OUTPUT :: 1;
 
+decode_zxdg_output_manager_v1_event :: (header: Payload_Header) -> Zxdg_Output_Manager_V1_Event, bool {
+    }
+    return Zxdg_Output_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_output_manager object (destructor)
 // Using this request a client can tell the server that it is not
 // going to use the xdg_output_manager object anymore.

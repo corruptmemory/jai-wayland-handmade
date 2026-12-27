@@ -45,6 +45,12 @@ Wl_Compositor :: #type,distinct u32;
 WL_COMPOSITOR_CREATE_SURFACE :: 0;
 WL_COMPOSITOR_CREATE_REGION :: 1;
 
+decode_wl_compositor_event :: (header: Payload_Header) -> Wl_Compositor_Event, bool {
+    }
+    return Wl_Compositor_Event.{}, false;
+}
+
+
 // create new surface
 // Ask the compositor to create a new surface.
 wl_compositor_create_surface :: (self: Wl_Compositor, new_id: Wl_Surface = xx allocate_id()) -> Wl_Surface {

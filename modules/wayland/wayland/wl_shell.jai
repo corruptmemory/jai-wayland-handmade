@@ -55,6 +55,12 @@ Wl_Shell_Error :: enum u32 {
     ROLE :: 0;
 }
 
+decode_wl_shell_event :: (header: Payload_Header) -> Wl_Shell_Event, bool {
+    }
+    return Wl_Shell_Event.{}, false;
+}
+
+
 // create a shell surface from a surface
 // Create a shell surface for an existing surface. This gives
 // the wl_surface the role of a shell surface. If the wl_surface

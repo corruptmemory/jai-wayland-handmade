@@ -94,6 +94,42 @@ Wp_Presentation_Feedback_Event :: union kind: Wp_Presentation_Feedback_Event_Kin
     .DISCARDED ,, discarded: Wp_Presentation_Feedback_Discarded_Event;
 }
 
+decode_wp_presentation_feedback_sync_output_event :: () -> Wp_Presentation_Feedback_Sync_Output_Event {
+    return Wp_Presentation_Feedback_Sync_Output_Event.{
+        output = xx read_u32()
+    };
+}
+
+decode_wp_presentation_feedback_presented_event :: () -> Wp_Presentation_Feedback_Presented_Event {
+    return Wp_Presentation_Feedback_Presented_Event.{
+        tv_sec_hi = xx read_u32(),
+        tv_sec_lo = xx read_u32(),
+        tv_nsec = xx read_u32(),
+        refresh = xx read_u32(),
+        seq_hi = xx read_u32(),
+        seq_lo = xx read_u32(),
+        flags = xx read_u32()
+    };
+}
+
+decode_wp_presentation_feedback_discarded_event :: () -> Wp_Presentation_Feedback_Discarded_Event {
+    return Wp_Presentation_Feedback_Discarded_Event.{
+
+    };
+}
+
+decode_wp_presentation_feedback_event :: (header: Payload_Header) -> Wp_Presentation_Feedback_Event, bool {
+    if header.opcode == cast(u16) Wp_Presentation_Feedback_Event_Kind.SYNC_OUTPUT {
+        return Wp_Presentation_Feedback_Event.{ kind = .SYNC_OUTPUT, sync_output = decode_wp_presentation_feedback_sync_output_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Presentation_Feedback_Event_Kind.PRESENTED {
+        return Wp_Presentation_Feedback_Event.{ kind = .PRESENTED, presented = decode_wp_presentation_feedback_presented_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Presentation_Feedback_Event_Kind.DISCARDED {
+        return Wp_Presentation_Feedback_Event.{ kind = .DISCARDED, discarded = decode_wp_presentation_feedback_discarded_event() }, true;
+    }
+    return Wp_Presentation_Feedback_Event.{}, false;
+}
+
+
 WP_PRESENTATION_FEEDBACK_INTERFACE :: Interface_Descriptor.{
     name = "wp_presentation_feedback",
     version = 2,

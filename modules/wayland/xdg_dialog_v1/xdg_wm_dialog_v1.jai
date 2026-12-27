@@ -54,6 +54,12 @@ Xdg_Wm_Dialog_V1_Error :: enum u32 {
     ALREADY_USED :: 0;
 }
 
+decode_xdg_wm_dialog_v1_event :: (header: Payload_Header) -> Xdg_Wm_Dialog_V1_Event, bool {
+    }
+    return Xdg_Wm_Dialog_V1_Event.{}, false;
+}
+
+
 // destroy the dialog manager object (destructor)
 // Destroys the xdg_wm_dialog_v1 object. This does not affect
 // the xdg_dialog_v1 objects generated through it.

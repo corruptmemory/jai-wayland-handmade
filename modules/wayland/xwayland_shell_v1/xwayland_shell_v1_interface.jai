@@ -58,6 +58,12 @@ Xwayland_Shell_V1_Error :: enum u32 {
     ROLE :: 0;
 }
 
+decode_xwayland_shell_v1_event :: (header: Payload_Header) -> Xwayland_Shell_V1_Event, bool {
+    }
+    return Xwayland_Shell_V1_Event.{}, false;
+}
+
+
 // destroy the Xwayland shell object (destructor)
 // Destroy the xwayland_shell_v1 object.
 //

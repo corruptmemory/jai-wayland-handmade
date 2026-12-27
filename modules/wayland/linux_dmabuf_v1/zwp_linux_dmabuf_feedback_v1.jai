@@ -130,6 +130,69 @@ Zwp_Linux_Dmabuf_Feedback_V1_Event :: union kind: Zwp_Linux_Dmabuf_Feedback_V1_E
     .TRANCHE_FLAGS ,, tranche_flags: Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Event;
 }
 
+decode_zwp_linux_dmabuf_feedback_v1_done_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Done_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Done_Event.{
+
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_format_table_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Format_Table_Event.{
+        fd = xx read_fd(),
+        size = xx read_u32()
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_main_device_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Main_Device_Event.{
+        device = read_array()
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_tranche_done_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Done_Event.{
+
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_tranche_target_device_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Target_Device_Event.{
+        device = read_array()
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_tranche_formats_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Formats_Event.{
+        indices = read_array()
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_tranche_flags_event :: () -> Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Event {
+    return Zwp_Linux_Dmabuf_Feedback_V1_Tranche_Flags_Event.{
+        flags = xx read_u32()
+    };
+}
+
+decode_zwp_linux_dmabuf_feedback_v1_event :: (header: Payload_Header) -> Zwp_Linux_Dmabuf_Feedback_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.DONE {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .DONE, done = decode_zwp_linux_dmabuf_feedback_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.FORMAT_TABLE {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .FORMAT_TABLE, format_table = decode_zwp_linux_dmabuf_feedback_v1_format_table_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.MAIN_DEVICE {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .MAIN_DEVICE, main_device = decode_zwp_linux_dmabuf_feedback_v1_main_device_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.TRANCHE_DONE {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .TRANCHE_DONE, tranche_done = decode_zwp_linux_dmabuf_feedback_v1_tranche_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.TRANCHE_TARGET_DEVICE {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .TRANCHE_TARGET_DEVICE, tranche_target_device = decode_zwp_linux_dmabuf_feedback_v1_tranche_target_device_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.TRANCHE_FORMATS {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .TRANCHE_FORMATS, tranche_formats = decode_zwp_linux_dmabuf_feedback_v1_tranche_formats_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_Feedback_V1_Event_Kind.TRANCHE_FLAGS {
+        return Zwp_Linux_Dmabuf_Feedback_V1_Event.{ kind = .TRANCHE_FLAGS, tranche_flags = decode_zwp_linux_dmabuf_feedback_v1_tranche_flags_event() }, true;
+    }
+    return Zwp_Linux_Dmabuf_Feedback_V1_Event.{}, false;
+}
+
+
 // destroy the feedback object (destructor)
 // Using this request a client can tell the server that it is not going to
 // use the wp_linux_dmabuf_feedback object anymore.

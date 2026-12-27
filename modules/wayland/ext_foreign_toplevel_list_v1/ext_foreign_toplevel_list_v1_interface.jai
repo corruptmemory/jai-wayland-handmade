@@ -82,6 +82,28 @@ Ext_Foreign_Toplevel_List_V1_Event :: union kind: Ext_Foreign_Toplevel_List_V1_E
     .FINISHED ,, finished: Ext_Foreign_Toplevel_List_V1_Finished_Event;
 }
 
+decode_ext_foreign_toplevel_list_v1_toplevel_event :: () -> Ext_Foreign_Toplevel_List_V1_Toplevel_Event {
+    return Ext_Foreign_Toplevel_List_V1_Toplevel_Event.{
+        toplevel = xx read_u32()
+    };
+}
+
+decode_ext_foreign_toplevel_list_v1_finished_event :: () -> Ext_Foreign_Toplevel_List_V1_Finished_Event {
+    return Ext_Foreign_Toplevel_List_V1_Finished_Event.{
+
+    };
+}
+
+decode_ext_foreign_toplevel_list_v1_event :: (header: Payload_Header) -> Ext_Foreign_Toplevel_List_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Foreign_Toplevel_List_V1_Event_Kind.TOPLEVEL {
+        return Ext_Foreign_Toplevel_List_V1_Event.{ kind = .TOPLEVEL, toplevel = decode_ext_foreign_toplevel_list_v1_toplevel_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Foreign_Toplevel_List_V1_Event_Kind.FINISHED {
+        return Ext_Foreign_Toplevel_List_V1_Event.{ kind = .FINISHED, finished = decode_ext_foreign_toplevel_list_v1_finished_event() }, true;
+    }
+    return Ext_Foreign_Toplevel_List_V1_Event.{}, false;
+}
+
+
 // stop sending events
 // This request indicates that the client no longer wishes to receive
 // events for new toplevels.

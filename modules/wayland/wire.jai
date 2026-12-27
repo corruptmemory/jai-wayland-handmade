@@ -69,6 +69,25 @@ unpack_header :: inline (loc := #caller_location) -> Payload_Header {
     };
 }
 
+peek_unpack_header :: inline (loc := #caller_location) -> Payload_Header, u32 {
+    pos := recv_buffer.in_read;
+    object_id := read_u32(loc);
+    word2 := read_u32(loc);
+    opcode := cast(u16)(word2 & 0xFFFF);
+    size := word2 >> 16;
+    return {
+        object_id = object_id;
+        opcode    = opcode;
+        size      = size;
+    }, pos;
+}
+
+set_recv_buffer_pos :: (pos: u32, loc := #caller_location) {
+    assert(pos <= in_used, "In set_recv_buffer_pos attempted read past end of recv_buffer.in_used at %\n", tprint_loc(loc));
+    recv_buffer.in_read = pos;
+}
+
+
 // Round up to next 4-byte boundary.
 align4 :: inline (n: u32) -> u32 {
     return (n + 3) & ~cast(u32)3;

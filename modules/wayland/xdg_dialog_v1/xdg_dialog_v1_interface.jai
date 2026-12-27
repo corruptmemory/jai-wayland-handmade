@@ -48,6 +48,12 @@ XDG_DIALOG_V1_DESTROY :: 0;
 XDG_DIALOG_V1_SET_MODAL :: 1;
 XDG_DIALOG_V1_UNSET_MODAL :: 2;
 
+decode_xdg_dialog_v1_event :: (header: Payload_Header) -> Xdg_Dialog_V1_Event, bool {
+    }
+    return Xdg_Dialog_V1_Event.{}, false;
+}
+
+
 // destroy the dialog object (destructor)
 // Destroys the xdg_dialog_v1 object. If this object is destroyed
 // before the related xdg_toplevel, the compositor should unapply its

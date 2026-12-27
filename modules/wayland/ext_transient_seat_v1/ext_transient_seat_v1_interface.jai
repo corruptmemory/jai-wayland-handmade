@@ -62,6 +62,28 @@ Ext_Transient_Seat_V1_Event :: union kind: Ext_Transient_Seat_V1_Event_Kind {
     .DENIED ,, denied: Ext_Transient_Seat_V1_Denied_Event;
 }
 
+decode_ext_transient_seat_v1_ready_event :: () -> Ext_Transient_Seat_V1_Ready_Event {
+    return Ext_Transient_Seat_V1_Ready_Event.{
+        global_name = xx read_u32()
+    };
+}
+
+decode_ext_transient_seat_v1_denied_event :: () -> Ext_Transient_Seat_V1_Denied_Event {
+    return Ext_Transient_Seat_V1_Denied_Event.{
+
+    };
+}
+
+decode_ext_transient_seat_v1_event :: (header: Payload_Header) -> Ext_Transient_Seat_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Transient_Seat_V1_Event_Kind.READY {
+        return Ext_Transient_Seat_V1_Event.{ kind = .READY, ready = decode_ext_transient_seat_v1_ready_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Transient_Seat_V1_Event_Kind.DENIED {
+        return Ext_Transient_Seat_V1_Event.{ kind = .DENIED, denied = decode_ext_transient_seat_v1_denied_event() }, true;
+    }
+    return Ext_Transient_Seat_V1_Event.{}, false;
+}
+
+
 // destroy transient seat (destructor)
 // When the transient seat object is destroyed by the client, the
 // associated seat created by the compositor is also destroyed.

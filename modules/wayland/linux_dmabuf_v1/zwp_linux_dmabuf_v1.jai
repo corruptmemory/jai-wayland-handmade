@@ -128,6 +128,30 @@ Zwp_Linux_Dmabuf_V1_Event :: union kind: Zwp_Linux_Dmabuf_V1_Event_Kind {
     .MODIFIER ,, modifier: Zwp_Linux_Dmabuf_V1_Modifier_Event;
 }
 
+decode_zwp_linux_dmabuf_v1_format_event :: () -> Zwp_Linux_Dmabuf_V1_Format_Event {
+    return Zwp_Linux_Dmabuf_V1_Format_Event.{
+        format = xx read_u32()
+    };
+}
+
+decode_zwp_linux_dmabuf_v1_modifier_event :: () -> Zwp_Linux_Dmabuf_V1_Modifier_Event {
+    return Zwp_Linux_Dmabuf_V1_Modifier_Event.{
+        format = xx read_u32(),
+        modifier_hi = xx read_u32(),
+        modifier_lo = xx read_u32()
+    };
+}
+
+decode_zwp_linux_dmabuf_v1_event :: (header: Payload_Header) -> Zwp_Linux_Dmabuf_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Linux_Dmabuf_V1_Event_Kind.FORMAT {
+        return Zwp_Linux_Dmabuf_V1_Event.{ kind = .FORMAT, format = decode_zwp_linux_dmabuf_v1_format_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Dmabuf_V1_Event_Kind.MODIFIER {
+        return Zwp_Linux_Dmabuf_V1_Event.{ kind = .MODIFIER, modifier = decode_zwp_linux_dmabuf_v1_modifier_event() }, true;
+    }
+    return Zwp_Linux_Dmabuf_V1_Event.{}, false;
+}
+
+
 // unbind the factory (destructor)
 // Objects created through this interface, especially wl_buffers, will
 // remain valid.

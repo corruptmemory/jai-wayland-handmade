@@ -289,6 +289,173 @@ Zwp_Tablet_Tool_V2_Event :: union kind: Zwp_Tablet_Tool_V2_Event_Kind {
     .FRAME ,, frame: Zwp_Tablet_Tool_V2_Frame_Event;
 }
 
+decode_zwp_tablet_tool_v2_type_event :: () -> Zwp_Tablet_Tool_V2_Type_Event {
+    return Zwp_Tablet_Tool_V2_Type_Event.{
+        tool_type = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_hardware_serial_event :: () -> Zwp_Tablet_Tool_V2_Hardware_Serial_Event {
+    return Zwp_Tablet_Tool_V2_Hardware_Serial_Event.{
+        hardware_serial_hi = xx read_u32(),
+        hardware_serial_lo = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_hardware_id_wacom_event :: () -> Zwp_Tablet_Tool_V2_Hardware_Id_Wacom_Event {
+    return Zwp_Tablet_Tool_V2_Hardware_Id_Wacom_Event.{
+        hardware_id_hi = xx read_u32(),
+        hardware_id_lo = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_capability_event :: () -> Zwp_Tablet_Tool_V2_Capability_Event {
+    return Zwp_Tablet_Tool_V2_Capability_Event.{
+        capability = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_done_event :: () -> Zwp_Tablet_Tool_V2_Done_Event {
+    return Zwp_Tablet_Tool_V2_Done_Event.{
+
+    };
+}
+
+decode_zwp_tablet_tool_v2_removed_event :: () -> Zwp_Tablet_Tool_V2_Removed_Event {
+    return Zwp_Tablet_Tool_V2_Removed_Event.{
+
+    };
+}
+
+decode_zwp_tablet_tool_v2_proximity_in_event :: () -> Zwp_Tablet_Tool_V2_Proximity_In_Event {
+    return Zwp_Tablet_Tool_V2_Proximity_In_Event.{
+        serial = xx read_u32(),
+        tablet = xx read_u32(),
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_proximity_out_event :: () -> Zwp_Tablet_Tool_V2_Proximity_Out_Event {
+    return Zwp_Tablet_Tool_V2_Proximity_Out_Event.{
+
+    };
+}
+
+decode_zwp_tablet_tool_v2_down_event :: () -> Zwp_Tablet_Tool_V2_Down_Event {
+    return Zwp_Tablet_Tool_V2_Down_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_up_event :: () -> Zwp_Tablet_Tool_V2_Up_Event {
+    return Zwp_Tablet_Tool_V2_Up_Event.{
+
+    };
+}
+
+decode_zwp_tablet_tool_v2_motion_event :: () -> Zwp_Tablet_Tool_V2_Motion_Event {
+    return Zwp_Tablet_Tool_V2_Motion_Event.{
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_pressure_event :: () -> Zwp_Tablet_Tool_V2_Pressure_Event {
+    return Zwp_Tablet_Tool_V2_Pressure_Event.{
+        pressure = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_distance_event :: () -> Zwp_Tablet_Tool_V2_Distance_Event {
+    return Zwp_Tablet_Tool_V2_Distance_Event.{
+        distance = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_tilt_event :: () -> Zwp_Tablet_Tool_V2_Tilt_Event {
+    return Zwp_Tablet_Tool_V2_Tilt_Event.{
+        tilt_x = xx read_s32(),
+        tilt_y = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_rotation_event :: () -> Zwp_Tablet_Tool_V2_Rotation_Event {
+    return Zwp_Tablet_Tool_V2_Rotation_Event.{
+        degrees = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_slider_event :: () -> Zwp_Tablet_Tool_V2_Slider_Event {
+    return Zwp_Tablet_Tool_V2_Slider_Event.{
+        position = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_wheel_event :: () -> Zwp_Tablet_Tool_V2_Wheel_Event {
+    return Zwp_Tablet_Tool_V2_Wheel_Event.{
+        degrees = xx read_s32(),
+        clicks = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_button_event :: () -> Zwp_Tablet_Tool_V2_Button_Event {
+    return Zwp_Tablet_Tool_V2_Button_Event.{
+        serial = xx read_u32(),
+        button = xx read_u32(),
+        state = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_frame_event :: () -> Zwp_Tablet_Tool_V2_Frame_Event {
+    return Zwp_Tablet_Tool_V2_Frame_Event.{
+        time = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_tool_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Tool_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.TYPE {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .TYPE, type = decode_zwp_tablet_tool_v2_type_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.HARDWARE_SERIAL {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .HARDWARE_SERIAL, hardware_serial = decode_zwp_tablet_tool_v2_hardware_serial_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.HARDWARE_ID_WACOM {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .HARDWARE_ID_WACOM, hardware_id_wacom = decode_zwp_tablet_tool_v2_hardware_id_wacom_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.CAPABILITY {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .CAPABILITY, capability = decode_zwp_tablet_tool_v2_capability_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.DONE {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .DONE, done = decode_zwp_tablet_tool_v2_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.REMOVED {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .REMOVED, removed = decode_zwp_tablet_tool_v2_removed_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.PROXIMITY_IN {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .PROXIMITY_IN, proximity_in = decode_zwp_tablet_tool_v2_proximity_in_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.PROXIMITY_OUT {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .PROXIMITY_OUT, proximity_out = decode_zwp_tablet_tool_v2_proximity_out_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.DOWN {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .DOWN, down = decode_zwp_tablet_tool_v2_down_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.UP {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .UP, up = decode_zwp_tablet_tool_v2_up_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.MOTION {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .MOTION, motion = decode_zwp_tablet_tool_v2_motion_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.PRESSURE {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .PRESSURE, pressure = decode_zwp_tablet_tool_v2_pressure_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.DISTANCE {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .DISTANCE, distance = decode_zwp_tablet_tool_v2_distance_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.TILT {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .TILT, tilt = decode_zwp_tablet_tool_v2_tilt_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.ROTATION {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .ROTATION, rotation = decode_zwp_tablet_tool_v2_rotation_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.SLIDER {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .SLIDER, slider = decode_zwp_tablet_tool_v2_slider_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.WHEEL {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .WHEEL, wheel = decode_zwp_tablet_tool_v2_wheel_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.BUTTON {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .BUTTON, button = decode_zwp_tablet_tool_v2_button_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Tool_V2_Event_Kind.FRAME {
+        return Zwp_Tablet_Tool_V2_Event.{ kind = .FRAME, frame = decode_zwp_tablet_tool_v2_frame_event() }, true;
+    }
+    return Zwp_Tablet_Tool_V2_Event.{}, false;
+}
+
+
 // set the tablet tool's surface
 // Sets the surface of the cursor used for this tool on the given
 // tablet. This request only takes effect if the tool is in proximity

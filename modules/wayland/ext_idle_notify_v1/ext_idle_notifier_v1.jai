@@ -44,6 +44,12 @@ EXT_IDLE_NOTIFIER_V1_DESTROY :: 0;
 EXT_IDLE_NOTIFIER_V1_GET_IDLE_NOTIFICATION :: 1;
 EXT_IDLE_NOTIFIER_V1_GET_INPUT_IDLE_NOTIFICATION :: 2;
 
+decode_ext_idle_notifier_v1_event :: (header: Payload_Header) -> Ext_Idle_Notifier_V1_Event, bool {
+    }
+    return Ext_Idle_Notifier_V1_Event.{}, false;
+}
+
+
 // destroy the manager (destructor)
 // Destroy the manager object. All objects created via this interface
 // remain valid.

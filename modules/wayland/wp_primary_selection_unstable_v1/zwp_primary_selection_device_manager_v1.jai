@@ -43,6 +43,12 @@ ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_CREATE_SOURCE :: 0;
 ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_GET_DEVICE :: 1;
 ZWP_PRIMARY_SELECTION_DEVICE_MANAGER_V1_DESTROY :: 2;
 
+decode_zwp_primary_selection_device_manager_v1_event :: (header: Payload_Header) -> Zwp_Primary_Selection_Device_Manager_V1_Event, bool {
+    }
+    return Zwp_Primary_Selection_Device_Manager_V1_Event.{}, false;
+}
+
+
 // create a new primary selection source
 // Create a new primary selection source.
 zwp_primary_selection_device_manager_v1_create_source :: (self: Zwp_Primary_Selection_Device_Manager_V1, new_id: Zwp_Primary_Selection_Source_V1 = xx allocate_id()) -> Zwp_Primary_Selection_Source_V1 {

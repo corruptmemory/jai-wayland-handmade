@@ -96,6 +96,20 @@ Zxdg_Surface_V6_Event :: union kind: Zxdg_Surface_V6_Event_Kind {
     .CONFIGURE ,, configure: Zxdg_Surface_V6_Configure_Event;
 }
 
+decode_zxdg_surface_v6_configure_event :: () -> Zxdg_Surface_V6_Configure_Event {
+    return Zxdg_Surface_V6_Configure_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_zxdg_surface_v6_event :: (header: Payload_Header) -> Zxdg_Surface_V6_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Surface_V6_Event_Kind.CONFIGURE {
+        return Zxdg_Surface_V6_Event.{ kind = .CONFIGURE, configure = decode_zxdg_surface_v6_configure_event() }, true;
+    }
+    return Zxdg_Surface_V6_Event.{}, false;
+}
+
+
 // destroy the xdg_surface (destructor)
 // Destroy the xdg_surface object. An xdg_surface must only be destroyed
 // after its role object has been destroyed. If the role object still

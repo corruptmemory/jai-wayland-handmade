@@ -107,6 +107,28 @@ Zwp_Linux_Buffer_Params_V1_Event :: union kind: Zwp_Linux_Buffer_Params_V1_Event
     .FAILED ,, failed: Zwp_Linux_Buffer_Params_V1_Failed_Event;
 }
 
+decode_zwp_linux_buffer_params_v1_created_event :: () -> Zwp_Linux_Buffer_Params_V1_Created_Event {
+    return Zwp_Linux_Buffer_Params_V1_Created_Event.{
+        buffer = xx read_u32()
+    };
+}
+
+decode_zwp_linux_buffer_params_v1_failed_event :: () -> Zwp_Linux_Buffer_Params_V1_Failed_Event {
+    return Zwp_Linux_Buffer_Params_V1_Failed_Event.{
+
+    };
+}
+
+decode_zwp_linux_buffer_params_v1_event :: (header: Payload_Header) -> Zwp_Linux_Buffer_Params_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Linux_Buffer_Params_V1_Event_Kind.CREATED {
+        return Zwp_Linux_Buffer_Params_V1_Event.{ kind = .CREATED, created = decode_zwp_linux_buffer_params_v1_created_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Buffer_Params_V1_Event_Kind.FAILED {
+        return Zwp_Linux_Buffer_Params_V1_Event.{ kind = .FAILED, failed = decode_zwp_linux_buffer_params_v1_failed_event() }, true;
+    }
+    return Zwp_Linux_Buffer_Params_V1_Event.{}, false;
+}
+
+
 // delete this object, used or not (destructor)
 // Cleans up the temporary data sent to the server for dmabuf-based
 // wl_buffer creation.

@@ -41,6 +41,12 @@ Zwp_Relative_Pointer_Manager_V1 :: #type,distinct u32;
 ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY :: 0;
 ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER :: 1;
 
+decode_zwp_relative_pointer_manager_v1_event :: (header: Payload_Header) -> Zwp_Relative_Pointer_Manager_V1_Event, bool {
+    }
+    return Zwp_Relative_Pointer_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the relative pointer manager object (destructor)
 // Used by the client to notify the server that it will no longer use this
 // relative pointer manager object.

@@ -174,6 +174,118 @@ Wp_Image_Description_Info_V1_Event :: union kind: Wp_Image_Description_Info_V1_E
     .TARGET_MAX_FALL ,, target_max_fall: Wp_Image_Description_Info_V1_Target_Max_Fall_Event;
 }
 
+decode_wp_image_description_info_v1_done_event :: () -> Wp_Image_Description_Info_V1_Done_Event {
+    return Wp_Image_Description_Info_V1_Done_Event.{
+
+    };
+}
+
+decode_wp_image_description_info_v1_icc_file_event :: () -> Wp_Image_Description_Info_V1_Icc_File_Event {
+    return Wp_Image_Description_Info_V1_Icc_File_Event.{
+        icc = xx read_fd(),
+        icc_size = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_primaries_event :: () -> Wp_Image_Description_Info_V1_Primaries_Event {
+    return Wp_Image_Description_Info_V1_Primaries_Event.{
+        r_x = xx read_s32(),
+        r_y = xx read_s32(),
+        g_x = xx read_s32(),
+        g_y = xx read_s32(),
+        b_x = xx read_s32(),
+        b_y = xx read_s32(),
+        w_x = xx read_s32(),
+        w_y = xx read_s32()
+    };
+}
+
+decode_wp_image_description_info_v1_primaries_named_event :: () -> Wp_Image_Description_Info_V1_Primaries_Named_Event {
+    return Wp_Image_Description_Info_V1_Primaries_Named_Event.{
+        primaries = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_tf_power_event :: () -> Wp_Image_Description_Info_V1_Tf_Power_Event {
+    return Wp_Image_Description_Info_V1_Tf_Power_Event.{
+        eexp = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_tf_named_event :: () -> Wp_Image_Description_Info_V1_Tf_Named_Event {
+    return Wp_Image_Description_Info_V1_Tf_Named_Event.{
+        tf = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_luminances_event :: () -> Wp_Image_Description_Info_V1_Luminances_Event {
+    return Wp_Image_Description_Info_V1_Luminances_Event.{
+        min_lum = xx read_u32(),
+        max_lum = xx read_u32(),
+        reference_lum = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_target_primaries_event :: () -> Wp_Image_Description_Info_V1_Target_Primaries_Event {
+    return Wp_Image_Description_Info_V1_Target_Primaries_Event.{
+        r_x = xx read_s32(),
+        r_y = xx read_s32(),
+        g_x = xx read_s32(),
+        g_y = xx read_s32(),
+        b_x = xx read_s32(),
+        b_y = xx read_s32(),
+        w_x = xx read_s32(),
+        w_y = xx read_s32()
+    };
+}
+
+decode_wp_image_description_info_v1_target_luminance_event :: () -> Wp_Image_Description_Info_V1_Target_Luminance_Event {
+    return Wp_Image_Description_Info_V1_Target_Luminance_Event.{
+        min_lum = xx read_u32(),
+        max_lum = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_target_max_cll_event :: () -> Wp_Image_Description_Info_V1_Target_Max_Cll_Event {
+    return Wp_Image_Description_Info_V1_Target_Max_Cll_Event.{
+        max_cll = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_target_max_fall_event :: () -> Wp_Image_Description_Info_V1_Target_Max_Fall_Event {
+    return Wp_Image_Description_Info_V1_Target_Max_Fall_Event.{
+        max_fall = xx read_u32()
+    };
+}
+
+decode_wp_image_description_info_v1_event :: (header: Payload_Header) -> Wp_Image_Description_Info_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.DONE {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .DONE, done = decode_wp_image_description_info_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.ICC_FILE {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .ICC_FILE, icc_file = decode_wp_image_description_info_v1_icc_file_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.PRIMARIES {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .PRIMARIES, primaries = decode_wp_image_description_info_v1_primaries_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.PRIMARIES_NAMED {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .PRIMARIES_NAMED, primaries_named = decode_wp_image_description_info_v1_primaries_named_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TF_POWER {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TF_POWER, tf_power = decode_wp_image_description_info_v1_tf_power_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TF_NAMED {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TF_NAMED, tf_named = decode_wp_image_description_info_v1_tf_named_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.LUMINANCES {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .LUMINANCES, luminances = decode_wp_image_description_info_v1_luminances_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TARGET_PRIMARIES {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TARGET_PRIMARIES, target_primaries = decode_wp_image_description_info_v1_target_primaries_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TARGET_LUMINANCE {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TARGET_LUMINANCE, target_luminance = decode_wp_image_description_info_v1_target_luminance_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TARGET_MAX_CLL {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TARGET_MAX_CLL, target_max_cll = decode_wp_image_description_info_v1_target_max_cll_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Image_Description_Info_V1_Event_Kind.TARGET_MAX_FALL {
+        return Wp_Image_Description_Info_V1_Event.{ kind = .TARGET_MAX_FALL, target_max_fall = decode_wp_image_description_info_v1_target_max_fall_event() }, true;
+    }
+    return Wp_Image_Description_Info_V1_Event.{}, false;
+}
+
+
 WP_IMAGE_DESCRIPTION_INFO_V1_INTERFACE :: Interface_Descriptor.{
     name = "wp_image_description_info_v1",
     version = 2,

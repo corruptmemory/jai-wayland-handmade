@@ -126,6 +126,70 @@ Zwp_Tablet_Pad_Group_V2_Event :: union kind: Zwp_Tablet_Pad_Group_V2_Event_Kind 
     .DIAL ,, dial: Zwp_Tablet_Pad_Group_V2_Dial_Event;
 }
 
+decode_zwp_tablet_pad_group_v2_buttons_event :: () -> Zwp_Tablet_Pad_Group_V2_Buttons_Event {
+    return Zwp_Tablet_Pad_Group_V2_Buttons_Event.{
+        buttons = read_array()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_ring_event :: () -> Zwp_Tablet_Pad_Group_V2_Ring_Event {
+    return Zwp_Tablet_Pad_Group_V2_Ring_Event.{
+        ring = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_strip_event :: () -> Zwp_Tablet_Pad_Group_V2_Strip_Event {
+    return Zwp_Tablet_Pad_Group_V2_Strip_Event.{
+        strip = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_modes_event :: () -> Zwp_Tablet_Pad_Group_V2_Modes_Event {
+    return Zwp_Tablet_Pad_Group_V2_Modes_Event.{
+        modes = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_done_event :: () -> Zwp_Tablet_Pad_Group_V2_Done_Event {
+    return Zwp_Tablet_Pad_Group_V2_Done_Event.{
+
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_mode_switch_event :: () -> Zwp_Tablet_Pad_Group_V2_Mode_Switch_Event {
+    return Zwp_Tablet_Pad_Group_V2_Mode_Switch_Event.{
+        time = xx read_u32(),
+        serial = xx read_u32(),
+        mode = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_dial_event :: () -> Zwp_Tablet_Pad_Group_V2_Dial_Event {
+    return Zwp_Tablet_Pad_Group_V2_Dial_Event.{
+        dial = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_group_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Pad_Group_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.BUTTONS {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .BUTTONS, buttons = decode_zwp_tablet_pad_group_v2_buttons_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.RING {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .RING, ring = decode_zwp_tablet_pad_group_v2_ring_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.STRIP {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .STRIP, strip = decode_zwp_tablet_pad_group_v2_strip_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.MODES {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .MODES, modes = decode_zwp_tablet_pad_group_v2_modes_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.DONE {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .DONE, done = decode_zwp_tablet_pad_group_v2_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.MODE_SWITCH {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .MODE_SWITCH, mode_switch = decode_zwp_tablet_pad_group_v2_mode_switch_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Group_V2_Event_Kind.DIAL {
+        return Zwp_Tablet_Pad_Group_V2_Event.{ kind = .DIAL, dial = decode_zwp_tablet_pad_group_v2_dial_event() }, true;
+    }
+    return Zwp_Tablet_Pad_Group_V2_Event.{}, false;
+}
+
+
 // destroy the pad object (destructor)
 // Destroy the zwp_tablet_pad_group_v2 object. Objects created from this object
 // are unaffected and should be destroyed separately.

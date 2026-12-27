@@ -44,6 +44,12 @@ Wl_Fixes :: #type,distinct u32;
 WL_FIXES_DESTROY :: 0;
 WL_FIXES_DESTROY_REGISTRY :: 1;
 
+decode_wl_fixes_event :: (header: Payload_Header) -> Wl_Fixes_Event, bool {
+    }
+    return Wl_Fixes_Event.{}, false;
+}
+
+
 // destroys this object (destructor)
 wl_fixes_destroy :: (self: Wl_Fixes) {
     pack_header(xx self, WL_FIXES_DESTROY, 8);

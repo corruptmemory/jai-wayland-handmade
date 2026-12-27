@@ -64,6 +64,36 @@ Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event :: union kind: Zwp_Fullscreen_Shell_
     .PRESENT_CANCELLED ,, present_cancelled: Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Event;
 }
 
+decode_zwp_fullscreen_shell_mode_feedback_v1_mode_successful_event :: () -> Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Event {
+    return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Successful_Event.{
+
+    };
+}
+
+decode_zwp_fullscreen_shell_mode_feedback_v1_mode_failed_event :: () -> Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Event {
+    return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Mode_Failed_Event.{
+
+    };
+}
+
+decode_zwp_fullscreen_shell_mode_feedback_v1_present_cancelled_event :: () -> Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Event {
+    return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Present_Cancelled_Event.{
+
+    };
+}
+
+decode_zwp_fullscreen_shell_mode_feedback_v1_event :: (header: Payload_Header) -> Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind.MODE_SUCCESSFUL {
+        return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event.{ kind = .MODE_SUCCESSFUL, mode_successful = decode_zwp_fullscreen_shell_mode_feedback_v1_mode_successful_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind.MODE_FAILED {
+        return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event.{ kind = .MODE_FAILED, mode_failed = decode_zwp_fullscreen_shell_mode_feedback_v1_mode_failed_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event_Kind.PRESENT_CANCELLED {
+        return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event.{ kind = .PRESENT_CANCELLED, present_cancelled = decode_zwp_fullscreen_shell_mode_feedback_v1_present_cancelled_event() }, true;
+    }
+    return Zwp_Fullscreen_Shell_Mode_Feedback_V1_Event.{}, false;
+}
+
+
 ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_INTERFACE :: Interface_Descriptor.{
     name = "zwp_fullscreen_shell_mode_feedback_v1",
     version = 1,

@@ -62,6 +62,20 @@ Ext_Data_Control_Offer_V1_Event :: union kind: Ext_Data_Control_Offer_V1_Event_K
     .OFFER ,, offer: Ext_Data_Control_Offer_V1_Offer_Event;
 }
 
+decode_ext_data_control_offer_v1_offer_event :: () -> Ext_Data_Control_Offer_V1_Offer_Event {
+    return Ext_Data_Control_Offer_V1_Offer_Event.{
+        mime_type = read_string()
+    };
+}
+
+decode_ext_data_control_offer_v1_event :: (header: Payload_Header) -> Ext_Data_Control_Offer_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Data_Control_Offer_V1_Event_Kind.OFFER {
+        return Ext_Data_Control_Offer_V1_Event.{ kind = .OFFER, offer = decode_ext_data_control_offer_v1_offer_event() }, true;
+    }
+    return Ext_Data_Control_Offer_V1_Event.{}, false;
+}
+
+
 // request that the data is transferred
 // To transfer the offered data, the client issues this request and
 // indicates the MIME type it wants to receive. The transfer happens

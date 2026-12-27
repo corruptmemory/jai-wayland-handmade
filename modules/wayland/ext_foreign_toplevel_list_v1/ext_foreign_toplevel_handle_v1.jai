@@ -90,6 +90,52 @@ Ext_Foreign_Toplevel_Handle_V1_Event :: union kind: Ext_Foreign_Toplevel_Handle_
     .IDENTIFIER ,, identifier: Ext_Foreign_Toplevel_Handle_V1_Identifier_Event;
 }
 
+decode_ext_foreign_toplevel_handle_v1_closed_event :: () -> Ext_Foreign_Toplevel_Handle_V1_Closed_Event {
+    return Ext_Foreign_Toplevel_Handle_V1_Closed_Event.{
+
+    };
+}
+
+decode_ext_foreign_toplevel_handle_v1_done_event :: () -> Ext_Foreign_Toplevel_Handle_V1_Done_Event {
+    return Ext_Foreign_Toplevel_Handle_V1_Done_Event.{
+
+    };
+}
+
+decode_ext_foreign_toplevel_handle_v1_title_event :: () -> Ext_Foreign_Toplevel_Handle_V1_Title_Event {
+    return Ext_Foreign_Toplevel_Handle_V1_Title_Event.{
+        title = read_string()
+    };
+}
+
+decode_ext_foreign_toplevel_handle_v1_app_id_event :: () -> Ext_Foreign_Toplevel_Handle_V1_App_Id_Event {
+    return Ext_Foreign_Toplevel_Handle_V1_App_Id_Event.{
+        app_id = read_string()
+    };
+}
+
+decode_ext_foreign_toplevel_handle_v1_identifier_event :: () -> Ext_Foreign_Toplevel_Handle_V1_Identifier_Event {
+    return Ext_Foreign_Toplevel_Handle_V1_Identifier_Event.{
+        identifier = read_string()
+    };
+}
+
+decode_ext_foreign_toplevel_handle_v1_event :: (header: Payload_Header) -> Ext_Foreign_Toplevel_Handle_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Foreign_Toplevel_Handle_V1_Event_Kind.CLOSED {
+        return Ext_Foreign_Toplevel_Handle_V1_Event.{ kind = .CLOSED, closed = decode_ext_foreign_toplevel_handle_v1_closed_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Foreign_Toplevel_Handle_V1_Event_Kind.DONE {
+        return Ext_Foreign_Toplevel_Handle_V1_Event.{ kind = .DONE, done = decode_ext_foreign_toplevel_handle_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Foreign_Toplevel_Handle_V1_Event_Kind.TITLE {
+        return Ext_Foreign_Toplevel_Handle_V1_Event.{ kind = .TITLE, title = decode_ext_foreign_toplevel_handle_v1_title_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Foreign_Toplevel_Handle_V1_Event_Kind.APP_ID {
+        return Ext_Foreign_Toplevel_Handle_V1_Event.{ kind = .APP_ID, app_id = decode_ext_foreign_toplevel_handle_v1_app_id_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Foreign_Toplevel_Handle_V1_Event_Kind.IDENTIFIER {
+        return Ext_Foreign_Toplevel_Handle_V1_Event.{ kind = .IDENTIFIER, identifier = decode_ext_foreign_toplevel_handle_v1_identifier_event() }, true;
+    }
+    return Ext_Foreign_Toplevel_Handle_V1_Event.{}, false;
+}
+
+
 // destroy the ext_foreign_toplevel_handle_v1 object (destructor)
 // This request should be used when the client will no longer use the handle
 // or after the closed event has been received to allow destruction of the

@@ -41,6 +41,12 @@ Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1 :: #type,distinct u32;
 EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE :: 0;
 EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 
+decode_ext_foreign_toplevel_image_capture_source_manager_v1_event :: (header: Payload_Header) -> Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1_Event, bool {
+    }
+    return Ext_Foreign_Toplevel_Image_Capture_Source_Manager_V1_Event.{}, false;
+}
+
+
 // create source object for foreign toplevel
 // Creates a source object for a foreign toplevel handle. Images captured
 // from this source will show the same content as the toplevel.

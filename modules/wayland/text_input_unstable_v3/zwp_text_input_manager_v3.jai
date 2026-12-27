@@ -44,6 +44,12 @@ Zwp_Text_Input_Manager_V3 :: #type,distinct u32;
 ZWP_TEXT_INPUT_MANAGER_V3_DESTROY :: 0;
 ZWP_TEXT_INPUT_MANAGER_V3_GET_TEXT_INPUT :: 1;
 
+decode_zwp_text_input_manager_v3_event :: (header: Payload_Header) -> Zwp_Text_Input_Manager_V3_Event, bool {
+    }
+    return Zwp_Text_Input_Manager_V3_Event.{}, false;
+}
+
+
 // Destroy the wp_text_input_manager (destructor)
 // Destroy the wp_text_input_manager object.
 zwp_text_input_manager_v3_destroy :: (self: Zwp_Text_Input_Manager_V3) {

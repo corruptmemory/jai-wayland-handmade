@@ -73,6 +73,12 @@ Xdg_Session_Manager_V1_Reason :: enum u32 {
     SESSION_RESTORE :: 3;
 }
 
+decode_xdg_session_manager_v1_event :: (header: Payload_Header) -> Xdg_Session_Manager_V1_Event, bool {
+    }
+    return Xdg_Session_Manager_V1_Event.{}, false;
+}
+
+
 // Destroy this object (destructor)
 // Destroy the manager object. The existing session objects will be
 // unaffected.

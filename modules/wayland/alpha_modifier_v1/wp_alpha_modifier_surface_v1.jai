@@ -50,6 +50,12 @@ Wp_Alpha_Modifier_Surface_V1_Error :: enum u32 {
     NO_SURFACE :: 0;
 }
 
+decode_wp_alpha_modifier_surface_v1_event :: (header: Payload_Header) -> Wp_Alpha_Modifier_Surface_V1_Event, bool {
+    }
+    return Wp_Alpha_Modifier_Surface_V1_Event.{}, false;
+}
+
+
 // destroy the alpha modifier object (destructor)
 // This destroys the object, and is equivalent to set_multiplier with
 // a value of UINT32_MAX, with the same double-buffered semantics as

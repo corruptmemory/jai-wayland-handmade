@@ -91,6 +91,28 @@ Wl_Seat_Event :: union kind: Wl_Seat_Event_Kind {
     .NAME ,, name: Wl_Seat_Name_Event;
 }
 
+decode_wl_seat_capabilities_event :: () -> Wl_Seat_Capabilities_Event {
+    return Wl_Seat_Capabilities_Event.{
+        capabilities = xx read_u32()
+    };
+}
+
+decode_wl_seat_name_event :: () -> Wl_Seat_Name_Event {
+    return Wl_Seat_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_wl_seat_event :: (header: Payload_Header) -> Wl_Seat_Event, bool {
+    if header.opcode == cast(u16) Wl_Seat_Event_Kind.CAPABILITIES {
+        return Wl_Seat_Event.{ kind = .CAPABILITIES, capabilities = decode_wl_seat_capabilities_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Seat_Event_Kind.NAME {
+        return Wl_Seat_Event.{ kind = .NAME, name = decode_wl_seat_name_event() }, true;
+    }
+    return Wl_Seat_Event.{}, false;
+}
+
+
 // return pointer object
 // The ID provided will be initialized to the wl_pointer interface
 // for this seat.

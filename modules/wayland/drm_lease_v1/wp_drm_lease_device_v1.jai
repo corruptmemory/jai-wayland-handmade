@@ -108,6 +108,44 @@ Wp_Drm_Lease_Device_V1_Event :: union kind: Wp_Drm_Lease_Device_V1_Event_Kind {
     .RELEASED ,, released: Wp_Drm_Lease_Device_V1_Released_Event;
 }
 
+decode_wp_drm_lease_device_v1_drm_fd_event :: () -> Wp_Drm_Lease_Device_V1_Drm_Fd_Event {
+    return Wp_Drm_Lease_Device_V1_Drm_Fd_Event.{
+        fd = xx read_fd()
+    };
+}
+
+decode_wp_drm_lease_device_v1_connector_event :: () -> Wp_Drm_Lease_Device_V1_Connector_Event {
+    return Wp_Drm_Lease_Device_V1_Connector_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_wp_drm_lease_device_v1_done_event :: () -> Wp_Drm_Lease_Device_V1_Done_Event {
+    return Wp_Drm_Lease_Device_V1_Done_Event.{
+
+    };
+}
+
+decode_wp_drm_lease_device_v1_released_event :: () -> Wp_Drm_Lease_Device_V1_Released_Event {
+    return Wp_Drm_Lease_Device_V1_Released_Event.{
+
+    };
+}
+
+decode_wp_drm_lease_device_v1_event :: (header: Payload_Header) -> Wp_Drm_Lease_Device_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Drm_Lease_Device_V1_Event_Kind.DRM_FD {
+        return Wp_Drm_Lease_Device_V1_Event.{ kind = .DRM_FD, drm_fd = decode_wp_drm_lease_device_v1_drm_fd_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Device_V1_Event_Kind.CONNECTOR {
+        return Wp_Drm_Lease_Device_V1_Event.{ kind = .CONNECTOR, connector = decode_wp_drm_lease_device_v1_connector_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Device_V1_Event_Kind.DONE {
+        return Wp_Drm_Lease_Device_V1_Event.{ kind = .DONE, done = decode_wp_drm_lease_device_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Device_V1_Event_Kind.RELEASED {
+        return Wp_Drm_Lease_Device_V1_Event.{ kind = .RELEASED, released = decode_wp_drm_lease_device_v1_released_event() }, true;
+    }
+    return Wp_Drm_Lease_Device_V1_Event.{}, false;
+}
+
+
 // create a lease request object
 // Creates a lease request object.
 //

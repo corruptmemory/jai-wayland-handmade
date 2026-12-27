@@ -39,6 +39,12 @@ Zwp_Xwayland_Keyboard_Grab_Manager_V1 :: #type,distinct u32;
 ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_DESTROY :: 0;
 ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_GRAB_KEYBOARD :: 1;
 
+decode_zwp_xwayland_keyboard_grab_manager_v1_event :: (header: Payload_Header) -> Zwp_Xwayland_Keyboard_Grab_Manager_V1_Event, bool {
+    }
+    return Zwp_Xwayland_Keyboard_Grab_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the keyboard grab manager (destructor)
 // Destroy the keyboard grab manager.
 zwp_xwayland_keyboard_grab_manager_v1_destroy :: (self: Zwp_Xwayland_Keyboard_Grab_Manager_V1) {

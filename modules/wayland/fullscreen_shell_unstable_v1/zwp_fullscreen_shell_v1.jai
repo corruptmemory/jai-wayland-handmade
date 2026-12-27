@@ -145,6 +145,20 @@ Zwp_Fullscreen_Shell_V1_Event :: union kind: Zwp_Fullscreen_Shell_V1_Event_Kind 
     .CAPABILITY ,, capability: Zwp_Fullscreen_Shell_V1_Capability_Event;
 }
 
+decode_zwp_fullscreen_shell_v1_capability_event :: () -> Zwp_Fullscreen_Shell_V1_Capability_Event {
+    return Zwp_Fullscreen_Shell_V1_Capability_Event.{
+        capability = xx read_u32()
+    };
+}
+
+decode_zwp_fullscreen_shell_v1_event :: (header: Payload_Header) -> Zwp_Fullscreen_Shell_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Fullscreen_Shell_V1_Event_Kind.CAPABILITY {
+        return Zwp_Fullscreen_Shell_V1_Event.{ kind = .CAPABILITY, capability = decode_zwp_fullscreen_shell_v1_capability_event() }, true;
+    }
+    return Zwp_Fullscreen_Shell_V1_Event.{}, false;
+}
+
+
 // release the wl_fullscreen_shell interface (destructor)
 // Release the binding from the wl_fullscreen_shell interface.
 //

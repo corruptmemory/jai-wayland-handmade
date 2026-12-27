@@ -48,6 +48,12 @@ Wp_Image_Description_Reference_V1 :: #type,distinct u32;
 // Request opcodes
 WP_IMAGE_DESCRIPTION_REFERENCE_V1_DESTROY :: 0;
 
+decode_wp_image_description_reference_v1_event :: (header: Payload_Header) -> Wp_Image_Description_Reference_V1_Event, bool {
+    }
+    return Wp_Image_Description_Reference_V1_Event.{}, false;
+}
+
+
 // destroy the reference (destructor)
 // Destroy this object. This has no effect on the referenced image
 // description.

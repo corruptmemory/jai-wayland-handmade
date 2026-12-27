@@ -40,6 +40,12 @@ Ext_Output_Image_Capture_Source_Manager_V1 :: #type,distinct u32;
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_CREATE_SOURCE :: 0;
 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_DESTROY :: 1;
 
+decode_ext_output_image_capture_source_manager_v1_event :: (header: Payload_Header) -> Ext_Output_Image_Capture_Source_Manager_V1_Event, bool {
+    }
+    return Ext_Output_Image_Capture_Source_Manager_V1_Event.{}, false;
+}
+
+
 // create source object for output
 // Creates a source object for an output. Images captured from this source
 // will show the same content as the output. Some elements may be omitted,

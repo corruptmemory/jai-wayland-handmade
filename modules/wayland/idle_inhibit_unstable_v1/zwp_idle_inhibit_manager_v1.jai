@@ -50,6 +50,12 @@ Zwp_Idle_Inhibit_Manager_V1 :: #type,distinct u32;
 ZWP_IDLE_INHIBIT_MANAGER_V1_DESTROY :: 0;
 ZWP_IDLE_INHIBIT_MANAGER_V1_CREATE_INHIBITOR :: 1;
 
+decode_zwp_idle_inhibit_manager_v1_event :: (header: Payload_Header) -> Zwp_Idle_Inhibit_Manager_V1_Event, bool {
+    }
+    return Zwp_Idle_Inhibit_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the idle inhibitor object (destructor)
 // Destroy the inhibit manager.
 zwp_idle_inhibit_manager_v1_destroy :: (self: Zwp_Idle_Inhibit_Manager_V1) {

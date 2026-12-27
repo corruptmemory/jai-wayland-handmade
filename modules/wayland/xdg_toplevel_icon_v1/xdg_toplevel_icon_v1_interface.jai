@@ -57,6 +57,12 @@ Xdg_Toplevel_Icon_V1_Error :: enum u32 {
     NO_BUFFER :: 3;
 }
 
+decode_xdg_toplevel_icon_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Icon_V1_Event, bool {
+    }
+    return Xdg_Toplevel_Icon_V1_Event.{}, false;
+}
+
+
 // destroy the icon object (destructor)
 // Destroys the 'xdg_toplevel_icon_v1' object.
 // The icon must still remain set on every toplevel it was assigned to,

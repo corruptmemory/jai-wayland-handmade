@@ -43,6 +43,12 @@ XDG_ACTIVATION_V1_DESTROY :: 0;
 XDG_ACTIVATION_V1_GET_ACTIVATION_TOKEN :: 1;
 XDG_ACTIVATION_V1_ACTIVATE :: 2;
 
+decode_xdg_activation_v1_event :: (header: Payload_Header) -> Xdg_Activation_V1_Event, bool {
+    }
+    return Xdg_Activation_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_activation object (destructor)
 // Notify the compositor that the xdg_activation object will no longer be
 // used.

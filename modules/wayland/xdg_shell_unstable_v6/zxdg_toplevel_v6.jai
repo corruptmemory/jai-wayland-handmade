@@ -116,6 +116,30 @@ Zxdg_Toplevel_V6_Event :: union kind: Zxdg_Toplevel_V6_Event_Kind {
     .CLOSE ,, close: Zxdg_Toplevel_V6_Close_Event;
 }
 
+decode_zxdg_toplevel_v6_configure_event :: () -> Zxdg_Toplevel_V6_Configure_Event {
+    return Zxdg_Toplevel_V6_Configure_Event.{
+        width = xx read_s32(),
+        height = xx read_s32(),
+        states = read_array()
+    };
+}
+
+decode_zxdg_toplevel_v6_close_event :: () -> Zxdg_Toplevel_V6_Close_Event {
+    return Zxdg_Toplevel_V6_Close_Event.{
+
+    };
+}
+
+decode_zxdg_toplevel_v6_event :: (header: Payload_Header) -> Zxdg_Toplevel_V6_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Toplevel_V6_Event_Kind.CONFIGURE {
+        return Zxdg_Toplevel_V6_Event.{ kind = .CONFIGURE, configure = decode_zxdg_toplevel_v6_configure_event() }, true;
+    } else if header.opcode == cast(u16) Zxdg_Toplevel_V6_Event_Kind.CLOSE {
+        return Zxdg_Toplevel_V6_Event.{ kind = .CLOSE, close = decode_zxdg_toplevel_v6_close_event() }, true;
+    }
+    return Zxdg_Toplevel_V6_Event.{}, false;
+}
+
+
 // destroy the xdg_toplevel (destructor)
 // Unmap and destroy the window. The window will be effectively
 // hidden from the user's point of view, and all state like

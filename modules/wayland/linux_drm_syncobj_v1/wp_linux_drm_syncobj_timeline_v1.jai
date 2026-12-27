@@ -42,6 +42,12 @@ Wp_Linux_Drm_Syncobj_Timeline_V1 :: #type,distinct u32;
 // Request opcodes
 WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_DESTROY :: 0;
 
+decode_wp_linux_drm_syncobj_timeline_v1_event :: (header: Payload_Header) -> Wp_Linux_Drm_Syncobj_Timeline_V1_Event, bool {
+    }
+    return Wp_Linux_Drm_Syncobj_Timeline_V1_Event.{}, false;
+}
+
+
 // destroy the timeline (destructor)
 // Destroy the synchronization object timeline. Other objects are not
 // affected by this request, in particular timeline points set by

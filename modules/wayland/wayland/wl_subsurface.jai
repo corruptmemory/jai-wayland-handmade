@@ -103,6 +103,12 @@ Wl_Subsurface_Error :: enum u32 {
     BAD_SURFACE :: 0;
 }
 
+decode_wl_subsurface_event :: (header: Payload_Header) -> Wl_Subsurface_Event, bool {
+    }
+    return Wl_Subsurface_Event.{}, false;
+}
+
+
 // remove sub-surface interface (destructor)
 // The sub-surface interface is removed from the wl_surface object
 // that was turned into a sub-surface with a

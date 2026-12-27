@@ -93,6 +93,43 @@ Zwp_Pointer_Gesture_Swipe_V1_Event :: union kind: Zwp_Pointer_Gesture_Swipe_V1_E
     .END ,, end: Zwp_Pointer_Gesture_Swipe_V1_End_Event;
 }
 
+decode_zwp_pointer_gesture_swipe_v1_begin_event :: () -> Zwp_Pointer_Gesture_Swipe_V1_Begin_Event {
+    return Zwp_Pointer_Gesture_Swipe_V1_Begin_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        surface = xx read_u32(),
+        fingers = xx read_u32()
+    };
+}
+
+decode_zwp_pointer_gesture_swipe_v1_update_event :: () -> Zwp_Pointer_Gesture_Swipe_V1_Update_Event {
+    return Zwp_Pointer_Gesture_Swipe_V1_Update_Event.{
+        time = xx read_u32(),
+        dx = xx read_s32(),
+        dy = xx read_s32()
+    };
+}
+
+decode_zwp_pointer_gesture_swipe_v1_end_event :: () -> Zwp_Pointer_Gesture_Swipe_V1_End_Event {
+    return Zwp_Pointer_Gesture_Swipe_V1_End_Event.{
+        serial = xx read_u32(),
+        time = xx read_u32(),
+        cancelled = xx read_s32()
+    };
+}
+
+decode_zwp_pointer_gesture_swipe_v1_event :: (header: Payload_Header) -> Zwp_Pointer_Gesture_Swipe_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Pointer_Gesture_Swipe_V1_Event_Kind.BEGIN {
+        return Zwp_Pointer_Gesture_Swipe_V1_Event.{ kind = .BEGIN, begin = decode_zwp_pointer_gesture_swipe_v1_begin_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Pointer_Gesture_Swipe_V1_Event_Kind.UPDATE {
+        return Zwp_Pointer_Gesture_Swipe_V1_Event.{ kind = .UPDATE, update = decode_zwp_pointer_gesture_swipe_v1_update_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Pointer_Gesture_Swipe_V1_Event_Kind.END {
+        return Zwp_Pointer_Gesture_Swipe_V1_Event.{ kind = .END, end = decode_zwp_pointer_gesture_swipe_v1_end_event() }, true;
+    }
+    return Zwp_Pointer_Gesture_Swipe_V1_Event.{}, false;
+}
+
+
 // destroy the pointer swipe gesture object (destructor)
 zwp_pointer_gesture_swipe_v1_destroy :: (self: Zwp_Pointer_Gesture_Swipe_V1) {
     pack_header(xx self, ZWP_POINTER_GESTURE_SWIPE_V1_DESTROY, 8);

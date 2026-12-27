@@ -108,6 +108,12 @@ Wp_Image_Description_Creator_Params_V1_Error :: enum u32 {
     INVALID_LUMINANCE :: 5;
 }
 
+decode_wp_image_description_creator_params_v1_event :: (header: Payload_Header) -> Wp_Image_Description_Creator_Params_V1_Event, bool {
+    }
+    return Wp_Image_Description_Creator_Params_V1_Event.{}, false;
+}
+
+
 // Create the image description object using params (destructor)
 // Create an image description object based on the parameters previously
 // set on this object.

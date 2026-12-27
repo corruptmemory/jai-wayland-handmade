@@ -50,6 +50,12 @@ XDG_TOPLEVEL_TAG_MANAGER_V1_DESTROY :: 0;
 XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_TAG :: 1;
 XDG_TOPLEVEL_TAG_MANAGER_V1_SET_TOPLEVEL_DESCRIPTION :: 2;
 
+decode_xdg_toplevel_tag_manager_v1_event :: (header: Payload_Header) -> Xdg_Toplevel_Tag_Manager_V1_Event, bool {
+    }
+    return Xdg_Toplevel_Tag_Manager_V1_Event.{}, false;
+}
+
+
 // destroy toplevel tag object (destructor)
 // Destroy this toplevel tag manager object. This request has no other
 // effects.

@@ -41,6 +41,12 @@ Zxdg_Importer_V2 :: #type,distinct u32;
 ZXDG_IMPORTER_V2_DESTROY :: 0;
 ZXDG_IMPORTER_V2_IMPORT_TOPLEVEL :: 1;
 
+decode_zxdg_importer_v2_event :: (header: Payload_Header) -> Zxdg_Importer_V2_Event, bool {
+    }
+    return Zxdg_Importer_V2_Event.{}, false;
+}
+
+
 // destroy the xdg_importer object (destructor)
 // Notify the compositor that the xdg_importer object will no longer be
 // used.

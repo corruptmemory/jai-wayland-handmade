@@ -55,6 +55,12 @@ Wp_Content_Type_V1_Type :: enum u32 {
     GAME :: 3;
 }
 
+decode_wp_content_type_v1_event :: (header: Payload_Header) -> Wp_Content_Type_V1_Event, bool {
+    }
+    return Wp_Content_Type_V1_Event.{}, false;
+}
+
+
 // destroy the content type object (destructor)
 // Switch back to not specifying the content type of this surface. This is
 // equivalent to setting the content type to none, including double

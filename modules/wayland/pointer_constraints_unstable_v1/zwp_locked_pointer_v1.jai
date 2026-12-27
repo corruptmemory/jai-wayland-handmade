@@ -85,6 +85,28 @@ Zwp_Locked_Pointer_V1_Event :: union kind: Zwp_Locked_Pointer_V1_Event_Kind {
     .UNLOCKED ,, unlocked: Zwp_Locked_Pointer_V1_Unlocked_Event;
 }
 
+decode_zwp_locked_pointer_v1_locked_event :: () -> Zwp_Locked_Pointer_V1_Locked_Event {
+    return Zwp_Locked_Pointer_V1_Locked_Event.{
+
+    };
+}
+
+decode_zwp_locked_pointer_v1_unlocked_event :: () -> Zwp_Locked_Pointer_V1_Unlocked_Event {
+    return Zwp_Locked_Pointer_V1_Unlocked_Event.{
+
+    };
+}
+
+decode_zwp_locked_pointer_v1_event :: (header: Payload_Header) -> Zwp_Locked_Pointer_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Locked_Pointer_V1_Event_Kind.LOCKED {
+        return Zwp_Locked_Pointer_V1_Event.{ kind = .LOCKED, locked = decode_zwp_locked_pointer_v1_locked_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Locked_Pointer_V1_Event_Kind.UNLOCKED {
+        return Zwp_Locked_Pointer_V1_Event.{ kind = .UNLOCKED, unlocked = decode_zwp_locked_pointer_v1_unlocked_event() }, true;
+    }
+    return Zwp_Locked_Pointer_V1_Event.{}, false;
+}
+
+
 // destroy the locked pointer object (destructor)
 // Destroy the locked pointer object. If applicable, the compositor will
 // unlock the pointer.

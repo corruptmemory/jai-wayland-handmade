@@ -78,6 +78,20 @@ Zxdg_Shell_V6_Event :: union kind: Zxdg_Shell_V6_Event_Kind {
     .PING ,, ping: Zxdg_Shell_V6_Ping_Event;
 }
 
+decode_zxdg_shell_v6_ping_event :: () -> Zxdg_Shell_V6_Ping_Event {
+    return Zxdg_Shell_V6_Ping_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_zxdg_shell_v6_event :: (header: Payload_Header) -> Zxdg_Shell_V6_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Shell_V6_Event_Kind.PING {
+        return Zxdg_Shell_V6_Event.{ kind = .PING, ping = decode_zxdg_shell_v6_ping_event() }, true;
+    }
+    return Zxdg_Shell_V6_Event.{}, false;
+}
+
+
 // destroy xdg_shell (destructor)
 // Destroy this xdg_shell object.
 //

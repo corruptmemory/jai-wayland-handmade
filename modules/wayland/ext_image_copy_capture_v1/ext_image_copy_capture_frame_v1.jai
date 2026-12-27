@@ -118,6 +118,57 @@ Ext_Image_Copy_Capture_Frame_V1_Event :: union kind: Ext_Image_Copy_Capture_Fram
     .FAILED ,, failed: Ext_Image_Copy_Capture_Frame_V1_Failed_Event;
 }
 
+decode_ext_image_copy_capture_frame_v1_transform_event :: () -> Ext_Image_Copy_Capture_Frame_V1_Transform_Event {
+    return Ext_Image_Copy_Capture_Frame_V1_Transform_Event.{
+        transform = xx read_u32()
+    };
+}
+
+decode_ext_image_copy_capture_frame_v1_damage_event :: () -> Ext_Image_Copy_Capture_Frame_V1_Damage_Event {
+    return Ext_Image_Copy_Capture_Frame_V1_Damage_Event.{
+        x = xx read_s32(),
+        y = xx read_s32(),
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_ext_image_copy_capture_frame_v1_presentation_time_event :: () -> Ext_Image_Copy_Capture_Frame_V1_Presentation_Time_Event {
+    return Ext_Image_Copy_Capture_Frame_V1_Presentation_Time_Event.{
+        tv_sec_hi = xx read_u32(),
+        tv_sec_lo = xx read_u32(),
+        tv_nsec = xx read_u32()
+    };
+}
+
+decode_ext_image_copy_capture_frame_v1_ready_event :: () -> Ext_Image_Copy_Capture_Frame_V1_Ready_Event {
+    return Ext_Image_Copy_Capture_Frame_V1_Ready_Event.{
+
+    };
+}
+
+decode_ext_image_copy_capture_frame_v1_failed_event :: () -> Ext_Image_Copy_Capture_Frame_V1_Failed_Event {
+    return Ext_Image_Copy_Capture_Frame_V1_Failed_Event.{
+        reason = xx read_u32()
+    };
+}
+
+decode_ext_image_copy_capture_frame_v1_event :: (header: Payload_Header) -> Ext_Image_Copy_Capture_Frame_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Image_Copy_Capture_Frame_V1_Event_Kind.TRANSFORM {
+        return Ext_Image_Copy_Capture_Frame_V1_Event.{ kind = .TRANSFORM, transform = decode_ext_image_copy_capture_frame_v1_transform_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Frame_V1_Event_Kind.DAMAGE {
+        return Ext_Image_Copy_Capture_Frame_V1_Event.{ kind = .DAMAGE, damage = decode_ext_image_copy_capture_frame_v1_damage_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Frame_V1_Event_Kind.PRESENTATION_TIME {
+        return Ext_Image_Copy_Capture_Frame_V1_Event.{ kind = .PRESENTATION_TIME, presentation_time = decode_ext_image_copy_capture_frame_v1_presentation_time_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Frame_V1_Event_Kind.READY {
+        return Ext_Image_Copy_Capture_Frame_V1_Event.{ kind = .READY, ready = decode_ext_image_copy_capture_frame_v1_ready_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Frame_V1_Event_Kind.FAILED {
+        return Ext_Image_Copy_Capture_Frame_V1_Event.{ kind = .FAILED, failed = decode_ext_image_copy_capture_frame_v1_failed_event() }, true;
+    }
+    return Ext_Image_Copy_Capture_Frame_V1_Event.{}, false;
+}
+
+
 // destroy this object (destructor)
 // Destroys the frame. This request can be sent at any time by the
 // client.

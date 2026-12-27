@@ -51,6 +51,12 @@ Ext_Background_Effect_Surface_V1_Error :: enum u32 {
     SURFACE_DESTROYED :: 0;
 }
 
+decode_ext_background_effect_surface_v1_event :: (header: Payload_Header) -> Ext_Background_Effect_Surface_V1_Event, bool {
+    }
+    return Ext_Background_Effect_Surface_V1_Event.{}, false;
+}
+
+
 // release the blur object (destructor)
 // Informs the server that the client will no longer be using this protocol
 // object. The effect regions will be removed on the next commit.

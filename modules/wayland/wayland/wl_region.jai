@@ -47,6 +47,12 @@ WL_REGION_DESTROY :: 0;
 WL_REGION_ADD :: 1;
 WL_REGION_SUBTRACT :: 2;
 
+decode_wl_region_event :: (header: Payload_Header) -> Wl_Region_Event, bool {
+    }
+    return Wl_Region_Event.{}, false;
+}
+
+
 // destroy region (destructor)
 // Destroy the region.  This will invalidate the object ID.
 wl_region_destroy :: (self: Wl_Region) {

@@ -92,6 +92,52 @@ Wp_Drm_Lease_Connector_V1_Event :: union kind: Wp_Drm_Lease_Connector_V1_Event_K
     .WITHDRAWN ,, withdrawn: Wp_Drm_Lease_Connector_V1_Withdrawn_Event;
 }
 
+decode_wp_drm_lease_connector_v1_name_event :: () -> Wp_Drm_Lease_Connector_V1_Name_Event {
+    return Wp_Drm_Lease_Connector_V1_Name_Event.{
+        name = read_string()
+    };
+}
+
+decode_wp_drm_lease_connector_v1_description_event :: () -> Wp_Drm_Lease_Connector_V1_Description_Event {
+    return Wp_Drm_Lease_Connector_V1_Description_Event.{
+        description = read_string()
+    };
+}
+
+decode_wp_drm_lease_connector_v1_connector_id_event :: () -> Wp_Drm_Lease_Connector_V1_Connector_Id_Event {
+    return Wp_Drm_Lease_Connector_V1_Connector_Id_Event.{
+        connector_id = xx read_u32()
+    };
+}
+
+decode_wp_drm_lease_connector_v1_done_event :: () -> Wp_Drm_Lease_Connector_V1_Done_Event {
+    return Wp_Drm_Lease_Connector_V1_Done_Event.{
+
+    };
+}
+
+decode_wp_drm_lease_connector_v1_withdrawn_event :: () -> Wp_Drm_Lease_Connector_V1_Withdrawn_Event {
+    return Wp_Drm_Lease_Connector_V1_Withdrawn_Event.{
+
+    };
+}
+
+decode_wp_drm_lease_connector_v1_event :: (header: Payload_Header) -> Wp_Drm_Lease_Connector_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Drm_Lease_Connector_V1_Event_Kind.NAME {
+        return Wp_Drm_Lease_Connector_V1_Event.{ kind = .NAME, name = decode_wp_drm_lease_connector_v1_name_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Connector_V1_Event_Kind.DESCRIPTION {
+        return Wp_Drm_Lease_Connector_V1_Event.{ kind = .DESCRIPTION, description = decode_wp_drm_lease_connector_v1_description_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Connector_V1_Event_Kind.CONNECTOR_ID {
+        return Wp_Drm_Lease_Connector_V1_Event.{ kind = .CONNECTOR_ID, connector_id = decode_wp_drm_lease_connector_v1_connector_id_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Connector_V1_Event_Kind.DONE {
+        return Wp_Drm_Lease_Connector_V1_Event.{ kind = .DONE, done = decode_wp_drm_lease_connector_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_Connector_V1_Event_Kind.WITHDRAWN {
+        return Wp_Drm_Lease_Connector_V1_Event.{ kind = .WITHDRAWN, withdrawn = decode_wp_drm_lease_connector_v1_withdrawn_event() }, true;
+    }
+    return Wp_Drm_Lease_Connector_V1_Event.{}, false;
+}
+
+
 // destroy connector (destructor)
 // The client may send this request to indicate that it will not use this
 // connector. Clients are encouraged to send this after receiving the

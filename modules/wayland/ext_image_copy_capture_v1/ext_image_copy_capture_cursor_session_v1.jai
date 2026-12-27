@@ -86,6 +86,46 @@ Ext_Image_Copy_Capture_Cursor_Session_V1_Event :: union kind: Ext_Image_Copy_Cap
     .HOTSPOT ,, hotspot: Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event;
 }
 
+decode_ext_image_copy_capture_cursor_session_v1_enter_event :: () -> Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Event {
+    return Ext_Image_Copy_Capture_Cursor_Session_V1_Enter_Event.{
+
+    };
+}
+
+decode_ext_image_copy_capture_cursor_session_v1_leave_event :: () -> Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Event {
+    return Ext_Image_Copy_Capture_Cursor_Session_V1_Leave_Event.{
+
+    };
+}
+
+decode_ext_image_copy_capture_cursor_session_v1_position_event :: () -> Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Event {
+    return Ext_Image_Copy_Capture_Cursor_Session_V1_Position_Event.{
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_ext_image_copy_capture_cursor_session_v1_hotspot_event :: () -> Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event {
+    return Ext_Image_Copy_Capture_Cursor_Session_V1_Hotspot_Event.{
+        x = xx read_s32(),
+        y = xx read_s32()
+    };
+}
+
+decode_ext_image_copy_capture_cursor_session_v1_event :: (header: Payload_Header) -> Ext_Image_Copy_Capture_Cursor_Session_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind.ENTER {
+        return Ext_Image_Copy_Capture_Cursor_Session_V1_Event.{ kind = .ENTER, enter = decode_ext_image_copy_capture_cursor_session_v1_enter_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind.LEAVE {
+        return Ext_Image_Copy_Capture_Cursor_Session_V1_Event.{ kind = .LEAVE, leave = decode_ext_image_copy_capture_cursor_session_v1_leave_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind.POSITION {
+        return Ext_Image_Copy_Capture_Cursor_Session_V1_Event.{ kind = .POSITION, position = decode_ext_image_copy_capture_cursor_session_v1_position_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Cursor_Session_V1_Event_Kind.HOTSPOT {
+        return Ext_Image_Copy_Capture_Cursor_Session_V1_Event.{ kind = .HOTSPOT, hotspot = decode_ext_image_copy_capture_cursor_session_v1_hotspot_event() }, true;
+    }
+    return Ext_Image_Copy_Capture_Cursor_Session_V1_Event.{}, false;
+}
+
+
 // delete this object (destructor)
 // Destroys the session. This request can be sent at any time by the
 // client.

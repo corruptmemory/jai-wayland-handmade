@@ -61,6 +61,28 @@ Zwp_Primary_Selection_Device_V1_Event :: union kind: Zwp_Primary_Selection_Devic
     .SELECTION ,, selection: Zwp_Primary_Selection_Device_V1_Selection_Event;
 }
 
+decode_zwp_primary_selection_device_v1_data_offer_event :: () -> Zwp_Primary_Selection_Device_V1_Data_Offer_Event {
+    return Zwp_Primary_Selection_Device_V1_Data_Offer_Event.{
+        offer = xx read_u32()
+    };
+}
+
+decode_zwp_primary_selection_device_v1_selection_event :: () -> Zwp_Primary_Selection_Device_V1_Selection_Event {
+    return Zwp_Primary_Selection_Device_V1_Selection_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_primary_selection_device_v1_event :: (header: Payload_Header) -> Zwp_Primary_Selection_Device_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Primary_Selection_Device_V1_Event_Kind.DATA_OFFER {
+        return Zwp_Primary_Selection_Device_V1_Event.{ kind = .DATA_OFFER, data_offer = decode_zwp_primary_selection_device_v1_data_offer_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Primary_Selection_Device_V1_Event_Kind.SELECTION {
+        return Zwp_Primary_Selection_Device_V1_Event.{ kind = .SELECTION, selection = decode_zwp_primary_selection_device_v1_selection_event() }, true;
+    }
+    return Zwp_Primary_Selection_Device_V1_Event.{}, false;
+}
+
+
 // set the primary selection
 // Replaces the current selection. The previous owner of the primary
 // selection will receive a wp_primary_selection_source.cancelled event.

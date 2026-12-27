@@ -75,6 +75,12 @@ Wp_Image_Description_Creator_Icc_V1_Error :: enum u32 {
     OUT_OF_FILE :: 4;
 }
 
+decode_wp_image_description_creator_icc_v1_event :: (header: Payload_Header) -> Wp_Image_Description_Creator_Icc_V1_Event, bool {
+    }
+    return Wp_Image_Description_Creator_Icc_V1_Event.{}, false;
+}
+
+
 // Create the image description object from ICC data (destructor)
 // Create an image description object based on the ICC information
 // previously set on this object. A compositor must parse the ICC data in

@@ -42,6 +42,12 @@ ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_KEYBOARD_TIMESTAMPS :: 1;
 ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_POINTER_TIMESTAMPS :: 2;
 ZWP_INPUT_TIMESTAMPS_MANAGER_V1_GET_TOUCH_TIMESTAMPS :: 3;
 
+decode_zwp_input_timestamps_manager_v1_event :: (header: Payload_Header) -> Zwp_Input_Timestamps_Manager_V1_Event, bool {
+    }
+    return Zwp_Input_Timestamps_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the input timestamps manager object (destructor)
 // Informs the server that the client will no longer be using this
 // protocol object. Existing objects created by this object are not

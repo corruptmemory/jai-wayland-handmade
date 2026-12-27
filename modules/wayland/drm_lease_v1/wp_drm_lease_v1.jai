@@ -70,6 +70,28 @@ Wp_Drm_Lease_V1_Event :: union kind: Wp_Drm_Lease_V1_Event_Kind {
     .FINISHED ,, finished: Wp_Drm_Lease_V1_Finished_Event;
 }
 
+decode_wp_drm_lease_v1_lease_fd_event :: () -> Wp_Drm_Lease_V1_Lease_Fd_Event {
+    return Wp_Drm_Lease_V1_Lease_Fd_Event.{
+        leased_fd = xx read_fd()
+    };
+}
+
+decode_wp_drm_lease_v1_finished_event :: () -> Wp_Drm_Lease_V1_Finished_Event {
+    return Wp_Drm_Lease_V1_Finished_Event.{
+
+    };
+}
+
+decode_wp_drm_lease_v1_event :: (header: Payload_Header) -> Wp_Drm_Lease_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Drm_Lease_V1_Event_Kind.LEASE_FD {
+        return Wp_Drm_Lease_V1_Event.{ kind = .LEASE_FD, lease_fd = decode_wp_drm_lease_v1_lease_fd_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Drm_Lease_V1_Event_Kind.FINISHED {
+        return Wp_Drm_Lease_V1_Event.{ kind = .FINISHED, finished = decode_wp_drm_lease_v1_finished_event() }, true;
+    }
+    return Wp_Drm_Lease_V1_Event.{}, false;
+}
+
+
 // destroys the lease object (destructor)
 // The client should send this to indicate that it no longer wishes to use
 // this lease. The compositor should use drmModeRevokeLease on the

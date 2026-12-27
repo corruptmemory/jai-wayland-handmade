@@ -70,6 +70,12 @@ Zwp_Pointer_Constraints_V1_Lifetime :: enum u32 {
     PERSISTENT :: 2;
 }
 
+decode_zwp_pointer_constraints_v1_event :: (header: Payload_Header) -> Zwp_Pointer_Constraints_V1_Event, bool {
+    }
+    return Zwp_Pointer_Constraints_V1_Event.{}, false;
+}
+
+
 // destroy the pointer constraints manager object (destructor)
 // Used by the client to notify the server that it will no longer use this
 // pointer constraints object.

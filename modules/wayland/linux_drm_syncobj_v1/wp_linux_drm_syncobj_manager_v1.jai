@@ -53,6 +53,12 @@ Wp_Linux_Drm_Syncobj_Manager_V1_Error :: enum u32 {
     INVALID_TIMELINE :: 1;
 }
 
+decode_wp_linux_drm_syncobj_manager_v1_event :: (header: Payload_Header) -> Wp_Linux_Drm_Syncobj_Manager_V1_Event, bool {
+    }
+    return Wp_Linux_Drm_Syncobj_Manager_V1_Event.{}, false;
+}
+
+
 // destroy explicit synchronization factory object (destructor)
 // Destroy this explicit synchronization factory object. Other objects
 // shall not be affected by this request.

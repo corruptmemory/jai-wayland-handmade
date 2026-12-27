@@ -81,6 +81,20 @@ Zxdg_Toplevel_Decoration_V1_Event :: union kind: Zxdg_Toplevel_Decoration_V1_Eve
     .CONFIGURE ,, configure: Zxdg_Toplevel_Decoration_V1_Configure_Event;
 }
 
+decode_zxdg_toplevel_decoration_v1_configure_event :: () -> Zxdg_Toplevel_Decoration_V1_Configure_Event {
+    return Zxdg_Toplevel_Decoration_V1_Configure_Event.{
+        mode = xx read_u32()
+    };
+}
+
+decode_zxdg_toplevel_decoration_v1_event :: (header: Payload_Header) -> Zxdg_Toplevel_Decoration_V1_Event, bool {
+    if header.opcode == cast(u16) Zxdg_Toplevel_Decoration_V1_Event_Kind.CONFIGURE {
+        return Zxdg_Toplevel_Decoration_V1_Event.{ kind = .CONFIGURE, configure = decode_zxdg_toplevel_decoration_v1_configure_event() }, true;
+    }
+    return Zxdg_Toplevel_Decoration_V1_Event.{}, false;
+}
+
+
 // destroy the decoration object (destructor)
 // Switch back to a mode without any server-side decorations at the next
 // commit, unless a new xdg_toplevel_decoration is created for the surface

@@ -104,6 +104,12 @@ Wp_Viewport_Error :: enum u32 {
     NO_SURFACE :: 3;
 }
 
+decode_wp_viewport_event :: (header: Payload_Header) -> Wp_Viewport_Event, bool {
+    }
+    return Wp_Viewport_Event.{}, false;
+}
+
+
 // remove scaling and cropping from the surface (destructor)
 // The associated wl_surface's crop and scale state is removed.
 // The change is applied on the next wl_surface.commit.

@@ -50,6 +50,12 @@ WL_SHM_POOL_CREATE_BUFFER :: 0;
 WL_SHM_POOL_DESTROY :: 1;
 WL_SHM_POOL_RESIZE :: 2;
 
+decode_wl_shm_pool_event :: (header: Payload_Header) -> Wl_Shm_Pool_Event, bool {
+    }
+    return Wl_Shm_Pool_Event.{}, false;
+}
+
+
 // create a buffer from the pool
 // Create a wl_buffer object from the pool.
 //

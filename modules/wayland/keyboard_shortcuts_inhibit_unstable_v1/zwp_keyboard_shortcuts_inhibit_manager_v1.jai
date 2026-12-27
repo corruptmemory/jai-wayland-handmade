@@ -44,6 +44,12 @@ Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1_Error :: enum u32 {
     ALREADY_INHIBITED :: 0;
 }
 
+decode_zwp_keyboard_shortcuts_inhibit_manager_v1_event :: (header: Payload_Header) -> Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1_Event, bool {
+    }
+    return Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the keyboard shortcuts inhibitor object (destructor)
 // Destroy the keyboard shortcuts inhibitor manager.
 zwp_keyboard_shortcuts_inhibit_manager_v1_destroy :: (self: Zwp_Keyboard_Shortcuts_Inhibit_Manager_V1) {

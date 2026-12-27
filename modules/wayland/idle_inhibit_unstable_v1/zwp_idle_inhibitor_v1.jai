@@ -49,6 +49,12 @@ Zwp_Idle_Inhibitor_V1 :: #type,distinct u32;
 // Request opcodes
 ZWP_IDLE_INHIBITOR_V1_DESTROY :: 0;
 
+decode_zwp_idle_inhibitor_v1_event :: (header: Payload_Header) -> Zwp_Idle_Inhibitor_V1_Event, bool {
+    }
+    return Zwp_Idle_Inhibitor_V1_Event.{}, false;
+}
+
+
 // destroy the idle inhibitor object (destructor)
 // Remove the inhibitor effect from the associated wl_surface.
 zwp_idle_inhibitor_v1_destroy :: (self: Zwp_Idle_Inhibitor_V1) {

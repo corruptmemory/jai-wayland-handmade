@@ -5,30 +5,37 @@
 #import "Pool";
 #import "POSIX";
 
-WaylandSession :: struct {
-    pool: Pool;
-    conn: Connection;
-    registry: Wl_Registry;
-    compositor: Wl_Compositor;
-    wm_base: Xdg_Wm_Base;
-    globals: [..] Global_Info;
-    // Persistent receive buffer: messages read from the socket but not yet
-    // peeked/consumed survive across `for session()` calls. A fresh local
-    // buffer per call would silently drop any message that was coalesced into
-    // the same socket read as the message a loop body broke on.
-    recv: ReceiveBuffer;
-    // Set true once the socket is closed (wayland_receive <= 0) or the
-    // compositor sends wl_display.error. The drain exits; consumers can check
-    // this after their loop to detect disconnection.
-    connection_lost: bool;
-    // Where a roundtrip drain sends a message that is neither its sync nor one of
-    // its own objects (see route_foreign). Null in a bare session.
-    foreign_handler: Foreign_Message_Handler;
-    // Destroyed objects whose late events can carry fds, oldest first (see
-    // note_zombie).
-    zombies: [MAX_ZOMBIES] Zombie;
-    zombie_count: s32;
-}
+DISPLAY_ID :: 1;
+
+pool: Pool;
+connection: Connection = -1;
+next_id: u32 = DISPLAY_ID + 1;
+display: Wl_Display = DISPLAY_ID;
+registry: Wl_Registry;
+compositor: Wl_Compositor;
+wm_base: Xdg_Wm_Base;
+globals: [..] Global_Info;
+// Persistent receive buffer: messages read from the socket but not yet
+// peeked/consumed survive across `for session()` calls. A fresh local
+// buffer per call would silently drop any message that was coalesced into
+// the same socket read as the message a loop body broke on.
+recv_buffer: Receive_Buffer;
+
+send_buffer: Send_Buffer;
+
+// Set true once the socket is closed (wayland_receive <= 0) or the
+// compositor sends wl_display.error. The drain exits; consumers can check
+// this after their loop to detect disconnection.
+connection_lost: bool;
+// Where a roundtrip drain sends a message that is neither its sync nor one of
+// its own objects (see route_foreign). Null in a bare session.
+foreign_handler: Foreign_Message_Handler;
+// Destroyed objects whose late events can carry fds, oldest first (see
+// note_zombie).
+zombies: [MAX_ZOMBIES] Zombie;
+zombie_count: s32;
+
+windows: [..] Window;
 
 // A zombie is an object the client has destroyed whose events can carry fds.
 // The compositor may have sent it events before reading the destroy, and those
@@ -45,64 +52,44 @@ MAX_ZOMBIES :: 32;
 // fds, so drain_zombie_message closes the fds of its late events. Call right
 // after sending the destroy request. A full table forgets its oldest entry,
 // with a warning.
-note_zombie :: (session: *WaylandSession, id: u32, kind: Zombie_Kind) {
-    if session.zombie_count == MAX_ZOMBIES {
+note_zombie :: (id: u32, kind: Zombie_Kind) {
+    if zombie_count == MAX_ZOMBIES {
         log("Wayland: % destroyed objects await wl_display.delete_id; forgetting the oldest, %, so a late fd sent to it would be stranded",
-            MAX_ZOMBIES, session.zombies[0].id, flags = .WARNING);
+            MAX_ZOMBIES, zombies[0].id, flags = .WARNING);
         retire_zombie(session, 0);
     }
-    session.zombies[session.zombie_count] = .{ id = id, kind = kind };
-    session.zombie_count += 1;
-}
-
-note_zombie :: (id: u32, kind: Zombie_Kind) {
-    note_zombie(context.wayland_session, id, kind);
+    zombies[zombie_count] = .{ id = id, kind = kind };
+    zombie_count += 1;
 }
 
 // Returns the index of object id in session's zombie table, or -1.
-find_zombie :: (session: *WaylandSession, id: u32) -> s32 {
-    for 0..session.zombie_count - 1  if session.zombies[it].id == id  return cast(s32) it;
+find_zombie :: (id: u32) -> s32 {
+    for 0..zombie_count - 1  if zombies[it].id == id  return cast(s32) it;
     return -1;
 }
 
-// Every reader of the session buffer calls this for each message before its own
-// handling, except global discovery, which runs only on a fresh session, before
-// any object can be a zombie. A wl_display.delete_id naming a zombie retires it
-// and returns false: the message is still the reader's. A message addressed to
-// a zombie is decoded by the zombie's kind, which pops its fds from
-// session.recv, those fds are closed (a pop that found the FIFO empty has
-// logged and closes nothing), and it returns true: the reader skips the
-// message. Anything else returns false.
-drain_zombie_message :: (session: *WaylandSession, header: *WaylandMessageHeader) -> bool {
-    if session.zombie_count == 0  return false;
+drain_zombie_message :: (header: Payload_Header) -> bool {
+    if zombie_count == 0  return false;
 
-    if header.object_id == 1 && header.opcode == WL_DISPLAY_DELETE_ID {
-        index := find_zombie(session, read_u32(header.payload));
-        if index >= 0  retire_zombie(session, index);
+    if header.object_id == DISPLAY_ID && header.opcode == WL_DISPLAY_DELETE_ID {
+        event := decode_wl_display_delete_id_event();
+        index := find_zombie(event.id);
+        if index >= 0  retire_zombie(index);
         return false;
     }
 
-    index := find_zombie(session, header.object_id);
+    index := find_zombie(header.object_id);
     if index < 0  return false;
 
-    if session.zombies[index].kind == {
+    if zombies[index].kind == {
       case .DMABUF_FEEDBACK;
-        event: Zwp_Linux_Dmabuf_Feedback_V1_Event;
-        unmarshal_event(*event, header.opcode, header.payload, *session.recv);
-        if event.kind == .FORMAT_TABLE && event.format_table.fd >= 0  close(cast(s32) event.format_table.fd);
+        event, ok := decode_zwp_linux_dmabuf_feedback_v1_event(header);
+        if ok && event.kind == .FORMAT_TABLE && event.format_table.fd >= 0  close(cast(s32) event.format_table.fd);
       case .DATA_SOURCE;
-        event: Wl_Data_Source_Event;
-        unmarshal_event(*event, header.opcode, header.payload, *session.recv);
-        if event.kind == .SEND && event.send.fd >= 0  close(cast(s32) event.send.fd);
+        event, ok := decode_wl_data_source_event(header);
+        if ok && event.kind == .SEND && event.send.fd >= 0  close(cast(s32) event.send.fd);
     }
     return true;
-}
-
-WaylandMessageHeader :: struct {
-    object_id: u32;
-    opcode: u16;
-    msg_size: u32;
-    payload: *u8;
 }
 
 // A roundtrip drain (a `for session()` loop that waits for its own sync) sees
@@ -292,49 +279,15 @@ release_session :: (s: *WaylandSession) {
     free(s);
 }
 
-globals :: inline () -> [] Global_Info {
-    return context.wayland_session.globals;
-}
-
-session :: inline () -> *WaylandSession {
-    return context.wayland_session;
-}
-
-connection :: inline () -> *Connection {
-    return *context.wayland_session.conn;
-}
-
-registry :: inline () -> *Wl_Registry {
-    return *context.wayland_session.registry;
-}
-
-compositor :: inline () -> *Wl_Compositor {
-    return *context.wayland_session.compositor;
-}
-
-wm_base :: inline () -> *Xdg_Wm_Base {
-    return *context.wayland_session.wm_base;
-}
-
-allocate_id :: inline () -> u32 {
-    return allocate_id(*context.wayland_session.conn);
-}
-
 cache_alloc :: inline (cache: *Id_Cache) -> u32 {
     return cache_alloc(cache, *context.wayland_session.conn);
-}
-
-// Sends batch on the session's connection. Replies are read only through the
-// session's own receive buffer (`for session()`), never here.
-wayland_send :: inline (batch: *MessageBuilder) -> bool {
-    return wayland_send(*context.wayland_session.conn, batch);
 }
 
 #scope_file
 
 // Removes zombie index, shifting the later ones down so the table stays in
 // destroy order and index 0 is always the oldest.
-retire_zombie :: (session: *WaylandSession, index: s32) {
-    for index..session.zombie_count - 2  session.zombies[it] = session.zombies[it + 1];
-    session.zombie_count -= 1;
+retire_zombie :: (index: s32) {
+    for index..zombie_count - 2  zombies[it] = zombies[it + 1];
+    zombie_count -= 1;
 }

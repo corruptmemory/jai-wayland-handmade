@@ -63,6 +63,25 @@ Zwp_Relative_Pointer_V1_Event :: union kind: Zwp_Relative_Pointer_V1_Event_Kind 
     .RELATIVE_MOTION ,, relative_motion: Zwp_Relative_Pointer_V1_Relative_Motion_Event;
 }
 
+decode_zwp_relative_pointer_v1_relative_motion_event :: () -> Zwp_Relative_Pointer_V1_Relative_Motion_Event {
+    return Zwp_Relative_Pointer_V1_Relative_Motion_Event.{
+        utime_hi = xx read_u32(),
+        utime_lo = xx read_u32(),
+        dx = xx read_s32(),
+        dy = xx read_s32(),
+        dx_unaccel = xx read_s32(),
+        dy_unaccel = xx read_s32()
+    };
+}
+
+decode_zwp_relative_pointer_v1_event :: (header: Payload_Header) -> Zwp_Relative_Pointer_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Relative_Pointer_V1_Event_Kind.RELATIVE_MOTION {
+        return Zwp_Relative_Pointer_V1_Event.{ kind = .RELATIVE_MOTION, relative_motion = decode_zwp_relative_pointer_v1_relative_motion_event() }, true;
+    }
+    return Zwp_Relative_Pointer_V1_Event.{}, false;
+}
+
+
 // release the relative pointer object (destructor)
 zwp_relative_pointer_v1_destroy :: (self: Zwp_Relative_Pointer_V1) {
     pack_header(xx self, ZWP_RELATIVE_POINTER_V1_DESTROY, 8);

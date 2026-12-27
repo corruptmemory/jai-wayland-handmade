@@ -143,6 +143,38 @@ Wl_Shell_Surface_Event :: union kind: Wl_Shell_Surface_Event_Kind {
     .POPUP_DONE ,, popup_done: Wl_Shell_Surface_Popup_Done_Event;
 }
 
+decode_wl_shell_surface_ping_event :: () -> Wl_Shell_Surface_Ping_Event {
+    return Wl_Shell_Surface_Ping_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_wl_shell_surface_configure_event :: () -> Wl_Shell_Surface_Configure_Event {
+    return Wl_Shell_Surface_Configure_Event.{
+        edges = xx read_u32(),
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_wl_shell_surface_popup_done_event :: () -> Wl_Shell_Surface_Popup_Done_Event {
+    return Wl_Shell_Surface_Popup_Done_Event.{
+
+    };
+}
+
+decode_wl_shell_surface_event :: (header: Payload_Header) -> Wl_Shell_Surface_Event, bool {
+    if header.opcode == cast(u16) Wl_Shell_Surface_Event_Kind.PING {
+        return Wl_Shell_Surface_Event.{ kind = .PING, ping = decode_wl_shell_surface_ping_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Shell_Surface_Event_Kind.CONFIGURE {
+        return Wl_Shell_Surface_Event.{ kind = .CONFIGURE, configure = decode_wl_shell_surface_configure_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Shell_Surface_Event_Kind.POPUP_DONE {
+        return Wl_Shell_Surface_Event.{ kind = .POPUP_DONE, popup_done = decode_wl_shell_surface_popup_done_event() }, true;
+    }
+    return Wl_Shell_Surface_Event.{}, false;
+}
+
+
 // respond to a ping event
 // A client must respond to a ping event with a pong request or
 // the client may be deemed unresponsive.

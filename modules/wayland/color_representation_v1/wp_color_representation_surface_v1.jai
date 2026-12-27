@@ -122,6 +122,12 @@ Wp_Color_Representation_Surface_V1_Chroma_Location :: enum u32 {
     TYPE_5 :: 6;
 }
 
+decode_wp_color_representation_surface_v1_event :: (header: Payload_Header) -> Wp_Color_Representation_Surface_V1_Event, bool {
+    }
+    return Wp_Color_Representation_Surface_V1_Event.{}, false;
+}
+
+
 // destroy the color representation (destructor)
 // Destroy the wp_color_representation_surface_v1 object.
 //

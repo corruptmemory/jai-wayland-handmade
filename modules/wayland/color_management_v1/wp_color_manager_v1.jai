@@ -192,6 +192,52 @@ Wp_Color_Manager_V1_Event :: union kind: Wp_Color_Manager_V1_Event_Kind {
     .DONE ,, done: Wp_Color_Manager_V1_Done_Event;
 }
 
+decode_wp_color_manager_v1_supported_intent_event :: () -> Wp_Color_Manager_V1_Supported_Intent_Event {
+    return Wp_Color_Manager_V1_Supported_Intent_Event.{
+        render_intent = xx read_u32()
+    };
+}
+
+decode_wp_color_manager_v1_supported_feature_event :: () -> Wp_Color_Manager_V1_Supported_Feature_Event {
+    return Wp_Color_Manager_V1_Supported_Feature_Event.{
+        feature = xx read_u32()
+    };
+}
+
+decode_wp_color_manager_v1_supported_tf_named_event :: () -> Wp_Color_Manager_V1_Supported_Tf_Named_Event {
+    return Wp_Color_Manager_V1_Supported_Tf_Named_Event.{
+        tf = xx read_u32()
+    };
+}
+
+decode_wp_color_manager_v1_supported_primaries_named_event :: () -> Wp_Color_Manager_V1_Supported_Primaries_Named_Event {
+    return Wp_Color_Manager_V1_Supported_Primaries_Named_Event.{
+        primaries = xx read_u32()
+    };
+}
+
+decode_wp_color_manager_v1_done_event :: () -> Wp_Color_Manager_V1_Done_Event {
+    return Wp_Color_Manager_V1_Done_Event.{
+
+    };
+}
+
+decode_wp_color_manager_v1_event :: (header: Payload_Header) -> Wp_Color_Manager_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Color_Manager_V1_Event_Kind.SUPPORTED_INTENT {
+        return Wp_Color_Manager_V1_Event.{ kind = .SUPPORTED_INTENT, supported_intent = decode_wp_color_manager_v1_supported_intent_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Manager_V1_Event_Kind.SUPPORTED_FEATURE {
+        return Wp_Color_Manager_V1_Event.{ kind = .SUPPORTED_FEATURE, supported_feature = decode_wp_color_manager_v1_supported_feature_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Manager_V1_Event_Kind.SUPPORTED_TF_NAMED {
+        return Wp_Color_Manager_V1_Event.{ kind = .SUPPORTED_TF_NAMED, supported_tf_named = decode_wp_color_manager_v1_supported_tf_named_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Manager_V1_Event_Kind.SUPPORTED_PRIMARIES_NAMED {
+        return Wp_Color_Manager_V1_Event.{ kind = .SUPPORTED_PRIMARIES_NAMED, supported_primaries_named = decode_wp_color_manager_v1_supported_primaries_named_event() }, true;
+    } else if header.opcode == cast(u16) Wp_Color_Manager_V1_Event_Kind.DONE {
+        return Wp_Color_Manager_V1_Event.{ kind = .DONE, done = decode_wp_color_manager_v1_done_event() }, true;
+    }
+    return Wp_Color_Manager_V1_Event.{}, false;
+}
+
+
 // destroy the color manager (destructor)
 // Destroy the wp_color_manager_v1 object. This does not affect any other
 // objects in any way.

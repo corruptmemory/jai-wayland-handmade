@@ -59,6 +59,12 @@ Wp_Color_Management_Surface_V1_Error :: enum u32 {
     INERT :: 2;
 }
 
+decode_wp_color_management_surface_v1_event :: (header: Payload_Header) -> Wp_Color_Management_Surface_V1_Event, bool {
+    }
+    return Wp_Color_Management_Surface_V1_Event.{}, false;
+}
+
+
 // destroy the color management interface for a surface (destructor)
 // Destroy the wp_color_management_surface_v1 object and do the same as
 // unset_image_description.

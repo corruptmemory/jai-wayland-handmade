@@ -48,6 +48,12 @@ Zxdg_Exporter_V2_Error :: enum u32 {
     INVALID_SURFACE :: 0;
 }
 
+decode_zxdg_exporter_v2_event :: (header: Payload_Header) -> Zxdg_Exporter_V2_Event, bool {
+    }
+    return Zxdg_Exporter_V2_Event.{}, false;
+}
+
+
 // destroy the xdg_exporter object (destructor)
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.

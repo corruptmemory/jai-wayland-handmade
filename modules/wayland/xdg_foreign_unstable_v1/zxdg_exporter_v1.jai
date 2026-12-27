@@ -40,6 +40,12 @@ Zxdg_Exporter_V1 :: #type,distinct u32;
 ZXDG_EXPORTER_V1_DESTROY :: 0;
 ZXDG_EXPORTER_V1_EXPORT :: 1;
 
+decode_zxdg_exporter_v1_event :: (header: Payload_Header) -> Zxdg_Exporter_V1_Event, bool {
+    }
+    return Zxdg_Exporter_V1_Event.{}, false;
+}
+
+
 // destroy the xdg_exporter object (destructor)
 // Notify the compositor that the xdg_exporter object will no longer be
 // used.

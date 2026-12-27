@@ -91,6 +91,36 @@ Xdg_Session_V1_Event :: union kind: Xdg_Session_V1_Event_Kind {
     .REPLACED ,, replaced: Xdg_Session_V1_Replaced_Event;
 }
 
+decode_xdg_session_v1_created_event :: () -> Xdg_Session_V1_Created_Event {
+    return Xdg_Session_V1_Created_Event.{
+        session_id = read_string()
+    };
+}
+
+decode_xdg_session_v1_restored_event :: () -> Xdg_Session_V1_Restored_Event {
+    return Xdg_Session_V1_Restored_Event.{
+
+    };
+}
+
+decode_xdg_session_v1_replaced_event :: () -> Xdg_Session_V1_Replaced_Event {
+    return Xdg_Session_V1_Replaced_Event.{
+
+    };
+}
+
+decode_xdg_session_v1_event :: (header: Payload_Header) -> Xdg_Session_V1_Event, bool {
+    if header.opcode == cast(u16) Xdg_Session_V1_Event_Kind.CREATED {
+        return Xdg_Session_V1_Event.{ kind = .CREATED, created = decode_xdg_session_v1_created_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Session_V1_Event_Kind.RESTORED {
+        return Xdg_Session_V1_Event.{ kind = .RESTORED, restored = decode_xdg_session_v1_restored_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Session_V1_Event_Kind.REPLACED {
+        return Xdg_Session_V1_Event.{ kind = .REPLACED, replaced = decode_xdg_session_v1_replaced_event() }, true;
+    }
+    return Xdg_Session_V1_Event.{}, false;
+}
+
+
 // Destroy the session (destructor)
 // Destroy a session object, preserving the current state but not continuing
 // to make further updates if state changes occur. This makes the associated

@@ -116,6 +116,62 @@ Ext_Image_Copy_Capture_Session_V1_Event :: union kind: Ext_Image_Copy_Capture_Se
     .STOPPED ,, stopped: Ext_Image_Copy_Capture_Session_V1_Stopped_Event;
 }
 
+decode_ext_image_copy_capture_session_v1_buffer_size_event :: () -> Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Buffer_Size_Event.{
+        width = xx read_u32(),
+        height = xx read_u32()
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_shm_format_event :: () -> Ext_Image_Copy_Capture_Session_V1_Shm_Format_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Shm_Format_Event.{
+        format = xx read_u32()
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_dmabuf_device_event :: () -> Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Dmabuf_Device_Event.{
+        device = read_array()
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_dmabuf_format_event :: () -> Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Dmabuf_Format_Event.{
+        format = xx read_u32(),
+        modifiers = read_array()
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_done_event :: () -> Ext_Image_Copy_Capture_Session_V1_Done_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Done_Event.{
+
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_stopped_event :: () -> Ext_Image_Copy_Capture_Session_V1_Stopped_Event {
+    return Ext_Image_Copy_Capture_Session_V1_Stopped_Event.{
+
+    };
+}
+
+decode_ext_image_copy_capture_session_v1_event :: (header: Payload_Header) -> Ext_Image_Copy_Capture_Session_V1_Event, bool {
+    if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.BUFFER_SIZE {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .BUFFER_SIZE, buffer_size = decode_ext_image_copy_capture_session_v1_buffer_size_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.SHM_FORMAT {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .SHM_FORMAT, shm_format = decode_ext_image_copy_capture_session_v1_shm_format_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.DMABUF_DEVICE {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .DMABUF_DEVICE, dmabuf_device = decode_ext_image_copy_capture_session_v1_dmabuf_device_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.DMABUF_FORMAT {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .DMABUF_FORMAT, dmabuf_format = decode_ext_image_copy_capture_session_v1_dmabuf_format_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.DONE {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .DONE, done = decode_ext_image_copy_capture_session_v1_done_event() }, true;
+    } else if header.opcode == cast(u16) Ext_Image_Copy_Capture_Session_V1_Event_Kind.STOPPED {
+        return Ext_Image_Copy_Capture_Session_V1_Event.{ kind = .STOPPED, stopped = decode_ext_image_copy_capture_session_v1_stopped_event() }, true;
+    }
+    return Ext_Image_Copy_Capture_Session_V1_Event.{}, false;
+}
+
+
 // create a frame
 // Create a capture frame for this session.
 //

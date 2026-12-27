@@ -69,6 +69,28 @@ Zwp_Tablet_Pad_Dial_V2_Event :: union kind: Zwp_Tablet_Pad_Dial_V2_Event_Kind {
     .FRAME ,, frame: Zwp_Tablet_Pad_Dial_V2_Frame_Event;
 }
 
+decode_zwp_tablet_pad_dial_v2_delta_event :: () -> Zwp_Tablet_Pad_Dial_V2_Delta_Event {
+    return Zwp_Tablet_Pad_Dial_V2_Delta_Event.{
+        value120 = xx read_s32()
+    };
+}
+
+decode_zwp_tablet_pad_dial_v2_frame_event :: () -> Zwp_Tablet_Pad_Dial_V2_Frame_Event {
+    return Zwp_Tablet_Pad_Dial_V2_Frame_Event.{
+        time = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_dial_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Pad_Dial_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Pad_Dial_V2_Event_Kind.DELTA {
+        return Zwp_Tablet_Pad_Dial_V2_Event.{ kind = .DELTA, delta = decode_zwp_tablet_pad_dial_v2_delta_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Dial_V2_Event_Kind.FRAME {
+        return Zwp_Tablet_Pad_Dial_V2_Event.{ kind = .FRAME, frame = decode_zwp_tablet_pad_dial_v2_frame_event() }, true;
+    }
+    return Zwp_Tablet_Pad_Dial_V2_Event.{}, false;
+}
+
+
 // set compositor feedback
 // Requests the compositor to use the provided feedback string
 // associated with this dial. This request should be issued immediately

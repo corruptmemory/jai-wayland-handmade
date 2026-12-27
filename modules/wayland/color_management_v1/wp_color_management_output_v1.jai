@@ -65,6 +65,20 @@ Wp_Color_Management_Output_V1_Event :: union kind: Wp_Color_Management_Output_V1
     .IMAGE_DESCRIPTION_CHANGED ,, image_description_changed: Wp_Color_Management_Output_V1_Image_Description_Changed_Event;
 }
 
+decode_wp_color_management_output_v1_image_description_changed_event :: () -> Wp_Color_Management_Output_V1_Image_Description_Changed_Event {
+    return Wp_Color_Management_Output_V1_Image_Description_Changed_Event.{
+
+    };
+}
+
+decode_wp_color_management_output_v1_event :: (header: Payload_Header) -> Wp_Color_Management_Output_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Color_Management_Output_V1_Event_Kind.IMAGE_DESCRIPTION_CHANGED {
+        return Wp_Color_Management_Output_V1_Event.{ kind = .IMAGE_DESCRIPTION_CHANGED, image_description_changed = decode_wp_color_management_output_v1_image_description_changed_event() }, true;
+    }
+    return Wp_Color_Management_Output_V1_Event.{}, false;
+}
+
+
 // destroy the color management output (destructor)
 // Destroy the color wp_color_management_output_v1 object. This does not
 // affect any remaining protocol objects.

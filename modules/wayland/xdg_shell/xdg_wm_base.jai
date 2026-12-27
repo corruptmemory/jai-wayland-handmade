@@ -83,6 +83,20 @@ Xdg_Wm_Base_Event :: union kind: Xdg_Wm_Base_Event_Kind {
     .PING ,, ping: Xdg_Wm_Base_Ping_Event;
 }
 
+decode_xdg_wm_base_ping_event :: () -> Xdg_Wm_Base_Ping_Event {
+    return Xdg_Wm_Base_Ping_Event.{
+        serial = xx read_u32()
+    };
+}
+
+decode_xdg_wm_base_event :: (header: Payload_Header) -> Xdg_Wm_Base_Event, bool {
+    if header.opcode == cast(u16) Xdg_Wm_Base_Event_Kind.PING {
+        return Xdg_Wm_Base_Event.{ kind = .PING, ping = decode_xdg_wm_base_ping_event() }, true;
+    }
+    return Xdg_Wm_Base_Event.{}, false;
+}
+
+
 // destroy xdg_wm_base (destructor)
 // Destroy this xdg_wm_base object.
 //

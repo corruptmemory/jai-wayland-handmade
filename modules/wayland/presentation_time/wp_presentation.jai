@@ -70,6 +70,20 @@ Wp_Presentation_Event :: union kind: Wp_Presentation_Event_Kind {
     .CLOCK_ID ,, clock_id: Wp_Presentation_Clock_Id_Event;
 }
 
+decode_wp_presentation_clock_id_event :: () -> Wp_Presentation_Clock_Id_Event {
+    return Wp_Presentation_Clock_Id_Event.{
+        clk_id = xx read_u32()
+    };
+}
+
+decode_wp_presentation_event :: (header: Payload_Header) -> Wp_Presentation_Event, bool {
+    if header.opcode == cast(u16) Wp_Presentation_Event_Kind.CLOCK_ID {
+        return Wp_Presentation_Event.{ kind = .CLOCK_ID, clock_id = decode_wp_presentation_clock_id_event() }, true;
+    }
+    return Wp_Presentation_Event.{}, false;
+}
+
+
 // unbind from the presentation interface (destructor)
 // Informs the server that the client will no longer be using
 // this protocol object. Existing objects created by this object

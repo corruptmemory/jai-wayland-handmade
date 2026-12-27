@@ -95,6 +95,44 @@ Zwp_Tablet_Pad_Strip_V2_Event :: union kind: Zwp_Tablet_Pad_Strip_V2_Event_Kind 
     .FRAME ,, frame: Zwp_Tablet_Pad_Strip_V2_Frame_Event;
 }
 
+decode_zwp_tablet_pad_strip_v2_source_event :: () -> Zwp_Tablet_Pad_Strip_V2_Source_Event {
+    return Zwp_Tablet_Pad_Strip_V2_Source_Event.{
+        source = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_strip_v2_position_event :: () -> Zwp_Tablet_Pad_Strip_V2_Position_Event {
+    return Zwp_Tablet_Pad_Strip_V2_Position_Event.{
+        position = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_strip_v2_stop_event :: () -> Zwp_Tablet_Pad_Strip_V2_Stop_Event {
+    return Zwp_Tablet_Pad_Strip_V2_Stop_Event.{
+
+    };
+}
+
+decode_zwp_tablet_pad_strip_v2_frame_event :: () -> Zwp_Tablet_Pad_Strip_V2_Frame_Event {
+    return Zwp_Tablet_Pad_Strip_V2_Frame_Event.{
+        time = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_strip_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Pad_Strip_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Pad_Strip_V2_Event_Kind.SOURCE {
+        return Zwp_Tablet_Pad_Strip_V2_Event.{ kind = .SOURCE, source = decode_zwp_tablet_pad_strip_v2_source_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Strip_V2_Event_Kind.POSITION {
+        return Zwp_Tablet_Pad_Strip_V2_Event.{ kind = .POSITION, position = decode_zwp_tablet_pad_strip_v2_position_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Strip_V2_Event_Kind.STOP {
+        return Zwp_Tablet_Pad_Strip_V2_Event.{ kind = .STOP, stop = decode_zwp_tablet_pad_strip_v2_stop_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_Strip_V2_Event_Kind.FRAME {
+        return Zwp_Tablet_Pad_Strip_V2_Event.{ kind = .FRAME, frame = decode_zwp_tablet_pad_strip_v2_frame_event() }, true;
+    }
+    return Zwp_Tablet_Pad_Strip_V2_Event.{}, false;
+}
+
+
 // set compositor feedback
 // Requests the compositor to use the provided feedback string
 // associated with this strip. This request should be issued immediately

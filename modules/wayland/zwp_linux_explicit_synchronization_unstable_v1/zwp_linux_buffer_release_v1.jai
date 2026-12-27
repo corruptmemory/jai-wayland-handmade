@@ -76,6 +76,28 @@ Zwp_Linux_Buffer_Release_V1_Event :: union kind: Zwp_Linux_Buffer_Release_V1_Eve
     .IMMEDIATE_RELEASE ,, immediate_release: Zwp_Linux_Buffer_Release_V1_Immediate_Release_Event;
 }
 
+decode_zwp_linux_buffer_release_v1_fenced_release_event :: () -> Zwp_Linux_Buffer_Release_V1_Fenced_Release_Event {
+    return Zwp_Linux_Buffer_Release_V1_Fenced_Release_Event.{
+        fence = xx read_fd()
+    };
+}
+
+decode_zwp_linux_buffer_release_v1_immediate_release_event :: () -> Zwp_Linux_Buffer_Release_V1_Immediate_Release_Event {
+    return Zwp_Linux_Buffer_Release_V1_Immediate_Release_Event.{
+
+    };
+}
+
+decode_zwp_linux_buffer_release_v1_event :: (header: Payload_Header) -> Zwp_Linux_Buffer_Release_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Linux_Buffer_Release_V1_Event_Kind.FENCED_RELEASE {
+        return Zwp_Linux_Buffer_Release_V1_Event.{ kind = .FENCED_RELEASE, fenced_release = decode_zwp_linux_buffer_release_v1_fenced_release_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Linux_Buffer_Release_V1_Event_Kind.IMMEDIATE_RELEASE {
+        return Zwp_Linux_Buffer_Release_V1_Event.{ kind = .IMMEDIATE_RELEASE, immediate_release = decode_zwp_linux_buffer_release_v1_immediate_release_event() }, true;
+    }
+    return Zwp_Linux_Buffer_Release_V1_Event.{}, false;
+}
+
+
 ZWP_LINUX_BUFFER_RELEASE_V1_INTERFACE :: Interface_Descriptor.{
     name = "zwp_linux_buffer_release_v1",
     version = 1,

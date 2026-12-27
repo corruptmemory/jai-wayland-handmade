@@ -55,6 +55,20 @@ Wp_Fractional_Scale_V1_Event :: union kind: Wp_Fractional_Scale_V1_Event_Kind {
     .PREFERRED_SCALE ,, preferred_scale: Wp_Fractional_Scale_V1_Preferred_Scale_Event;
 }
 
+decode_wp_fractional_scale_v1_preferred_scale_event :: () -> Wp_Fractional_Scale_V1_Preferred_Scale_Event {
+    return Wp_Fractional_Scale_V1_Preferred_Scale_Event.{
+        scale = xx read_u32()
+    };
+}
+
+decode_wp_fractional_scale_v1_event :: (header: Payload_Header) -> Wp_Fractional_Scale_V1_Event, bool {
+    if header.opcode == cast(u16) Wp_Fractional_Scale_V1_Event_Kind.PREFERRED_SCALE {
+        return Wp_Fractional_Scale_V1_Event.{ kind = .PREFERRED_SCALE, preferred_scale = decode_wp_fractional_scale_v1_preferred_scale_event() }, true;
+    }
+    return Wp_Fractional_Scale_V1_Event.{}, false;
+}
+
+
 // remove surface scale information for surface (destructor)
 // Destroy the fractional scale object. When this object is destroyed,
 // preferred_scale events will no longer be sent.

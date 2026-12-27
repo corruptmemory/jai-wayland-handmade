@@ -48,6 +48,12 @@ Wp_Commit_Timer_V1_Error :: enum u32 {
     SURFACE_DESTROYED :: 2;
 }
 
+decode_wp_commit_timer_v1_event :: (header: Payload_Header) -> Wp_Commit_Timer_V1_Event, bool {
+    }
+    return Wp_Commit_Timer_V1_Event.{}, false;
+}
+
+
 // Specify time the following commit takes effect
 // Provide a timing constraint for a surface content update.
 //

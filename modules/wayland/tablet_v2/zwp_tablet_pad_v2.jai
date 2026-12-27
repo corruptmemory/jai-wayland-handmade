@@ -148,6 +148,81 @@ Zwp_Tablet_Pad_V2_Event :: union kind: Zwp_Tablet_Pad_V2_Event_Kind {
     .REMOVED ,, removed: Zwp_Tablet_Pad_V2_Removed_Event;
 }
 
+decode_zwp_tablet_pad_v2_group_event :: () -> Zwp_Tablet_Pad_V2_Group_Event {
+    return Zwp_Tablet_Pad_V2_Group_Event.{
+        pad_group = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_v2_path_event :: () -> Zwp_Tablet_Pad_V2_Path_Event {
+    return Zwp_Tablet_Pad_V2_Path_Event.{
+        path = read_string()
+    };
+}
+
+decode_zwp_tablet_pad_v2_buttons_event :: () -> Zwp_Tablet_Pad_V2_Buttons_Event {
+    return Zwp_Tablet_Pad_V2_Buttons_Event.{
+        buttons = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_v2_done_event :: () -> Zwp_Tablet_Pad_V2_Done_Event {
+    return Zwp_Tablet_Pad_V2_Done_Event.{
+
+    };
+}
+
+decode_zwp_tablet_pad_v2_button_event :: () -> Zwp_Tablet_Pad_V2_Button_Event {
+    return Zwp_Tablet_Pad_V2_Button_Event.{
+        time = xx read_u32(),
+        button = xx read_u32(),
+        state = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_v2_enter_event :: () -> Zwp_Tablet_Pad_V2_Enter_Event {
+    return Zwp_Tablet_Pad_V2_Enter_Event.{
+        serial = xx read_u32(),
+        tablet = xx read_u32(),
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_v2_leave_event :: () -> Zwp_Tablet_Pad_V2_Leave_Event {
+    return Zwp_Tablet_Pad_V2_Leave_Event.{
+        serial = xx read_u32(),
+        surface = xx read_u32()
+    };
+}
+
+decode_zwp_tablet_pad_v2_removed_event :: () -> Zwp_Tablet_Pad_V2_Removed_Event {
+    return Zwp_Tablet_Pad_V2_Removed_Event.{
+
+    };
+}
+
+decode_zwp_tablet_pad_v2_event :: (header: Payload_Header) -> Zwp_Tablet_Pad_V2_Event, bool {
+    if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.GROUP {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .GROUP, group = decode_zwp_tablet_pad_v2_group_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.PATH {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .PATH, path = decode_zwp_tablet_pad_v2_path_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.BUTTONS {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .BUTTONS, buttons = decode_zwp_tablet_pad_v2_buttons_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.DONE {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .DONE, done = decode_zwp_tablet_pad_v2_done_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.BUTTON {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .BUTTON, button = decode_zwp_tablet_pad_v2_button_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.ENTER {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .ENTER, enter = decode_zwp_tablet_pad_v2_enter_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.LEAVE {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .LEAVE, leave = decode_zwp_tablet_pad_v2_leave_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Tablet_Pad_V2_Event_Kind.REMOVED {
+        return Zwp_Tablet_Pad_V2_Event.{ kind = .REMOVED, removed = decode_zwp_tablet_pad_v2_removed_event() }, true;
+    }
+    return Zwp_Tablet_Pad_V2_Event.{}, false;
+}
+
+
 // set compositor feedback
 // Requests the compositor to use the provided feedback string
 // associated with this button. This request should be issued immediately

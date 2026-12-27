@@ -180,6 +180,47 @@ Xdg_Toplevel_Event :: union kind: Xdg_Toplevel_Event_Kind {
     .WM_CAPABILITIES ,, wm_capabilities: Xdg_Toplevel_Wm_Capabilities_Event;
 }
 
+decode_xdg_toplevel_configure_event :: () -> Xdg_Toplevel_Configure_Event {
+    return Xdg_Toplevel_Configure_Event.{
+        width = xx read_s32(),
+        height = xx read_s32(),
+        states = read_array()
+    };
+}
+
+decode_xdg_toplevel_close_event :: () -> Xdg_Toplevel_Close_Event {
+    return Xdg_Toplevel_Close_Event.{
+
+    };
+}
+
+decode_xdg_toplevel_configure_bounds_event :: () -> Xdg_Toplevel_Configure_Bounds_Event {
+    return Xdg_Toplevel_Configure_Bounds_Event.{
+        width = xx read_s32(),
+        height = xx read_s32()
+    };
+}
+
+decode_xdg_toplevel_wm_capabilities_event :: () -> Xdg_Toplevel_Wm_Capabilities_Event {
+    return Xdg_Toplevel_Wm_Capabilities_Event.{
+        capabilities = read_array()
+    };
+}
+
+decode_xdg_toplevel_event :: (header: Payload_Header) -> Xdg_Toplevel_Event, bool {
+    if header.opcode == cast(u16) Xdg_Toplevel_Event_Kind.CONFIGURE {
+        return Xdg_Toplevel_Event.{ kind = .CONFIGURE, configure = decode_xdg_toplevel_configure_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Toplevel_Event_Kind.CLOSE {
+        return Xdg_Toplevel_Event.{ kind = .CLOSE, close = decode_xdg_toplevel_close_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Toplevel_Event_Kind.CONFIGURE_BOUNDS {
+        return Xdg_Toplevel_Event.{ kind = .CONFIGURE_BOUNDS, configure_bounds = decode_xdg_toplevel_configure_bounds_event() }, true;
+    } else if header.opcode == cast(u16) Xdg_Toplevel_Event_Kind.WM_CAPABILITIES {
+        return Xdg_Toplevel_Event.{ kind = .WM_CAPABILITIES, wm_capabilities = decode_xdg_toplevel_wm_capabilities_event() }, true;
+    }
+    return Xdg_Toplevel_Event.{}, false;
+}
+
+
 // destroy the xdg_toplevel (destructor)
 // This request destroys the role surface and unmaps the surface;
 // see "Unmapping" behavior in interface section for details.

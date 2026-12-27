@@ -87,6 +87,30 @@ Wl_Registry_Event :: union kind: Wl_Registry_Event_Kind {
     .GLOBAL_REMOVE ,, global_remove: Wl_Registry_Global_Remove_Event;
 }
 
+decode_wl_registry_global_event :: () -> Wl_Registry_Global_Event {
+    return Wl_Registry_Global_Event.{
+        name = xx read_u32(),
+        interface = read_string(),
+        version = xx read_u32()
+    };
+}
+
+decode_wl_registry_global_remove_event :: () -> Wl_Registry_Global_Remove_Event {
+    return Wl_Registry_Global_Remove_Event.{
+        name = xx read_u32()
+    };
+}
+
+decode_wl_registry_event :: (header: Payload_Header) -> Wl_Registry_Event, bool {
+    if header.opcode == cast(u16) Wl_Registry_Event_Kind.GLOBAL {
+        return Wl_Registry_Event.{ kind = .GLOBAL, global = decode_wl_registry_global_event() }, true;
+    } else if header.opcode == cast(u16) Wl_Registry_Event_Kind.GLOBAL_REMOVE {
+        return Wl_Registry_Event.{ kind = .GLOBAL_REMOVE, global_remove = decode_wl_registry_global_remove_event() }, true;
+    }
+    return Wl_Registry_Event.{}, false;
+}
+
+
 WL_REGISTRY_INTERFACE :: Interface_Descriptor.{
     name = "wl_registry",
     version = 1,

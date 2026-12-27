@@ -62,6 +62,28 @@ Zwp_Input_Method_V1_Event :: union kind: Zwp_Input_Method_V1_Event_Kind {
     .DEACTIVATE ,, deactivate: Zwp_Input_Method_V1_Deactivate_Event;
 }
 
+decode_zwp_input_method_v1_activate_event :: () -> Zwp_Input_Method_V1_Activate_Event {
+    return Zwp_Input_Method_V1_Activate_Event.{
+        id = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_v1_deactivate_event :: () -> Zwp_Input_Method_V1_Deactivate_Event {
+    return Zwp_Input_Method_V1_Deactivate_Event.{
+        context = xx read_u32()
+    };
+}
+
+decode_zwp_input_method_v1_event :: (header: Payload_Header) -> Zwp_Input_Method_V1_Event, bool {
+    if header.opcode == cast(u16) Zwp_Input_Method_V1_Event_Kind.ACTIVATE {
+        return Zwp_Input_Method_V1_Event.{ kind = .ACTIVATE, activate = decode_zwp_input_method_v1_activate_event() }, true;
+    } else if header.opcode == cast(u16) Zwp_Input_Method_V1_Event_Kind.DEACTIVATE {
+        return Zwp_Input_Method_V1_Event.{ kind = .DEACTIVATE, deactivate = decode_zwp_input_method_v1_deactivate_event() }, true;
+    }
+    return Zwp_Input_Method_V1_Event.{}, false;
+}
+
+
 ZWP_INPUT_METHOD_V1_INTERFACE :: Interface_Descriptor.{
     name = "zwp_input_method_v1",
     version = 1,

@@ -71,6 +71,20 @@ Wl_Buffer_Event :: union kind: Wl_Buffer_Event_Kind {
     .RELEASE ,, release: Wl_Buffer_Release_Event;
 }
 
+decode_wl_buffer_release_event :: () -> Wl_Buffer_Release_Event {
+    return Wl_Buffer_Release_Event.{
+
+    };
+}
+
+decode_wl_buffer_event :: (header: Payload_Header) -> Wl_Buffer_Event, bool {
+    if header.opcode == cast(u16) Wl_Buffer_Event_Kind.RELEASE {
+        return Wl_Buffer_Event.{ kind = .RELEASE, release = decode_wl_buffer_release_event() }, true;
+    }
+    return Wl_Buffer_Event.{}, false;
+}
+
+
 // destroy a buffer (destructor)
 // Destroy a buffer. If and how you need to release the backing
 // storage is defined by the buffer factory interface.

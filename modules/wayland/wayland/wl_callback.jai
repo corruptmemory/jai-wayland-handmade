@@ -59,6 +59,20 @@ Wl_Callback_Event :: union kind: Wl_Callback_Event_Kind {
     .DONE ,, done: Wl_Callback_Done_Event;
 }
 
+decode_wl_callback_done_event :: () -> Wl_Callback_Done_Event {
+    return Wl_Callback_Done_Event.{
+        callback_data = xx read_u32()
+    };
+}
+
+decode_wl_callback_event :: (header: Payload_Header) -> Wl_Callback_Event, bool {
+    if header.opcode == cast(u16) Wl_Callback_Event_Kind.DONE {
+        return Wl_Callback_Event.{ kind = .DONE, done = decode_wl_callback_done_event() }, true;
+    }
+    return Wl_Callback_Event.{}, false;
+}
+
+
 WL_CALLBACK_INTERFACE :: Interface_Descriptor.{
     name = "wl_callback",
     version = 1,
